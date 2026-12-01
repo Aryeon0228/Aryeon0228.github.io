@@ -1,0 +1,2634 @@
+[
+  {
+    "path": "common/checks/geometry.glsl",
+    "sha256": "66dc74df74997d9b32bd43b0337e3600b266cc306cde435e671b62745bc8fdbe",
+    "functions": [
+      {
+        "name": "main",
+        "return_type": "void",
+        "arguments": "",
+        "line": 5,
+        "end_line": 34,
+        "calls": [
+          "abs",
+          "all",
+          "chippedCoating",
+          "cos",
+          "cylinderStroke",
+          "distance",
+          "engraveCylinder",
+          "equal",
+          "floor",
+          "length",
+          "sin",
+          "tan",
+          "uint",
+          "vec2",
+          "vec3",
+          "vec4",
+          "windDeform",
+          "windFrame",
+          "windInstanceSample",
+          "windRestPoint"
+        ]
+      }
+    ],
+    "source_url": "https://github.com/gokayfem/glsl-studies/blob/eedc89ba80088e3037cd4b8c739bc658a9e850db/common/checks/geometry.glsl"
+  },
+  {
+    "path": "common/examples/wind_cable.glsl",
+    "sha256": "49e913bd31ab3b91c4f4b4fdd801fa5ca6c9a103e69f99ef9d0fa30f76c8946f",
+    "functions": [
+      {
+        "name": "main",
+        "return_type": "void",
+        "arguments": "",
+        "line": 13,
+        "end_line": 46,
+        "calls": [
+          "WindField",
+          "abs",
+          "atan",
+          "clamp",
+          "cos",
+          "dot",
+          "length",
+          "max",
+          "mix",
+          "normalize",
+          "vec2",
+          "vec3",
+          "vec4",
+          "windDeformNormal",
+          "windFrame",
+          "windMarchScale",
+          "windPaddingRadius",
+          "windRestPoint",
+          "windTransverseLoad",
+          "windVelocity"
+        ]
+      }
+    ],
+    "source_url": "https://github.com/gokayfem/glsl-studies/blob/eedc89ba80088e3037cd4b8c739bc658a9e850db/common/examples/wind_cable.glsl"
+  },
+  {
+    "path": "common/wind.glsl",
+    "sha256": "adb48ed48674b34abad9b51b1a47979fe8dca59597933b85687b005038ed6a46",
+    "functions": [
+      {
+        "name": "windSpringHarmonic",
+        "return_type": "float",
+        "arguments": "float phase, float n",
+        "line": 6,
+        "end_line": 12,
+        "calls": [
+          "cos",
+          "return",
+          "sin"
+        ]
+      },
+      {
+        "name": "windResponse",
+        "return_type": "vec3",
+        "arguments": "float seconds, float period, float intensity, float flutterPhase",
+        "line": 15,
+        "end_line": 31,
+        "calls": [
+          "clamp",
+          "cos",
+          "mod",
+          "sin",
+          "smoothstep",
+          "vec3",
+          "windSpringHarmonic"
+        ]
+      },
+      {
+        "name": "windSample",
+        "return_type": "vec3",
+        "arguments": "float seconds, float period, float intensity",
+        "line": 33,
+        "end_line": 35,
+        "calls": [
+          "windResponse"
+        ]
+      },
+      {
+        "name": "windTrait",
+        "return_type": "float",
+        "arguments": "highp uint id, highp uint stream",
+        "line": 38,
+        "end_line": 46,
+        "calls": [
+          "float"
+        ]
+      },
+      {
+        "name": "windInstanceSample",
+        "return_type": "vec3",
+        "arguments": "float seconds, float period, float intensity,\n                        vec3 restAnchorWorld, vec3 waveVector, highp uint persistentID",
+        "line": 51,
+        "end_line": 63,
+        "calls": [
+          "clamp",
+          "cos",
+          "dot",
+          "mix",
+          "mod",
+          "vec3",
+          "windResponse",
+          "windTrait"
+        ]
+      },
+      {
+        "name": "windFrame",
+        "return_type": "mat3",
+        "arguments": "vec3 axis, vec3 direction",
+        "line": 68,
+        "end_line": 78,
+        "calls": [
+          "abs",
+          "cross",
+          "dot",
+          "length",
+          "mat3",
+          "normalize",
+          "vec3"
+        ]
+      },
+      {
+        "name": "windVelocity",
+        "return_type": "vec3",
+        "arguments": "WindField field, vec3 worldPoint, float seconds",
+        "line": 92,
+        "end_line": 114,
+        "calls": [
+          "clamp",
+          "cos",
+          "length",
+          "mod",
+          "sin",
+          "transpose",
+          "windFrame"
+        ]
+      },
+      {
+        "name": "windAdvect",
+        "return_type": "vec3",
+        "arguments": "WindField field, vec3 point, float seconds, float dt",
+        "line": 118,
+        "end_line": 121,
+        "calls": [
+          "windVelocity"
+        ]
+      },
+      {
+        "name": "windTransverseLoad",
+        "return_type": "float",
+        "arguments": "mat3 frame, vec3 direction",
+        "line": 125,
+        "end_line": 129,
+        "calls": [
+          "cross",
+          "length",
+          "min"
+        ]
+      },
+      {
+        "name": "windSection",
+        "return_type": "vec2",
+        "arguments": "float station, float span, vec2 pose",
+        "line": 133,
+        "end_line": 135,
+        "calls": [
+          "smoothstep",
+          "vec2"
+        ]
+      },
+      {
+        "name": "windRotate",
+        "return_type": "vec2",
+        "arguments": "vec2 p, float angle",
+        "line": 137,
+        "end_line": 140,
+        "calls": [
+          "cos",
+          "mat2",
+          "sin"
+        ]
+      },
+      {
+        "name": "windDeform",
+        "return_type": "vec3",
+        "arguments": "vec3 point, vec3 anchor, mat3 frame, float span, vec2 pose",
+        "line": 142,
+        "end_line": 149,
+        "calls": [
+          "all",
+          "equal",
+          "transpose",
+          "vec2",
+          "windRotate",
+          "windSection"
+        ]
+      },
+      {
+        "name": "windDeformNormal",
+        "return_type": "vec3",
+        "arguments": "vec3 point, vec3 normal, vec3 anchor, mat3 frame,\n                      float span, vec2 pose",
+        "line": 153,
+        "end_line": 167,
+        "calls": [
+          "all",
+          "clamp",
+          "dot",
+          "equal",
+          "normalize",
+          "transpose",
+          "vec2",
+          "windRotate",
+          "windSection"
+        ]
+      },
+      {
+        "name": "windRestPoint",
+        "return_type": "vec3",
+        "arguments": "vec3 point, vec3 anchor, mat3 frame, float span, vec2 pose",
+        "line": 169,
+        "end_line": 176,
+        "calls": [
+          "all",
+          "equal",
+          "transpose",
+          "vec2",
+          "windRotate",
+          "windSection"
+        ]
+      },
+      {
+        "name": "windPaddingRadius",
+        "return_type": "float",
+        "arguments": "float radius, vec2 pose",
+        "line": 180,
+        "end_line": 182,
+        "calls": [
+          "abs",
+          "max",
+          "min"
+        ]
+      },
+      {
+        "name": "windMarchScale",
+        "return_type": "float",
+        "arguments": "float queryRadius, float span, vec2 pose",
+        "line": 186,
+        "end_line": 191,
+        "calls": [
+          "abs",
+          "max",
+          "sqrt"
+        ]
+      }
+    ],
+    "source_url": "https://github.com/gokayfem/glsl-studies/blob/eedc89ba80088e3037cd4b8c739bc658a9e850db/common/wind.glsl"
+  },
+  {
+    "path": "interfaces/checks/reflection.glsl",
+    "sha256": "d063c7fa20bde751eabf6eb1a8c28188b1c7ea65bc30ad806d087b93bf713a8a",
+    "functions": [
+      {
+        "name": "main",
+        "return_type": "void",
+        "arguments": "",
+        "line": 4,
+        "end_line": 24,
+        "calls": [
+          "abs",
+          "all",
+          "chartSky",
+          "exp",
+          "fresnelPair",
+          "lessThan",
+          "mix",
+          "normalize",
+          "reflectedPath",
+          "studio",
+          "vec2",
+          "vec3",
+          "vec4"
+        ]
+      }
+    ],
+    "source_url": "https://github.com/gokayfem/glsl-studies/blob/eedc89ba80088e3037cd4b8c739bc658a9e850db/interfaces/checks/reflection.glsl"
+  },
+  {
+    "path": "interfaces/checks/tumbler.glsl",
+    "sha256": "3564e03d71eacc8c67dd3514e124195bae609ca5a0a9625069f8a4be613f4ae2",
+    "functions": [
+      {
+        "name": "main",
+        "return_type": "void",
+        "arguments": "",
+        "line": 4,
+        "end_line": 49,
+        "calls": [
+          "abs",
+          "cos",
+          "crossing",
+          "exp",
+          "fresnelPair",
+          "pow",
+          "sin",
+          "vec3",
+          "vec4"
+        ]
+      }
+    ],
+    "source_url": "https://github.com/gokayfem/glsl-studies/blob/eedc89ba80088e3037cd4b8c739bc658a9e850db/interfaces/checks/tumbler.glsl"
+  },
+  {
+    "path": "interfaces/examples/receiver.frag.glsl",
+    "sha256": "098271290ba7cbc4a0d789d1379c15507c9e378ae8e9c3b44ca520d57de349e4",
+    "functions": [
+      {
+        "name": "main",
+        "return_type": "void",
+        "arguments": "",
+        "line": 4,
+        "end_line": 8,
+        "calls": [
+          "dot",
+          "max",
+          "vec4"
+        ]
+      }
+    ],
+    "source_url": "https://github.com/gokayfem/glsl-studies/blob/eedc89ba80088e3037cd4b8c739bc658a9e850db/interfaces/examples/receiver.frag.glsl"
+  },
+  {
+    "path": "interfaces/examples/receiver.vert.glsl",
+    "sha256": "e95288afa8f38ff9d1b102327a921ec836162f244544f4be2f356b69f753a828",
+    "functions": [
+      {
+        "name": "main",
+        "return_type": "void",
+        "arguments": "",
+        "line": 6,
+        "end_line": 49,
+        "calls": [
+          "absorption",
+          "clamp",
+          "crossing",
+          "dot",
+          "exp",
+          "float",
+          "fresnelPair",
+          "ior",
+          "pow",
+          "reflect",
+          "refract",
+          "sunDirection",
+          "vec2",
+          "vec3",
+          "vec4"
+        ]
+      }
+    ],
+    "source_url": "https://github.com/gokayfem/glsl-studies/blob/eedc89ba80088e3037cd4b8c739bc658a9e850db/interfaces/examples/receiver.vert.glsl"
+  },
+  {
+    "path": "interfaces/examples/render.glsl",
+    "sha256": "5591548a56b4f08725710270663b5ad42b24739662441653a69db9031583b230",
+    "functions": [
+      {
+        "name": "studio",
+        "return_type": "vec3",
+        "arguments": "vec3 o, vec3 d",
+        "line": 7,
+        "end_line": 26,
+        "calls": [
+          "abs",
+          "all",
+          "chartSky",
+          "crossing",
+          "dot",
+          "exp",
+          "fract",
+          "greaterThan",
+          "length",
+          "lessThan",
+          "min",
+          "mix",
+          "smoothstep",
+          "sunDirection",
+          "texture",
+          "vec2",
+          "vec3"
+        ]
+      },
+      {
+        "name": "reflectedPath",
+        "return_type": "vec3",
+        "arguments": "vec3 o, vec3 d, int medium, int band",
+        "line": 31,
+        "end_line": 58,
+        "calls": [
+          "absorption",
+          "chartSky",
+          "clamp",
+          "crossing",
+          "dot",
+          "exp",
+          "fresnelPair",
+          "ior",
+          "reflect",
+          "refract",
+          "studio",
+          "vec3"
+        ]
+      },
+      {
+        "name": "cameraPath",
+        "return_type": "vec3",
+        "arguments": "vec3 o, vec3 d, int band, out int count",
+        "line": 59,
+        "end_line": 94,
+        "calls": [
+          "absorption",
+          "chartSky",
+          "clamp",
+          "crossing",
+          "dot",
+          "exp",
+          "fresnelPair",
+          "ior",
+          "reflect",
+          "reflectedPath",
+          "refract",
+          "studio",
+          "vec3"
+        ]
+      },
+      {
+        "name": "main",
+        "return_type": "void",
+        "arguments": "",
+        "line": 95,
+        "end_line": 112,
+        "calls": [
+          "cameraPath",
+          "cross",
+          "float",
+          "normalize",
+          "pow",
+          "vec3",
+          "vec4"
+        ]
+      }
+    ],
+    "source_url": "https://github.com/gokayfem/glsl-studies/blob/eedc89ba80088e3037cd4b8c739bc658a9e850db/interfaces/examples/render.glsl"
+  },
+  {
+    "path": "interfaces/examples/transport.glsl",
+    "sha256": "0db2ca3811a19d3185bde81db9324a5f5ce750edf7f5d6f19b0d0bf29be4e154",
+    "functions": [
+      {
+        "name": "mediumAt",
+        "return_type": "int",
+        "arguments": "vec3 f",
+        "line": 3,
+        "end_line": 5,
+        "calls": []
+      },
+      {
+        "name": "ior",
+        "return_type": "float",
+        "arguments": "int id, int band",
+        "line": 6,
+        "end_line": 10,
+        "calls": []
+      },
+      {
+        "name": "absorption",
+        "return_type": "vec3",
+        "arguments": "int id",
+        "line": 11,
+        "end_line": 14,
+        "calls": [
+          "vec3"
+        ]
+      },
+      {
+        "name": "boundaryValue",
+        "return_type": "float",
+        "arguments": "vec3 p, int id",
+        "line": 15,
+        "end_line": 17,
+        "calls": [
+          "regions"
+        ]
+      },
+      {
+        "name": "boundaryNormal",
+        "return_type": "vec3",
+        "arguments": "vec3 p, int id",
+        "line": 18,
+        "end_line": 24,
+        "calls": [
+          "boundaryValue",
+          "dot",
+          "inversesqrt",
+          "max",
+          "vec2",
+          "vec3"
+        ]
+      },
+      {
+        "name": "fresnelPair",
+        "return_type": "float",
+        "arguments": "float ci, float eta, out float ct",
+        "line": 25,
+        "end_line": 37,
+        "calls": [
+          "max",
+          "sqrt"
+        ]
+      },
+      {
+        "name": "crossing",
+        "return_type": "bool",
+        "arguments": "vec3 o, vec3 d, int before, out float travel, out int after, out vec3 n",
+        "line": 38,
+        "end_line": 73,
+        "calls": [
+          "abs",
+          "boundaryNormal",
+          "dot",
+          "max",
+          "mediumAt",
+          "min",
+          "regions",
+          "sqrt",
+          "vec3"
+        ]
+      },
+      {
+        "name": "chartSky",
+        "return_type": "vec3",
+        "arguments": "vec3 d",
+        "line": 74,
+        "end_line": 84,
+        "calls": [
+          "abs",
+          "atan",
+          "mix",
+          "sin",
+          "smoothstep",
+          "vec3"
+        ]
+      }
+    ],
+    "source_url": "https://github.com/gokayfem/glsl-studies/blob/eedc89ba80088e3037cd4b8c739bc658a9e850db/interfaces/examples/transport.glsl"
+  },
+  {
+    "path": "interfaces/lib/00_common.glsl",
+    "sha256": "80fe5e44d64887010db7b5deb5d39f123a9233effa0a49530142bd9d69780e10",
+    "functions": [
+      {
+        "name": "sunDirection",
+        "return_type": "vec3",
+        "arguments": "",
+        "line": 8,
+        "end_line": 12,
+        "calls": [
+          "cos",
+          "mat2",
+          "normalize",
+          "sin",
+          "vec2",
+          "vec3"
+        ]
+      },
+      {
+        "name": "roundBox",
+        "return_type": "float",
+        "arguments": "vec3 p, vec3 halfSize, float radius",
+        "line": 16,
+        "end_line": 19,
+        "calls": [
+          "abs",
+          "length",
+          "max",
+          "min"
+        ]
+      },
+      {
+        "name": "capped",
+        "return_type": "float",
+        "arguments": "vec2 q",
+        "line": 20,
+        "end_line": 22,
+        "calls": [
+          "length",
+          "max",
+          "min"
+        ]
+      },
+      {
+        "name": "cylinder",
+        "return_type": "float",
+        "arguments": "vec3 p, float r, float bottom, float top",
+        "line": 23,
+        "end_line": 25,
+        "calls": [
+          "capped",
+          "length",
+          "max",
+          "vec2"
+        ]
+      },
+      {
+        "name": "shellBand",
+        "return_type": "float",
+        "arguments": "vec3 p, float radius, float slope, float bottom, float top, float rounding",
+        "line": 27,
+        "end_line": 30,
+        "calls": [
+          "capped",
+          "length",
+          "max",
+          "sqrt",
+          "vec2"
+        ]
+      },
+      {
+        "name": "wetSurface",
+        "return_type": "float",
+        "arguments": "float y, float level, float wallGap, float rise, float falloff",
+        "line": 33,
+        "end_line": 36,
+        "calls": [
+          "exp",
+          "max",
+          "return",
+          "sqrt"
+        ]
+      },
+      {
+        "name": "cup",
+        "return_type": "Vessel",
+        "arguments": "vec3 p, float r, float slope, float h, float wall, float base",
+        "line": 42,
+        "end_line": 46,
+        "calls": [
+          "Vessel",
+          "length",
+          "max",
+          "shellBand"
+        ]
+      },
+      {
+        "name": "filled",
+        "return_type": "Media",
+        "arguments": "Vessel v, vec3 p, float level, float rise",
+        "line": 47,
+        "end_line": 49,
+        "calls": [
+          "Media",
+          "max",
+          "vec3",
+          "wetSurface"
+        ]
+      }
+    ],
+    "source_url": "https://github.com/gokayfem/glsl-studies/blob/eedc89ba80088e3037cd4b8c739bc658a9e850db/interfaces/lib/00_common.glsl"
+  },
+  {
+    "path": "materials/lib/00_common.glsl",
+    "sha256": "b3fa0df53e98dcdd55739e8b8465bd14e029ff78d5b40f30e148f80766e55ce0",
+    "functions": [
+      {
+        "name": "hash11",
+        "return_type": "float",
+        "arguments": "float p",
+        "line": 12,
+        "end_line": 12,
+        "calls": [
+          "fract"
+        ]
+      },
+      {
+        "name": "hash12",
+        "return_type": "float",
+        "arguments": "vec2 p",
+        "line": 13,
+        "end_line": 13,
+        "calls": [
+          "dot",
+          "fract",
+          "vec3"
+        ]
+      },
+      {
+        "name": "hash13",
+        "return_type": "float",
+        "arguments": "vec3 q",
+        "line": 14,
+        "end_line": 14,
+        "calls": [
+          "dot",
+          "fract"
+        ]
+      },
+      {
+        "name": "hash22",
+        "return_type": "vec2",
+        "arguments": "vec2 p",
+        "line": 15,
+        "end_line": 15,
+        "calls": [
+          "dot",
+          "fract",
+          "vec3"
+        ]
+      },
+      {
+        "name": "hash32",
+        "return_type": "vec3",
+        "arguments": "vec2 p",
+        "line": 16,
+        "end_line": 16,
+        "calls": [
+          "dot",
+          "fract",
+          "vec3"
+        ]
+      },
+      {
+        "name": "hash33",
+        "return_type": "vec3",
+        "arguments": "vec3 q",
+        "line": 17,
+        "end_line": 17,
+        "calls": [
+          "dot",
+          "fract",
+          "vec3"
+        ]
+      },
+      {
+        "name": "vnoise",
+        "return_type": "float",
+        "arguments": "vec2 p",
+        "line": 19,
+        "end_line": 23,
+        "calls": [
+          "floor",
+          "hash12",
+          "mix",
+          "vec2"
+        ]
+      },
+      {
+        "name": "vnoise",
+        "return_type": "float",
+        "arguments": "vec3 p",
+        "line": 24,
+        "end_line": 30,
+        "calls": [
+          "floor",
+          "hash13",
+          "mix",
+          "vec3"
+        ]
+      },
+      {
+        "name": "fbm",
+        "return_type": "float",
+        "arguments": "vec2 p",
+        "line": 31,
+        "end_line": 31,
+        "calls": [
+          "mat2",
+          "vnoise"
+        ]
+      },
+      {
+        "name": "fbm",
+        "return_type": "float",
+        "arguments": "vec3 p",
+        "line": 32,
+        "end_line": 32,
+        "calls": [
+          "vec3",
+          "vnoise"
+        ]
+      },
+      {
+        "name": "rot2",
+        "return_type": "mat2",
+        "arguments": "float a",
+        "line": 34,
+        "end_line": 34,
+        "calls": [
+          "cos",
+          "mat2",
+          "sin"
+        ]
+      },
+      {
+        "name": "smin",
+        "return_type": "float",
+        "arguments": "float a, float b, float k",
+        "line": 35,
+        "end_line": 35,
+        "calls": [
+          "abs",
+          "max",
+          "min"
+        ]
+      },
+      {
+        "name": "smax",
+        "return_type": "float",
+        "arguments": "float a, float b, float k",
+        "line": 36,
+        "end_line": 36,
+        "calls": [
+          "smin"
+        ]
+      },
+      {
+        "name": "sdBox",
+        "return_type": "float",
+        "arguments": "vec3 p, vec3 b",
+        "line": 38,
+        "end_line": 38,
+        "calls": [
+          "abs",
+          "length",
+          "max",
+          "min"
+        ]
+      },
+      {
+        "name": "sdCylinder",
+        "return_type": "float",
+        "arguments": "vec3 p, float r, float h",
+        "line": 39,
+        "end_line": 39,
+        "calls": [
+          "abs",
+          "length",
+          "max",
+          "min",
+          "vec2"
+        ]
+      },
+      {
+        "name": "taperedDiscDistance",
+        "return_type": "float",
+        "arguments": "vec2 p, float span, float startRadius, float endRadius",
+        "line": 43,
+        "end_line": 51,
+        "calls": [
+          "abs",
+          "clamp",
+          "length",
+          "mix",
+          "sqrt",
+          "vec2"
+        ]
+      },
+      {
+        "name": "voronoi2",
+        "return_type": "vec3",
+        "arguments": "vec2 x, float jitter",
+        "line": 54,
+        "end_line": 89,
+        "calls": [
+          "abs",
+          "dot",
+          "float",
+          "floor",
+          "hash12",
+          "hash22",
+          "inversesqrt",
+          "max",
+          "min",
+          "sqrt",
+          "vec2",
+          "vec3"
+        ]
+      },
+      {
+        "name": "voronoi3",
+        "return_type": "vec3",
+        "arguments": "vec3 x, float jitter",
+        "line": 92,
+        "end_line": 131,
+        "calls": [
+          "abs",
+          "dot",
+          "float",
+          "floor",
+          "hash13",
+          "hash33",
+          "inversesqrt",
+          "max",
+          "min",
+          "sqrt",
+          "vec3"
+        ]
+      },
+      {
+        "name": "sat",
+        "return_type": "float",
+        "arguments": "float x",
+        "line": 134,
+        "end_line": 134,
+        "calls": [
+          "clamp"
+        ]
+      },
+      {
+        "name": "linstep",
+        "return_type": "float",
+        "arguments": "float a, float b, float x",
+        "line": 135,
+        "end_line": 135,
+        "calls": [
+          "clamp"
+        ]
+      },
+      {
+        "name": "fallstep",
+        "return_type": "float",
+        "arguments": "float lo, float hi, float x",
+        "line": 136,
+        "end_line": 136,
+        "calls": [
+          "smoothstep"
+        ]
+      },
+      {
+        "name": "bias",
+        "return_type": "float",
+        "arguments": "float x, float b",
+        "line": 137,
+        "end_line": 137,
+        "calls": []
+      },
+      {
+        "name": "gain",
+        "return_type": "float",
+        "arguments": "float x, float g",
+        "line": 138,
+        "end_line": 138,
+        "calls": [
+          "bias"
+        ]
+      },
+      {
+        "name": "noisePlaneSample",
+        "return_type": "vec3",
+        "arguments": "vec4 corners, vec2 weight, vec2 slope",
+        "line": 142,
+        "end_line": 149,
+        "calls": [
+          "mix",
+          "vec3"
+        ]
+      },
+      {
+        "name": "noised",
+        "return_type": "vec3",
+        "arguments": "vec2 p",
+        "line": 151,
+        "end_line": 159,
+        "calls": [
+          "floor",
+          "hash12",
+          "noisePlaneSample",
+          "vec2",
+          "vec4"
+        ]
+      },
+      {
+        "name": "noised",
+        "return_type": "vec4",
+        "arguments": "vec3 p",
+        "line": 161,
+        "end_line": 174,
+        "calls": [
+          "floor",
+          "hash13",
+          "mix",
+          "noisePlaneSample",
+          "vec3",
+          "vec4"
+        ]
+      }
+    ],
+    "source_url": "https://github.com/gokayfem/glsl-studies/blob/eedc89ba80088e3037cd4b8c739bc658a9e850db/materials/lib/00_common.glsl"
+  },
+  {
+    "path": "materials/lib/00_fibre.glsl",
+    "sha256": "0bc888df2e7ec90c7d222b2df099c281ad217d65bc0a25509bc6ddfa80921619",
+    "functions": [
+      {
+        "name": "fibreRand",
+        "return_type": "float",
+        "arguments": "int id, float salt",
+        "line": 43,
+        "end_line": 43,
+        "calls": [
+          "float",
+          "hash12",
+          "vec2"
+        ]
+      },
+      {
+        "name": "fibreRand3",
+        "return_type": "vec3",
+        "arguments": "int id, float salt",
+        "line": 44,
+        "end_line": 44,
+        "calls": [
+          "float",
+          "hash32",
+          "vec2"
+        ]
+      },
+      {
+        "name": "fibreSpline",
+        "return_type": "vec3",
+        "arguments": "vec3 a, vec3 b, vec3 c, vec3 d, float t, out vec3 dt",
+        "line": 47,
+        "end_line": 51,
+        "calls": []
+      },
+      {
+        "name": "fibreWave",
+        "return_type": "float",
+        "arguments": "float x, float seed",
+        "line": 54,
+        "end_line": 57,
+        "calls": [
+          "floor",
+          "hash11",
+          "mix"
+        ]
+      },
+      {
+        "name": "fibreWave3",
+        "return_type": "vec3",
+        "arguments": "float x, float seed",
+        "line": 58,
+        "end_line": 58,
+        "calls": [
+          "fibreWave",
+          "vec3"
+        ]
+      },
+      {
+        "name": "fibreCoverage",
+        "return_type": "float",
+        "arguments": "float across, float wide",
+        "line": 63,
+        "end_line": 65,
+        "calls": [
+          "abs",
+          "clamp",
+          "max",
+          "min"
+        ]
+      },
+      {
+        "name": "fibrePigment",
+        "return_type": "vec3",
+        "arguments": "vec3 c, float beta",
+        "line": 70,
+        "end_line": 75,
+        "calls": [
+          "clamp",
+          "log"
+        ]
+      },
+      {
+        "name": "fibre_gauss",
+        "return_type": "float",
+        "arguments": "float x, float b",
+        "line": 83,
+        "end_line": 83,
+        "calls": [
+          "exp"
+        ]
+      },
+      {
+        "name": "fibreLobes",
+        "return_type": "FibreLobes",
+        "arguments": "vec3 T, vec3 L, vec3 V, vec3 sigma, float beta, float tilt",
+        "line": 89,
+        "end_line": 112,
+        "calls": [
+          "acos",
+          "asin",
+          "clamp",
+          "cos",
+          "dot",
+          "exp",
+          "fibre_gauss",
+          "inversesqrt",
+          "max",
+          "pow",
+          "sqrt",
+          "vec3"
+        ]
+      },
+      {
+        "name": "fibreDiffuse",
+        "return_type": "vec3",
+        "arguments": "vec3 T, vec3 n, vec3 L, vec3 albedo, float wrap",
+        "line": 118,
+        "end_line": 122,
+        "calls": [
+          "clamp",
+          "dot",
+          "max",
+          "normalize",
+          "sqrt"
+        ]
+      },
+      {
+        "name": "fibreVeil",
+        "return_type": "vec4",
+        "arguments": "float opacity, vec3 through, float k",
+        "line": 128,
+        "end_line": 130,
+        "calls": [
+          "clamp",
+          "exp",
+          "pow",
+          "vec3",
+          "vec4"
+        ]
+      }
+    ],
+    "source_url": "https://github.com/gokayfem/glsl-studies/blob/eedc89ba80088e3037cd4b8c739bc658a9e850db/materials/lib/00_fibre.glsl"
+  },
+  {
+    "path": "sculpt/examples/curved_finish.glsl",
+    "sha256": "fbdf96f7d33908959e8500bf5ff954a624529d8ea00018c526a8aa560a9f8dd3",
+    "functions": [
+      {
+        "name": "specimenBox",
+        "return_type": "float",
+        "arguments": "vec3 p,vec3 b,float r",
+        "line": 9,
+        "end_line": 12,
+        "calls": [
+          "abs",
+          "length",
+          "max",
+          "min"
+        ]
+      },
+      {
+        "name": "specimen",
+        "return_type": "vec2",
+        "arguments": "vec3 p",
+        "line": 13,
+        "end_line": 34,
+        "calls": [
+          "abs",
+          "chartSegment",
+          "chippedCoating",
+          "engraveCylinder",
+          "float",
+          "length",
+          "max",
+          "min",
+          "profileEngrave",
+          "sin",
+          "specimenBox",
+          "vec2",
+          "vec3"
+        ]
+      },
+      {
+        "name": "main",
+        "return_type": "void",
+        "arguments": "",
+        "line": 35,
+        "end_line": 68,
+        "calls": [
+          "abs",
+          "cos",
+          "cross",
+          "dot",
+          "max",
+          "mix",
+          "normalize",
+          "pow",
+          "reflect",
+          "sin",
+          "smoothstep",
+          "specimen",
+          "step",
+          "vec2",
+          "vec3",
+          "vec4"
+        ]
+      }
+    ],
+    "source_url": "https://github.com/gokayfem/glsl-studies/blob/eedc89ba80088e3037cd4b8c739bc658a9e850db/sculpt/examples/curved_finish.glsl"
+  },
+  {
+    "path": "sculpt/examples/tool_studies.glsl",
+    "sha256": "c27be581c432347805104d0e49e111dcd441e85f88194ecc6fd21de03163ed1f",
+    "functions": [
+      {
+        "name": "nearerTool",
+        "return_type": "vec2",
+        "arguments": "vec2 a, vec2 b",
+        "line": 9,
+        "end_line": 11,
+        "calls": []
+      },
+      {
+        "name": "roundedBlank",
+        "return_type": "float",
+        "arguments": "vec3 p, vec3 halfSize, float r",
+        "line": 12,
+        "end_line": 14,
+        "calls": [
+          "sdBox"
+        ]
+      },
+      {
+        "name": "toolStroke",
+        "return_type": "float",
+        "arguments": "vec2 p, vec2 a, vec2 b",
+        "line": 15,
+        "end_line": 17,
+        "calls": [
+          "damSegment"
+        ]
+      },
+      {
+        "name": "ringLine",
+        "return_type": "float",
+        "arguments": "vec2 p, float r, float w",
+        "line": 18,
+        "end_line": 20,
+        "calls": [
+          "abs",
+          "length"
+        ]
+      },
+      {
+        "name": "roundedPanel",
+        "return_type": "float",
+        "arguments": "vec2 p, vec2 b, float r",
+        "line": 21,
+        "end_line": 23,
+        "calls": [
+          "pocketRectangle"
+        ]
+      },
+      {
+        "name": "stampLetter",
+        "return_type": "float",
+        "arguments": "vec2 q",
+        "line": 26,
+        "end_line": 35,
+        "calls": [
+          "length",
+          "max",
+          "min",
+          "roundedPanel",
+          "vec2"
+        ]
+      },
+      {
+        "name": "letterPath",
+        "return_type": "float",
+        "arguments": "vec2 uv",
+        "line": 38,
+        "end_line": 44,
+        "calls": [
+          "damArc",
+          "min",
+          "toolStroke",
+          "vec2"
+        ]
+      },
+      {
+        "name": "specimen",
+        "return_type": "vec2",
+        "arguments": "vec3 p",
+        "line": 47,
+        "end_line": 208,
+        "calls": [
+          "abs",
+          "atan",
+          "clamp",
+          "cos",
+          "cross",
+          "dot",
+          "edgeFinishCorner",
+          "fittedInlay",
+          "float",
+          "floor",
+          "hash11",
+          "hash12",
+          "int",
+          "inversesqrt",
+          "length",
+          "letterPath",
+          "localScrape",
+          "localScrapeStroke",
+          "max",
+          "min",
+          "mod",
+          "normalize",
+          "outlineStamp",
+          "pinchCrease",
+          "profileEngrave",
+          "ringLine",
+          "round",
+          "roundedBlank",
+          "roundedPanel",
+          "scallopGouge",
+          "sin",
+          "smoothstep",
+          "stampLetter",
+          "steppedPocket",
+          "vec2",
+          "vec3",
+          "vnoise"
+        ]
+      },
+      {
+        "name": "toolScene",
+        "return_type": "vec2",
+        "arguments": "vec3 p",
+        "line": 210,
+        "end_line": 215,
+        "calls": [
+          "max",
+          "nearerTool",
+          "specimen",
+          "vec2"
+        ]
+      },
+      {
+        "name": "toolNormal",
+        "return_type": "vec3",
+        "arguments": "vec3 p",
+        "line": 216,
+        "end_line": 222,
+        "calls": [
+          "normalize",
+          "toolScene",
+          "vec2",
+          "vec3"
+        ]
+      },
+      {
+        "name": "finishNormal",
+        "return_type": "vec3",
+        "arguments": "vec3 n, vec3 p, vec3 v, float id, float footprint",
+        "line": 225,
+        "end_line": 251,
+        "calls": [
+          "dot",
+          "length",
+          "max",
+          "normalize",
+          "sin",
+          "smoothstep",
+          "vec2",
+          "vec3",
+          "vnoise"
+        ]
+      },
+      {
+        "name": "if",
+        "return_type": "25",
+        "arguments": "p.y < .22 && n.y > .65",
+        "line": 232,
+        "end_line": 237,
+        "calls": [
+          "length",
+          "max",
+          "vec2",
+          "vec3"
+        ]
+      },
+      {
+        "name": "finishColor",
+        "return_type": "vec3",
+        "arguments": "float id, vec3 p",
+        "line": 252,
+        "end_line": 282,
+        "calls": [
+          "clamp",
+          "cos",
+          "fbm",
+          "length",
+          "mix",
+          "pow",
+          "sin",
+          "smoothstep",
+          "vec2",
+          "vec3",
+          "vnoise"
+        ]
+      },
+      {
+        "name": "toolShadow",
+        "return_type": "float",
+        "arguments": "vec3 p, vec3 l",
+        "line": 283,
+        "end_line": 292,
+        "calls": [
+          "clamp",
+          "max",
+          "min",
+          "toolScene"
+        ]
+      },
+      {
+        "name": "toolLight",
+        "return_type": "vec3",
+        "arguments": "vec3 p, vec3 n, vec3 v, float id, float pixelWidth",
+        "line": 293,
+        "end_line": 338,
+        "calls": [
+          "abs",
+          "clamp",
+          "dot",
+          "exp",
+          "finishColor",
+          "finishNormal",
+          "float",
+          "max",
+          "mix",
+          "normalize",
+          "pow",
+          "reflect",
+          "rot2",
+          "smoothstep",
+          "toolScene",
+          "toolShadow",
+          "transpose",
+          "vec2",
+          "vec3",
+          "vnoise"
+        ]
+      },
+      {
+        "name": "main",
+        "return_type": "void",
+        "arguments": "",
+        "line": 339,
+        "end_line": 377,
+        "calls": [
+          "cross",
+          "dot",
+          "exp",
+          "max",
+          "normalize",
+          "pow",
+          "toolLight",
+          "toolNormal",
+          "toolScene",
+          "vec2",
+          "vec3",
+          "vec4",
+          "vnoise"
+        ]
+      }
+    ],
+    "source_url": "https://github.com/gokayfem/glsl-studies/blob/eedc89ba80088e3037cd4b8c739bc658a9e850db/sculpt/examples/tool_studies.glsl"
+  },
+  {
+    "path": "sculpt/lib/00_common.glsl",
+    "sha256": "465538a9e5d3bbe7703038fa4145d28744c6f878a8a71bc325dd01a27414af65",
+    "functions": [
+      {
+        "name": "hash11",
+        "return_type": "float",
+        "arguments": "float p",
+        "line": 12,
+        "end_line": 12,
+        "calls": [
+          "fract"
+        ]
+      },
+      {
+        "name": "hash12",
+        "return_type": "float",
+        "arguments": "vec2 p",
+        "line": 13,
+        "end_line": 13,
+        "calls": [
+          "dot",
+          "fract",
+          "vec3"
+        ]
+      },
+      {
+        "name": "hash13",
+        "return_type": "float",
+        "arguments": "vec3 q",
+        "line": 14,
+        "end_line": 14,
+        "calls": [
+          "dot",
+          "fract"
+        ]
+      },
+      {
+        "name": "hash22",
+        "return_type": "vec2",
+        "arguments": "vec2 p",
+        "line": 15,
+        "end_line": 15,
+        "calls": [
+          "dot",
+          "fract",
+          "vec3"
+        ]
+      },
+      {
+        "name": "hash32",
+        "return_type": "vec3",
+        "arguments": "vec2 p",
+        "line": 16,
+        "end_line": 16,
+        "calls": [
+          "dot",
+          "fract",
+          "vec3"
+        ]
+      },
+      {
+        "name": "hash33",
+        "return_type": "vec3",
+        "arguments": "vec3 q",
+        "line": 17,
+        "end_line": 17,
+        "calls": [
+          "dot",
+          "fract",
+          "vec3"
+        ]
+      },
+      {
+        "name": "vnoise",
+        "return_type": "float",
+        "arguments": "vec2 p",
+        "line": 19,
+        "end_line": 23,
+        "calls": [
+          "floor",
+          "hash12",
+          "mix",
+          "vec2"
+        ]
+      },
+      {
+        "name": "vnoise",
+        "return_type": "float",
+        "arguments": "vec3 p",
+        "line": 24,
+        "end_line": 30,
+        "calls": [
+          "floor",
+          "hash13",
+          "mix",
+          "vec3"
+        ]
+      },
+      {
+        "name": "fbm",
+        "return_type": "float",
+        "arguments": "vec2 p",
+        "line": 31,
+        "end_line": 31,
+        "calls": [
+          "mat2",
+          "vnoise"
+        ]
+      },
+      {
+        "name": "fbm",
+        "return_type": "float",
+        "arguments": "vec3 p",
+        "line": 32,
+        "end_line": 32,
+        "calls": [
+          "vec3",
+          "vnoise"
+        ]
+      },
+      {
+        "name": "rot2",
+        "return_type": "mat2",
+        "arguments": "float a",
+        "line": 34,
+        "end_line": 34,
+        "calls": [
+          "cos",
+          "mat2",
+          "sin"
+        ]
+      },
+      {
+        "name": "smin",
+        "return_type": "float",
+        "arguments": "float a, float b, float k",
+        "line": 35,
+        "end_line": 35,
+        "calls": [
+          "abs",
+          "max",
+          "min"
+        ]
+      },
+      {
+        "name": "smax",
+        "return_type": "float",
+        "arguments": "float a, float b, float k",
+        "line": 36,
+        "end_line": 36,
+        "calls": [
+          "smin"
+        ]
+      },
+      {
+        "name": "sdBox",
+        "return_type": "float",
+        "arguments": "vec3 p, vec3 b",
+        "line": 38,
+        "end_line": 38,
+        "calls": [
+          "abs",
+          "length",
+          "max",
+          "min"
+        ]
+      },
+      {
+        "name": "sdCylinder",
+        "return_type": "float",
+        "arguments": "vec3 p, float r, float h",
+        "line": 39,
+        "end_line": 39,
+        "calls": [
+          "abs",
+          "length",
+          "max",
+          "min",
+          "vec2"
+        ]
+      },
+      {
+        "name": "voronoi2",
+        "return_type": "vec3",
+        "arguments": "vec2 x, float jitter",
+        "line": 42,
+        "end_line": 77,
+        "calls": [
+          "abs",
+          "dot",
+          "float",
+          "floor",
+          "hash12",
+          "hash22",
+          "inversesqrt",
+          "max",
+          "min",
+          "sqrt",
+          "vec2",
+          "vec3"
+        ]
+      },
+      {
+        "name": "voronoi3",
+        "return_type": "vec3",
+        "arguments": "vec3 x, float jitter",
+        "line": 80,
+        "end_line": 119,
+        "calls": [
+          "abs",
+          "dot",
+          "float",
+          "floor",
+          "hash13",
+          "hash33",
+          "inversesqrt",
+          "max",
+          "min",
+          "sqrt",
+          "vec3"
+        ]
+      },
+      {
+        "name": "sat",
+        "return_type": "float",
+        "arguments": "float x",
+        "line": 122,
+        "end_line": 122,
+        "calls": [
+          "clamp"
+        ]
+      },
+      {
+        "name": "linstep",
+        "return_type": "float",
+        "arguments": "float a, float b, float x",
+        "line": 123,
+        "end_line": 123,
+        "calls": [
+          "clamp"
+        ]
+      },
+      {
+        "name": "fallstep",
+        "return_type": "float",
+        "arguments": "float lo, float hi, float x",
+        "line": 124,
+        "end_line": 124,
+        "calls": [
+          "smoothstep"
+        ]
+      },
+      {
+        "name": "bias",
+        "return_type": "float",
+        "arguments": "float x, float b",
+        "line": 125,
+        "end_line": 125,
+        "calls": []
+      },
+      {
+        "name": "gain",
+        "return_type": "float",
+        "arguments": "float x, float g",
+        "line": 126,
+        "end_line": 126,
+        "calls": [
+          "bias"
+        ]
+      },
+      {
+        "name": "noisePlaneSample",
+        "return_type": "vec3",
+        "arguments": "vec4 corners, vec2 weight, vec2 slope",
+        "line": 130,
+        "end_line": 137,
+        "calls": [
+          "mix",
+          "vec3"
+        ]
+      },
+      {
+        "name": "noised",
+        "return_type": "vec3",
+        "arguments": "vec2 p",
+        "line": 139,
+        "end_line": 147,
+        "calls": [
+          "floor",
+          "hash12",
+          "noisePlaneSample",
+          "vec2",
+          "vec4"
+        ]
+      },
+      {
+        "name": "noised",
+        "return_type": "vec4",
+        "arguments": "vec3 p",
+        "line": 149,
+        "end_line": 162,
+        "calls": [
+          "floor",
+          "hash13",
+          "mix",
+          "noisePlaneSample",
+          "vec3",
+          "vec4"
+        ]
+      }
+    ],
+    "source_url": "https://github.com/gokayfem/glsl-studies/blob/eedc89ba80088e3037cd4b8c739bc658a9e850db/sculpt/lib/00_common.glsl"
+  },
+  {
+    "path": "sculpt/lib/00_fibre.glsl",
+    "sha256": "0bc888df2e7ec90c7d222b2df099c281ad217d65bc0a25509bc6ddfa80921619",
+    "functions": [
+      {
+        "name": "fibreRand",
+        "return_type": "float",
+        "arguments": "int id, float salt",
+        "line": 43,
+        "end_line": 43,
+        "calls": [
+          "float",
+          "hash12",
+          "vec2"
+        ]
+      },
+      {
+        "name": "fibreRand3",
+        "return_type": "vec3",
+        "arguments": "int id, float salt",
+        "line": 44,
+        "end_line": 44,
+        "calls": [
+          "float",
+          "hash32",
+          "vec2"
+        ]
+      },
+      {
+        "name": "fibreSpline",
+        "return_type": "vec3",
+        "arguments": "vec3 a, vec3 b, vec3 c, vec3 d, float t, out vec3 dt",
+        "line": 47,
+        "end_line": 51,
+        "calls": []
+      },
+      {
+        "name": "fibreWave",
+        "return_type": "float",
+        "arguments": "float x, float seed",
+        "line": 54,
+        "end_line": 57,
+        "calls": [
+          "floor",
+          "hash11",
+          "mix"
+        ]
+      },
+      {
+        "name": "fibreWave3",
+        "return_type": "vec3",
+        "arguments": "float x, float seed",
+        "line": 58,
+        "end_line": 58,
+        "calls": [
+          "fibreWave",
+          "vec3"
+        ]
+      },
+      {
+        "name": "fibreCoverage",
+        "return_type": "float",
+        "arguments": "float across, float wide",
+        "line": 63,
+        "end_line": 65,
+        "calls": [
+          "abs",
+          "clamp",
+          "max",
+          "min"
+        ]
+      },
+      {
+        "name": "fibrePigment",
+        "return_type": "vec3",
+        "arguments": "vec3 c, float beta",
+        "line": 70,
+        "end_line": 75,
+        "calls": [
+          "clamp",
+          "log"
+        ]
+      },
+      {
+        "name": "fibre_gauss",
+        "return_type": "float",
+        "arguments": "float x, float b",
+        "line": 83,
+        "end_line": 83,
+        "calls": [
+          "exp"
+        ]
+      },
+      {
+        "name": "fibreLobes",
+        "return_type": "FibreLobes",
+        "arguments": "vec3 T, vec3 L, vec3 V, vec3 sigma, float beta, float tilt",
+        "line": 89,
+        "end_line": 112,
+        "calls": [
+          "acos",
+          "asin",
+          "clamp",
+          "cos",
+          "dot",
+          "exp",
+          "fibre_gauss",
+          "inversesqrt",
+          "max",
+          "pow",
+          "sqrt",
+          "vec3"
+        ]
+      },
+      {
+        "name": "fibreDiffuse",
+        "return_type": "vec3",
+        "arguments": "vec3 T, vec3 n, vec3 L, vec3 albedo, float wrap",
+        "line": 118,
+        "end_line": 122,
+        "calls": [
+          "clamp",
+          "dot",
+          "max",
+          "normalize",
+          "sqrt"
+        ]
+      },
+      {
+        "name": "fibreVeil",
+        "return_type": "vec4",
+        "arguments": "float opacity, vec3 through, float k",
+        "line": 128,
+        "end_line": 130,
+        "calls": [
+          "clamp",
+          "exp",
+          "pow",
+          "vec3",
+          "vec4"
+        ]
+      }
+    ],
+    "source_url": "https://github.com/gokayfem/glsl-studies/blob/eedc89ba80088e3037cd4b8c739bc658a9e850db/sculpt/lib/00_fibre.glsl"
+  },
+  {
+    "path": "sculpt/operators/cylinder_coating.glsl",
+    "sha256": "5c1d6e13ddd0eb81431abdfee518b8a854a4f6e091a211938a10dc34e80e4fbf",
+    "functions": [
+      {
+        "name": "chartSegment",
+        "return_type": "float",
+        "arguments": "vec2 q, vec2 a, vec2 b",
+        "line": 5,
+        "end_line": 9,
+        "calls": [
+          "clamp",
+          "dot",
+          "length",
+          "max"
+        ]
+      },
+      {
+        "name": "cylinderStroke",
+        "return_type": "float",
+        "arguments": "vec3 p, float radius, vec2 a, vec2 b",
+        "line": 11,
+        "end_line": 18,
+        "calls": [
+          "atan",
+          "chartSegment",
+          "dot",
+          "min",
+          "mod",
+          "vec2"
+        ]
+      },
+      {
+        "name": "engraveCylinder",
+        "return_type": "float",
+        "arguments": "vec3 p, float stock, float radius, vec2 a, vec2 b,\n                      float depth, int profile, float bitRadius, float halfAngle",
+        "line": 22,
+        "end_line": 29,
+        "calls": [
+          "cylinderStroke",
+          "length",
+          "max",
+          "profileEngrave"
+        ]
+      },
+      {
+        "name": "chippedCoating",
+        "return_type": "vec2",
+        "arguments": "float outer, float chip, float thickness, float bevel",
+        "line": 35,
+        "end_line": 42,
+        "calls": [
+          "float",
+          "max",
+          "min",
+          "sqrt",
+          "vec2"
+        ]
+      }
+    ],
+    "source_url": "https://github.com/gokayfem/glsl-studies/blob/eedc89ba80088e3037cd4b8c739bc658a9e850db/sculpt/operators/cylinder_coating.glsl"
+  },
+  {
+    "path": "volumes/checks/emission.glsl",
+    "sha256": "e31c31c1b410e9732c26b3032211059a148d2a15db59373c7fa1034814c3d0db",
+    "functions": [
+      {
+        "name": "domainExtent",
+        "return_type": "vec3",
+        "arguments": "",
+        "line": 3,
+        "end_line": 3,
+        "calls": [
+          "vec3"
+        ]
+      },
+      {
+        "name": "main",
+        "return_type": "void",
+        "arguments": "",
+        "line": 5,
+        "end_line": 16,
+        "calls": [
+          "abs",
+          "all",
+          "exp",
+          "lessThan",
+          "segmentWeight",
+          "vec3",
+          "vec4"
+        ]
+      }
+    ],
+    "source_url": "https://github.com/gokayfem/glsl-studies/blob/eedc89ba80088e3037cd4b8c739bc658a9e850db/volumes/checks/emission.glsl"
+  },
+  {
+    "path": "volumes/checks/experiments.glsl",
+    "sha256": "c258dc9f3ca3c1586ca55a5de5eebfe55dc1fa12a11f92485c4f9f7488576cba",
+    "functions": [
+      {
+        "name": "main",
+        "return_type": "void",
+        "arguments": "",
+        "line": 6,
+        "end_line": 36,
+        "calls": [
+          "abs",
+          "airy",
+          "all",
+          "diffusion",
+          "diskOffset",
+          "dot",
+          "experiment",
+          "greaterThan",
+          "iceRefraction",
+          "illuminatedPath",
+          "radians",
+          "returned",
+          "vec2",
+          "vec3",
+          "vec4"
+        ]
+      }
+    ],
+    "source_url": "https://github.com/gokayfem/glsl-studies/blob/eedc89ba80088e3037cd4b8c739bc658a9e850db/volumes/checks/experiments.glsl"
+  },
+  {
+    "path": "volumes/checks/slab.glsl",
+    "sha256": "4f80408d72507adbe7be2a16366bd3a5e570ca8357b7740c098f6018d2660f31",
+    "functions": [
+      {
+        "name": "domainExtent",
+        "return_type": "vec3",
+        "arguments": "",
+        "line": 3,
+        "end_line": 5,
+        "calls": [
+          "vec3"
+        ]
+      },
+      {
+        "name": "main",
+        "return_type": "void",
+        "arguments": "",
+        "line": 7,
+        "end_line": 22,
+        "calls": [
+          "abs",
+          "exp",
+          "float",
+          "phaseHG",
+          "segmentTransmission",
+          "vec4"
+        ]
+      }
+    ],
+    "source_url": "https://github.com/gokayfem/glsl-studies/blob/eedc89ba80088e3037cd4b8c739bc658a9e850db/volumes/checks/slab.glsl"
+  },
+  {
+    "path": "volumes/examples/components.glsl",
+    "sha256": "ffbeb9c087931f429bb66ceb21a49c07d4e94848982ec1fe3a135a2ef6a90838",
+    "functions": [
+      {
+        "name": "mediumSpan",
+        "return_type": "vec2",
+        "arguments": "vec3 o, vec3 d",
+        "line": 7,
+        "end_line": 14,
+        "calls": [
+          "dot",
+          "sqrt",
+          "vec2"
+        ]
+      },
+      {
+        "name": "mediumEnvelope",
+        "return_type": "float",
+        "arguments": "vec3 p",
+        "line": 15,
+        "end_line": 17,
+        "calls": [
+          "length",
+          "smoothstep"
+        ]
+      },
+      {
+        "name": "shadowTo",
+        "return_type": "vec3",
+        "arguments": "vec3 p, Lamp lamp, int samples",
+        "line": 22,
+        "end_line": 33,
+        "calls": [
+          "exp",
+          "float",
+          "mediumEnvelope",
+          "mediumSpan",
+          "min",
+          "optics",
+          "vec3"
+        ]
+      },
+      {
+        "name": "incident",
+        "return_type": "vec3",
+        "arguments": "vec3 p, vec3 viewRay, Medium m, int samples",
+        "line": 34,
+        "end_line": 47,
+        "calls": [
+          "dot",
+          "phaseHG",
+          "shadowTo",
+          "sourceAt",
+          "vec3"
+        ]
+      },
+      {
+        "name": "secondOrder",
+        "return_type": "vec3",
+        "arguments": "vec3 p, vec3 viewRay, float g",
+        "line": 51,
+        "end_line": 82,
+        "calls": [
+          "dot",
+          "exp",
+          "float",
+          "incident",
+          "max",
+          "mediumEnvelope",
+          "mediumSpan",
+          "normalize",
+          "optics",
+          "phaseHG",
+          "segmentWeight",
+          "vec3"
+        ]
+      },
+      {
+        "name": "main",
+        "return_type": "void",
+        "arguments": "",
+        "line": 84,
+        "end_line": 158,
+        "calls": [
+          "Lamp",
+          "any",
+          "cross",
+          "defined",
+          "dot",
+          "exp",
+          "float",
+          "greaterThan",
+          "incident",
+          "max",
+          "mediumEnvelope",
+          "mediumSpan",
+          "min",
+          "mix",
+          "normalize",
+          "optics",
+          "pow",
+          "secondOrder",
+          "segmentWeight",
+          "shadowTo",
+          "smoothstep",
+          "sourceAt",
+          "sqrt",
+          "vec3",
+          "vec4"
+        ]
+      }
+    ],
+    "source_url": "https://github.com/gokayfem/glsl-studies/blob/eedc89ba80088e3037cd4b8c739bc658a9e850db/volumes/examples/components.glsl"
+  },
+  {
+    "path": "volumes/examples/experiment_common.glsl",
+    "sha256": "13d942c7f2caaa50c988ed83639b8b12eea41a3fa0efed7f8b491de73390e448",
+    "functions": [
+      {
+        "name": "domainExtent",
+        "return_type": "vec3",
+        "arguments": "",
+        "line": 3,
+        "end_line": 5,
+        "calls": [
+          "vec3"
+        ]
+      },
+      {
+        "name": "sq",
+        "return_type": "float",
+        "arguments": "float x",
+        "line": 7,
+        "end_line": 9,
+        "calls": []
+      },
+      {
+        "name": "bell",
+        "return_type": "float",
+        "arguments": "float x, float width",
+        "line": 10,
+        "end_line": 12,
+        "calls": [
+          "exp",
+          "sq"
+        ]
+      },
+      {
+        "name": "sphereMask",
+        "return_type": "float",
+        "arguments": "vec2 uv, float radius",
+        "line": 13,
+        "end_line": 15,
+        "calls": [
+          "length",
+          "smoothstep"
+        ]
+      },
+      {
+        "name": "nightSky",
+        "return_type": "vec3",
+        "arguments": "vec2 uv",
+        "line": 16,
+        "end_line": 23,
+        "calls": [
+          "dot",
+          "exp",
+          "floor",
+          "fract",
+          "lattice",
+          "smoothstep",
+          "vec2",
+          "vec3"
+        ]
+      },
+      {
+        "name": "daylight",
+        "return_type": "vec3",
+        "arguments": "vec2 uv",
+        "line": 24,
+        "end_line": 28,
+        "calls": [
+          "billow",
+          "exp",
+          "max",
+          "mix",
+          "vec2",
+          "vec3"
+        ]
+      },
+      {
+        "name": "wavelengthMicrons",
+        "return_type": "vec3",
+        "arguments": "",
+        "line": 29,
+        "end_line": 31,
+        "calls": [
+          "vec3"
+        ]
+      },
+      {
+        "name": "scatteringAngle",
+        "return_type": "float",
+        "arguments": "vec2 slope",
+        "line": 32,
+        "end_line": 34,
+        "calls": [
+          "atan",
+          "length"
+        ]
+      },
+      {
+        "name": "interfaceTransmission",
+        "return_type": "vec3",
+        "arguments": "vec3 cosI, vec3 cosT, vec3 index",
+        "line": 35,
+        "end_line": 39,
+        "calls": [
+          "max",
+          "vec3"
+        ]
+      },
+      {
+        "name": "iceRefraction",
+        "return_type": "vec3",
+        "arguments": "float angle, float blur",
+        "line": 41,
+        "end_line": 55,
+        "calls": [
+          "abs",
+          "asin",
+          "clamp",
+          "cos",
+          "exp",
+          "float",
+          "interfaceTransmission",
+          "max",
+          "pow",
+          "sin",
+          "sqrt",
+          "step",
+          "vec3"
+        ]
+      },
+      {
+        "name": "diskOffset",
+        "return_type": "vec2",
+        "arguments": "int sampleIndex, float radius",
+        "line": 58,
+        "end_line": 63,
+        "calls": [
+          "cos",
+          "float",
+          "sin",
+          "sqrt",
+          "vec2"
+        ]
+      },
+      {
+        "name": "diskSampleAngle",
+        "return_type": "float",
+        "arguments": "vec2 slope, int sampleIndex, float radius",
+        "line": 64,
+        "end_line": 68,
+        "calls": [
+          "atan",
+          "cross",
+          "diskOffset",
+          "dot",
+          "length",
+          "normalize",
+          "vec3"
+        ]
+      }
+    ],
+    "source_url": "https://github.com/gokayfem/glsl-studies/blob/eedc89ba80088e3037cd4b8c739bc658a9e850db/volumes/examples/experiment_common.glsl"
+  },
+  {
+    "path": "volumes/examples/experiment_render.glsl",
+    "sha256": "0090ad3b9f1d7921f0c222a3f0dac483d753b016ea969bd7e67e5aa73fb896d9",
+    "functions": [
+      {
+        "name": "main",
+        "return_type": "void",
+        "arguments": "",
+        "line": 4,
+        "end_line": 8,
+        "calls": [
+          "experiment",
+          "max",
+          "pow",
+          "vec3",
+          "vec4"
+        ]
+      }
+    ],
+    "source_url": "https://github.com/gokayfem/glsl-studies/blob/eedc89ba80088e3037cd4b8c739bc658a9e850db/volumes/examples/experiment_render.glsl"
+  },
+  {
+    "path": "volumes/examples/render.glsl",
+    "sha256": "aaf02b43d8980a5deeced1f1b176da1efce95aa531ad8347bed9c40a0f20e28c",
+    "functions": [
+      {
+        "name": "extinction",
+        "return_type": "float",
+        "arguments": "vec3 p",
+        "line": 3,
+        "end_line": 5,
+        "calls": [
+          "density",
+          "envelope",
+          "max"
+        ]
+      },
+      {
+        "name": "marchLight",
+        "return_type": "float",
+        "arguments": "vec3 p, Lamp lamp, int count",
+        "line": 6,
+        "end_line": 14,
+        "calls": [
+          "exp",
+          "extinction",
+          "float",
+          "min",
+          "volumeSpan"
+        ]
+      },
+      {
+        "name": "lightTransmission",
+        "return_type": "float",
+        "arguments": "vec3 p, Lamp lamp",
+        "line": 15,
+        "end_line": 17,
+        "calls": [
+          "marchLight"
+        ]
+      },
+      {
+        "name": "main",
+        "return_type": "void",
+        "arguments": "",
+        "line": 18,
+        "end_line": 73,
+        "calls": [
+          "Lamp",
+          "blockerT",
+          "cross",
+          "distant",
+          "dot",
+          "extinction",
+          "float",
+          "grain",
+          "lightTransmission",
+          "lighting",
+          "marchLight",
+          "max",
+          "min",
+          "mix",
+          "normalize",
+          "phaseHG",
+          "pow",
+          "segmentTransmission",
+          "smoothstep",
+          "vec3",
+          "vec4",
+          "volumeSpan"
+        ]
+      }
+    ],
+    "source_url": "https://github.com/gokayfem/glsl-studies/blob/eedc89ba80088e3037cd4b8c739bc658a9e850db/volumes/examples/render.glsl"
+  },
+  {
+    "path": "volumes/lib/00_common.glsl",
+    "sha256": "6da9498ef3ccdde4a99da6df5aa2f2b57c842984358c23904adeb01aea251346",
+    "functions": [
+      {
+        "name": "distant",
+        "return_type": "Lamp",
+        "arguments": "vec3 direction, vec3 power",
+        "line": 13,
+        "end_line": 15,
+        "calls": [
+          "Lamp",
+          "normalize"
+        ]
+      },
+      {
+        "name": "segmentTransmission",
+        "return_type": "float",
+        "arguments": "float extinctionCoefficient, float distance",
+        "line": 16,
+        "end_line": 18,
+        "calls": [
+          "exp"
+        ]
+      },
+      {
+        "name": "phaseHG",
+        "return_type": "float",
+        "arguments": "float mu, float g",
+        "line": 19,
+        "end_line": 22,
+        "calls": [
+          "clamp",
+          "return",
+          "sqrt"
+        ]
+      },
+      {
+        "name": "lattice",
+        "return_type": "float",
+        "arguments": "vec3 cell",
+        "line": 23,
+        "end_line": 28,
+        "calls": [
+          "float",
+          "ivec3",
+          "uvec3"
+        ]
+      },
+      {
+        "name": "grain",
+        "return_type": "float",
+        "arguments": "vec3 p",
+        "line": 29,
+        "end_line": 39,
+        "calls": [
+          "floor",
+          "fract",
+          "lattice",
+          "mix",
+          "vec3",
+          "vec4"
+        ]
+      },
+      {
+        "name": "billow",
+        "return_type": "float",
+        "arguments": "vec3 p",
+        "line": 40,
+        "end_line": 42,
+        "calls": [
+          "grain"
+        ]
+      },
+      {
+        "name": "volumeSpan",
+        "return_type": "vec2",
+        "arguments": "vec3 o, vec3 d",
+        "line": 43,
+        "end_line": 51,
+        "calls": [
+          "domainExtent",
+          "dot",
+          "return",
+          "sqrt",
+          "vec2"
+        ]
+      },
+      {
+        "name": "envelope",
+        "return_type": "float",
+        "arguments": "vec3 p",
+        "line": 52,
+        "end_line": 54,
+        "calls": [
+          "domainExtent",
+          "length",
+          "smoothstep"
+        ]
+      },
+      {
+        "name": "segmentWeight",
+        "return_type": "vec3",
+        "arguments": "vec3 sigma, float ds",
+        "line": 64,
+        "end_line": 68,
+        "calls": [
+          "exp",
+          "lessThan",
+          "max",
+          "mix",
+          "vec3"
+        ]
+      },
+      {
+        "name": "gaussianProfile",
+        "return_type": "float",
+        "arguments": "float offset",
+        "line": 70,
+        "end_line": 72,
+        "calls": [
+          "exp"
+        ]
+      }
+    ],
+    "source_url": "https://github.com/gokayfem/glsl-studies/blob/eedc89ba80088e3037cd4b8c739bc658a9e850db/volumes/lib/00_common.glsl"
+  }
+]

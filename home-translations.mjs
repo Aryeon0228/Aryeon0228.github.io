@@ -1,5 +1,10 @@
 // Korean remains the source copy; English changes only Korean text and labels.
 export const english = {
+  "Shader Lab 열기 (새 탭)": "Open Shader Lab (new tab)",
+  "노이즈에서 마스크로": "From noise to mask",
+  "겹친 노이즈를 흑백 마스크로 바꾸는 과정": "Layered noise converted into a grayscale mask",
+  "무늬를 만들고 적용할 영역을 고르며 셰이더의 원리를 살펴봅니다.": "Explore shader principles by creating patterns and choosing where to apply them.",
+
   "다크 모드": "Dark mode",
   "라이트 모드로 전환": "Switch to light mode",
   "다크 모드로 전환": "Switch to dark mode",
@@ -183,7 +188,7 @@ export const english = {
   "거칠게": "Rough",
   "거칠기에 따른 반사": "Roughness and reflections",
   "거칠기와 금속성을 바꾸며 빛이 반사되는 모습을 비교합니다.": "Change roughness and metallic values to see how a surface reflects light.",
-  "Material Lab 열기 (새 탭)": "Open Material Lab (new tab)",
+  "PBR Lab 열기 (새 탭)": "Open PBR Lab (new tab)",
   "평면에 펼친 UV 조각과 테스트 무늬": "Unwrapped UV islands and a test pattern",
   "UV 배치": "UV layout",
   "같은 테스트 무늬를 입힌 3D 케이스": "A 3D case with the same test pattern applied",
@@ -208,7 +213,7 @@ export const english = {
   "UI/UX Lab 열기 (새 탭)": "Open UI/UX Lab (new tab)",
   "어두운 연습장에서 청록색 로봇이 주황색 표적을 맞히자 빛 조각과 파동이 퍼지는 모습": "A teal robot strikes an orange target in a dark training arena, releasing light fragments and a shockwave",
   "같은 공격, 다른 타격감": "Same attack, different impact",
-  "16가지 효과를 켜고 끄며 동작·카메라·빛·소리가 만드는 타격감을 실험합니다.": "Toggle 16 effects to explore how motion, camera, light, and sound shape game feel.",
+  "26가지 효과를 조합하며 동작·카메라·빛·소리가 만드는 타격감을 실험합니다.": "Combine 26 effects to explore how motion, camera, light, and sound shape game feel.",
   "Game Feel Lab 열기 (새 탭)": "Open Game Feel Lab (new tab)",
   "도구 6종 · 버전 2가지": "6 tools · 2 versions",
   "Qt · Python은 Max 2026용 시험판입니다. Max 2025 이하에서는 기존 MAXScript를 선택해 주세요.": "Qt · Python is a preview release for Max 2026. For Max 2025 or earlier, use the original MAXScript version.",

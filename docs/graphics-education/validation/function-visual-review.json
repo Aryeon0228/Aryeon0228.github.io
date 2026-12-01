@@ -1,0 +1,242 @@
+{
+  "date": "2026-12-01",
+  "scope": "Manual inspection of 160×120 primary/auxiliary pairs for all 47 hosts. Not upstream beauty-render equivalence, full semantic verification, or cross-device GPU validation.",
+  "image": "function-contact-sheet.png",
+  "observations": [
+    {
+      "id": "materials-01-feather",
+      "assembly_sha256": "7266a6812e6c246b571bc914c11fc892318ab4616f822208561ef73e1c7221be",
+      "observation": "깃판의 얇은 중심 형상과 가지 방향이 보인다. 갈라짐 마스크는 깃판 일부에 집중된다."
+    },
+    {
+      "id": "materials-02-brocade",
+      "assembly_sha256": "bfbbc3977e6703da64fb019adb93810ef14f93f4d038ea769ecf3f0a3ade6f25",
+      "observation": "직조 바탕과 반복 무늬가 분리된다. 높이를 표시할 때 10배 확대해 미세 굴곡을 확인했다."
+    },
+    {
+      "id": "materials-04-jelly",
+      "assembly_sha256": "628b0c39ea9f1300a87e9a04abaf7bc8a88f11c1a624d223b31bd89548daa359",
+      "observation": "틀의 단면과 윗면 굴곡이 보인다. 중앙 단면의 flute 출력은 거의 흰색이므로 홈 전체의 렌더링으로 해석하지 않는다."
+    },
+    {
+      "id": "materials-05-citrus",
+      "assembly_sha256": "2fe86a73779c41c555d33cb54c89b19b227d2593f186f96665c51bbdb742d9d9",
+      "observation": "방사형 과육 구획과 중심 구멍이 보인다. 과육 마스크가 구획 경계를 제외한다."
+    },
+    {
+      "id": "materials-06-thinfilm",
+      "assembly_sha256": "96441dda23c491c64592591d489fbb2909572ad560545ad3a4de0455832e7e8f",
+      "observation": "막 두께와 시선 각도에 따른 색 띠가 보인다. 보조 출력의 밝기와 RGB 색은 서로 다른 정보다."
+    },
+    {
+      "id": "materials-07-endgrain",
+      "assembly_sha256": "87e05163ec9f3a51acbd125bf7cb1332a1315579600715cf15bc0266fa8c9cfc",
+      "observation": "동심원 나이테와 점상 도관이 구분된다. 이 표본은 단면의 위상이지 목재 최종 색이 아니다."
+    },
+    {
+      "id": "materials-08-ferrofluid",
+      "assembly_sha256": "1896ca454bc98b1437bb520d318f38bb8220ff573f138eb8fe794d13d6248206",
+      "observation": "여러 봉우리와 끝부분의 마스크가 대응한다. 유체 시간 변화는 검증하지 않았다."
+    },
+    {
+      "id": "materials-09-frost",
+      "assembly_sha256": "039e5a5767d06782db631ea6ba0cfbb2dec938c41f84efa2dda1b59093fe4b52",
+      "observation": "여섯 방향으로 갈라지는 형상과 가지 단계 출력이 보인다."
+    },
+    {
+      "id": "materials-10-opal",
+      "assembly_sha256": "932ec8cbcd431a7b4fefb79dfcd32680368f29325d6c41258066d08e754698b7",
+      "observation": "어두운 바탕에 드문 색 영역과 브래그 기여가 보인다. 표시 감마를 적용했고 원석 전체 조명과는 구분했다."
+    },
+    {
+      "id": "materials-11-honeycomb",
+      "assembly_sha256": "2667a80d4be2e3eb7d83edeb5a5a204a0e5e448e96acf25908159e86a48cbbcb",
+      "observation": "가느다란 벌집 벽과 접착부 출력이 보인다. 종이의 투과광은 포함하지 않는다."
+    },
+    {
+      "id": "materials-12-kelp",
+      "assembly_sha256": "a3edc5ce43b891e709f516e14e090654aa13900b0e338f2cfc76584532aebb68",
+      "observation": "리본의 기준 높이 보정 후 중심 줄기와 두 부푼 부분이 보인다. 얇은 잎의 전체 윤곽은 단면을 이동해 확인해야 한다."
+    },
+    {
+      "id": "materials-13-coral",
+      "assembly_sha256": "27b69747616bbab4c44bbfbbef3570408cedd7162da8e59c6d738d95f1465562",
+      "observation": "중앙 단면에는 가는 가지 일부만 걸리며 폴립도 드문 점으로 보인다. 가지 전체의 연결성 검증은 이 단면만으로 완료하지 않았다."
+    },
+    {
+      "id": "materials-14-wax",
+      "assembly_sha256": "5b4ae493c227cbb1bb4ff4613873daed33066315114bbfe11ac131ea8acbbecf",
+      "observation": "왁스 단면과 윗면 돌출이 보인다. 흘러내림 마스크는 이 단면에서 어둡고 제한적이다."
+    },
+    {
+      "id": "materials-15-leather",
+      "assembly_sha256": "ad66ca716e85d365f9ced071ae25ce94e3f875fd4cdcc3ee9a2e01365a8633a9",
+      "observation": "높이 50배 표시로 작은 결을 확인했다. 모공은 결 전체가 아닌 드문 점으로 나타난다."
+    },
+    {
+      "id": "materials-16-rosette",
+      "assembly_sha256": "daf5f6a2e0ddc9686a5551949e4dc345abdf8d505def600ca058d2370e634382",
+      "observation": "잎이 중심 둘레로 배열되며 잎별 구분값이 나뉜다. 단면 밖의 겹침은 별도 검토 대상이다."
+    },
+    {
+      "id": "materials-17-coiling",
+      "assembly_sha256": "bef55bacb05414cff7fe6753b48cc54d2b5c41da5220dee7b8783db7c7fe6078",
+      "observation": "쌓인 줄의 둥근 단면과 접촉부의 작은 띠가 구분된다."
+    },
+    {
+      "id": "materials-18-dew",
+      "assembly_sha256": "d924ea1a70e4522eca9b2e8c20461458f4b69e96fa247d412539af71a8277688",
+      "observation": "얇은 물방울 단면이 보인다. 보조 rim 값의 큰 영역은 표면으로 잘라낸 최종 하이라이트가 아니다."
+    },
+    {
+      "id": "materials-19-damascus",
+      "assembly_sha256": "c3f4be386bc64518bc806441404633e855cc6ca292b68e8516cb6948bc278d48",
+      "observation": "미세 높이가 8비트 회색으로 사라졌던 문제를 표시 배율 1000배로 해결했다. 층 무늬와 합금 마스크가 드러난다."
+    },
+    {
+      "id": "materials-20-gills",
+      "assembly_sha256": "de108042f7928c640a53cad5f6d325599e24cfddd631c32fcbf148e18b5144c5",
+      "observation": "버섯 단면의 갓·줄기와 갓 아래 주름 영역이 구분된다."
+    },
+    {
+      "id": "sculpt-01-terrace",
+      "assembly_sha256": "0c2dd09a9520039834073dbb129a0187ad888f80573b98acb30ae2992437c173",
+      "observation": "층층이 달라지는 높이와 단차 경계 띠가 대응한다."
+    },
+    {
+      "id": "sculpt-02-polish",
+      "assembly_sha256": "ec936b23c47ac3c1b6338d2c5018dffe0b52c23a69197d0421765e9028effe8a",
+      "observation": "사인파 요철을 입력하자 연마된 평평한 부분과 남은 골이 보인다. land 마스크로 둘을 분리했다."
+    },
+    {
+      "id": "sculpt-03-crater",
+      "assembly_sha256": "d4c1858dd364a25a59cfec3c3da87549bdce9b88480330f89aa38268d5179823",
+      "observation": "어두운 구덩이 중심과 밝은 바깥 테두리가 보이며 rim 마스크가 테두리를 따라간다."
+    },
+    {
+      "id": "sculpt-04-mudcrack",
+      "assembly_sha256": "bb3907d652e25b304e7e55e6722c19691120c1ed997dfdb1466c855135cdbebf",
+      "observation": "넓고 작은 균열이 함께 나타나고 crack 출력이 균열을 분리한다."
+    },
+    {
+      "id": "sculpt-05-hammered",
+      "assembly_sha256": "8b218e61115c8e21efaed8f9da4429ff149d7655a316a2f8de841c644a7b4c52",
+      "observation": "오목한 타격 자국과 그 사이 능선이 보인다. struck 보조값은 이 표본 범위에서 거의 흰색이다."
+    },
+    {
+      "id": "sculpt-06-scales",
+      "assembly_sha256": "eb0990dff3168348c75ed532c9fc5f241967ec8b700fd99eb04e130b58dbf24f",
+      "observation": "겹치는 비늘의 높이와 얇은 겹침 경계가 대응한다."
+    },
+    {
+      "id": "sculpt-07-knurl",
+      "assembly_sha256": "0e2ece92226bce35df4aa4ed39395aae04189ca927376d932f4b948a802005d6",
+      "observation": "규칙적인 미끄럼 방지 무늬와 뾰족한 꼭짓점 마스크가 보인다."
+    },
+    {
+      "id": "sculpt-08-panels",
+      "assembly_sha256": "13fcbfaab9c4e3a0aa5c55d1a509568d05045e9baf9d5595bce49f60f5b93e3b",
+      "observation": "높이 40배 표시에서 패널 높낮이·홈·슬롯이 드러난다. seam 출력과 높이 전체는 같지 않다."
+    },
+    {
+      "id": "sculpt-09-strata",
+      "assembly_sha256": "3dd22430ecd62104ea0aaa00f99f6079f4f87b18bb42b7c3c6a740721dd10c7e",
+      "observation": "기울어진 지층 띠와 일부 절리 선이 구분된다."
+    },
+    {
+      "id": "sculpt-10-weave",
+      "assembly_sha256": "30438a498fb0d87282b15cea4f92f3b5b6132818805e6bffa30becd39ccb0d00",
+      "observation": "실의 교차 높이와 날실 마스크의 교대 패턴이 보인다."
+    },
+    {
+      "id": "sculpt-11-claystrips",
+      "assembly_sha256": "737186e5f796d584fa6e62830d3d1c71e7bf3080a3af18820ee4b16f65699e9e",
+      "observation": "띠 모양의 점토층과 덮인 영역이 나타난다."
+    },
+    {
+      "id": "sculpt-12-facetnoise",
+      "assembly_sha256": "f1b7f623c6281da79007d9050b7b3717ad96567631cf273a232843b2d09f736f",
+      "observation": "면마다 밝기 기울기가 달라지는 높이장이 보인다. crease 출력이 매우 어두워 선명한 경계 렌더링으로 보지 않는다."
+    },
+    {
+      "id": "sculpt-13-chiseledge",
+      "assembly_sha256": "b9094b41034c6064de1e73241efb15dc3e22df758f3e65a3a17842d2db2d1991",
+      "observation": "상자 단면의 경계와 면 내 미세 변화가 보인다. chip 마스크는 내부가 넓게 흰색이며 실제 표면에 제한해서 해석해야 한다."
+    },
+    {
+      "id": "sculpt-14-trimfacet",
+      "assembly_sha256": "1e1cd2a4b14f810bdf32d461a1b1ddf6a671d14d99d0980331022af32bcd3155",
+      "observation": "원래 구와 절삭용 대리 형상의 반지름을 맞춰 원형 단면에 평평한 절삭면이 나타나도록 수정했다. cut 마스크도 0만 나오던 상태에서 벗어났다."
+    },
+    {
+      "id": "sculpt-15-fracture",
+      "assembly_sha256": "ff002ed34b18a6e3b05d7d82536f90b64f178804fdcd7f4a228b3a3effab5dd3",
+      "observation": "중심에서 갈라지는 파편 경계와 내부 파단면 값이 구분된다."
+    },
+    {
+      "id": "sculpt-16-damgroove",
+      "assembly_sha256": "98df34be462173ff544695a434d6d568787c1a61a591599dcccaade21568c3bd",
+      "observation": "홈의 가느다란 선과 끝부분의 깊이 변화가 보인다. 표시 높이만 8배 확대했다."
+    },
+    {
+      "id": "sculpt-17-weldbead",
+      "assembly_sha256": "ab61e4d5f109ba05801d7134366c9991d1d339b6dcc89a38f2c990f920490fa8",
+      "observation": "두 면이 만나는 모서리와 용접층의 작은 영역이 보인다. 진행 방향의 반복은 단면 이동으로 추가 확인할 수 있다."
+    },
+    {
+      "id": "sculpt-18-peellayer",
+      "assembly_sha256": "953d1d41dbc25100eda5a2d745b18eabe4be4666b3fd7b37b79e255393a18d7a",
+      "observation": "도장 경계가 복잡한 영역과 부식 마스크가 보인다. 거리값의 표시 범위가 좁아 밝은 영역이 크며 최종 재질 이미지는 아니다."
+    },
+    {
+      "id": "sculpt-19-gyroidinfill",
+      "assembly_sha256": "20ee07ccace1a5dfce24388bfc024d1c860019d2c962339e95a013b610b5de52",
+      "observation": "반원형 외벽과 내부 채움 구조, 부품 구분 출력이 보인다."
+    },
+    {
+      "id": "sculpt-20-wrinkle",
+      "assembly_sha256": "220c8ca307f289a8709472349be36665c2e567a11f91ffdead83a464533d9ab3",
+      "observation": "길게 이어지는 주름의 높이와 완만한 압축량 출력이 보인다."
+    },
+    {
+      "id": "sculpt-21-edge-finish",
+      "assembly_sha256": "16f5c5910f40947f6a2c1d9b06f9cf1aa523eac8961ba2c736d12eefcf059cf0",
+      "observation": "모따기·둥근 마감이 다른 두 블록을 정면에 가까운 시점과 낮은 시점에서 확인했다."
+    },
+    {
+      "id": "sculpt-22-local-scrape",
+      "assembly_sha256": "1880ff3a043ed62ce372a7d77e5c3b6e1976508359baef12821587877416a3de",
+      "observation": "둥근 덩어리의 국소 평면과 그 주변 면이 두 시점에서 보인다."
+    },
+    {
+      "id": "sculpt-23-profile-engrave",
+      "assembly_sha256": "68436d8407a509e76960d824fa47075ec563a9cbc17647b3e9bb339dfcd4d471",
+      "observation": "세 종류 음각 글자와 측면 높이가 보인다. 바닥 단면의 정확한 수치 일치는 미검증이다."
+    },
+    {
+      "id": "sculpt-24-outline-stamp",
+      "assembly_sha256": "d76ee3d38a7779a4d2aacc7821299194d6fd607529ae13faf07c0f8d7b640efc",
+      "observation": "글자 B의 안쪽 두 구멍과 양각 높이가 두 시점에서 유지된다."
+    },
+    {
+      "id": "sculpt-25-stepped-pocket",
+      "assembly_sha256": "2e24fd579be8e5e8fc4aa04a4c4d80cb0667cfe5ca204545afa6d9bedf10469c",
+      "observation": "슬롯 주변 받침과 포켓 깊이가 두 시점에서 드러난다."
+    },
+    {
+      "id": "sculpt-26-fitted-inlay",
+      "assembly_sha256": "21e2b8f0d304688f0bde8ab1a0184fd2dbc2b82e60b78827c6c846a4f7f155a8",
+      "observation": "상감 문양과 바탕 재질이 구분되며 낮은 시점에서는 높이 차이가 보인다."
+    },
+    {
+      "id": "sculpt-27-pinch-crease",
+      "assembly_sha256": "5131cf4a4f1831ad49d4b42f911d1ae578ffaa51f29ce3a8cb5592a24e019b3c",
+      "observation": "표면의 긴 주름과 그 주변으로 휘는 결이 두 시점에서 보인다."
+    },
+    {
+      "id": "sculpt-28-scallop-gouge",
+      "assembly_sha256": "d5b1d8c9fa249b1fbb8febe5e62d188d8bd9668dcc19a407d1e2283b77fb81fc",
+      "observation": "여러 스트로크의 파낸 자국과 가장자리의 깊이 차이가 두 시점에서 보인다."
+    }
+  ]
+}

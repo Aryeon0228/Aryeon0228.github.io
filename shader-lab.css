@@ -1,0 +1,70 @@
+body[data-lab=shader]{--surface:#1a1c1f;--surface-deep:#111315;--text:#eceef0;--muted:#aeb3bb;--line:#34383e;--accent:#c9d5e8;color:var(--text);font-size:16px;line-height:1.7}
+body[data-lab=shader] *{box-sizing:border-box}
+.shader-shell{max-width:1460px;margin:auto;padding:0 var(--pad) 32px}
+.shader-heading,.experiment-heading{display:flex;justify-content:space-between;align-items:center;gap:20px}
+body[data-lab=shader] h2{font-size:20px;margin:0}body[data-lab=shader] p{margin:0}
+body[data-lab=shader] button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font-size:14px;line-height:1.4}
+body[data-lab=shader] button[aria-pressed=true]{background:var(--text);color:var(--surface-deep);border-color:var(--text)}
+body[data-lab=shader] button:disabled{opacity:.45;cursor:default}
+body[data-lab=shader] :is(button,input,summary,canvas):focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+body[data-lab=shader] button:hover:not(:disabled){background:var(--line)}
+body[data-lab=shader] button[aria-pressed=true]:hover{background:var(--text)}
+body[data-lab=shader] .text-action{background:none;border:0;text-decoration:underline;text-underline-offset:4px;padding:4px;font-size:14px}
+.muted,.control p,.stage-description,.detail-body p{color:var(--muted)}
+.experiment-heading{padding:12px 0 24px;border-bottom:1px solid var(--line)}
+.experiment-heading p{margin-top:6px!important}.mode-switch,.code-toolbar>div{display:flex;gap:6px;flex-shrink:0}
+.shader-workspace{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:32px;padding:24px 0}
+.result-column{min-width:0}.stage-switch{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.view-pair{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}.view-pair.comparing{grid-template-columns:repeat(2,minmax(0,1fr))}
+.view-pair figure{margin:0;min-width:0;background:var(--surface);border-radius:10px;overflow:hidden}
+.view-pair figcaption{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 16px;font-size:14px}
+.view-pair output{color:var(--muted);font-size:13px}.view-pair canvas{display:block;width:100%;aspect-ratio:1;max-height:560px;object-fit:contain;background:#131313}
+.stage-description{font-size:14px;min-height:3.4em;margin:12px 0!important}
+.compare-actions{display:flex;gap:8px;flex-wrap:wrap}.compare-actions button:first-child{border-color:var(--muted)}
+#compare-note{font-size:14px;margin-top:10px!important}
+.shader-controls{min-width:0;border-left:1px solid var(--line);padding-left:28px}
+.control-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:24px}
+.control{margin-bottom:22px}.control label{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:16px}
+body[data-lab=shader] input[type=number]{width:82px;min-height:44px;padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:16px}
+.value{display:flex;gap:8px;align-items:center}.value>span{font-size:14px;color:var(--muted)}
+.control p,.control-note,.coverage-reading p,.seed-row label,.shader-controls>.muted{font-size:14px}
+.control-note{margin-bottom:16px!important;color:var(--muted)}.seed-row{display:flex;gap:12px;align-items:end;justify-content:space-between;border-top:1px solid var(--line);padding-top:20px;margin-bottom:24px}
+.seed-row label{display:flex;flex-direction:column;gap:8px}.seed-row input{width:112px!important}
+.coverage-reading{display:grid;grid-template-columns:1fr auto;gap:8px;border-top:1px solid var(--line);padding-top:20px;margin-top:24px}
+.coverage-reading output{font-size:20px}.coverage-reading p{grid-column:1/-1;color:var(--muted)}
+.learning-strip{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:32px;border-top:1px solid var(--line);padding:28px 0}
+.learning-strip h2{margin-bottom:12px!important}.learning-strip p{max-width:70ch;color:var(--muted)}
+#advanced-explanation{margin-top:12px!important}.curve-figure{margin:0;max-width:360px}.curve-figure svg{width:100%;overflow:visible}.curve-figure path{fill:none;stroke:var(--accent);stroke-width:2}.curve-figure path.axis{stroke:var(--line);stroke-width:1}.curve-figure text{fill:var(--muted);font:12px var(--f-ko)}.curve-figure figcaption{font-size:14px;color:var(--muted);text-align:center}
+body[data-lab=shader] details{border-top:1px solid var(--line)}
+body[data-lab=shader] summary{min-height:52px;cursor:pointer;padding:16px 0;font-size:16px;font-weight:500}
+.detail-body{padding:0 0 24px;display:grid;gap:16px}.detail-body a{font-size:14px}
+.code-toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center}
+body[data-lab=shader] pre{max-height:360px;max-width:100%;overflow:auto;padding:20px;background:var(--surface);border-radius:8px;font-size:14px;line-height:1.7;margin:0;white-space:pre}
+.tool-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}.tool-grid h2{font-size:16px!important;margin-bottom:10px!important}.tool-grid p{font-size:14px}.tool-limit{grid-column:1/-1}
+.session-note{font-size:14px;padding-top:24px}#render-error{padding:24px;border:1px solid var(--accent);border-radius:8px;margin-top:16px}
+html[data-theme=day] body[data-lab=shader]{--surface:#e4eaf3;--surface-deep:#f4f6fa;--text:#263347;--muted:#516077;--line:#bdc8d9;--accent:#4a648b;--k0:#fff;--k1:#e4eaf3;--k2:#d5deeb;--k3:#bdc8d9;--k4:#8494aa;--k5:#667790;--k6:#516077;--k9:#263347;--k10:#263347;background:#f4f6fa}
+html[data-theme=day] body[data-lab=shader] .site-header{background:#e4eaf3f2;border-color:var(--line)}
+html[data-theme=day] body[data-lab=shader] .lab-navigation a,html[data-theme=day] body[data-lab=shader] .menu-toggle{color:var(--muted)}
+html[data-theme=day] body[data-lab=shader] .lab-navigation a[aria-current]{color:var(--text);border-color:var(--text)}
+html[data-theme=day] body[data-lab=shader] .site-links{background:var(--surface);border-color:var(--line)}
+html[data-theme=day] body[data-lab=shader] .site-links>a,html[data-theme=day] body[data-lab=shader] .nav-korean{color:var(--text)}
+html[data-theme=day] body[data-lab=shader] .lab-picker select{background:var(--surface);color:var(--text);border-color:var(--line)}
+html[data-theme=day] body[data-lab=shader] .portfolio-footer{color:var(--muted);border-color:var(--line)}
+@media(max-width:900px){.shader-workspace{grid-template-columns:minmax(0,1fr) 280px;gap:20px}.shader-controls{padding-left:20px}.learning-strip{grid-template-columns:minmax(0,1fr) 260px}}
+@media(max-width:700px){.shader-heading{align-items:start}.shader-heading p{max-width:28ch!important}.shader-heading>button{white-space:nowrap;padding-inline:10px!important}.experiment-heading{align-items:start;flex-direction:column;gap:16px}.shader-workspace{grid-template-columns:1fr}.shader-controls{border-left:0;border-top:1px solid var(--line);padding:24px 0 0}.learning-strip{grid-template-columns:1fr;gap:16px}.tool-grid{grid-template-columns:1fr}.stage-switch{gap:5px}.stage-switch button{padding-inline:10px!important}.view-pair figcaption{padding:8px;font-size:14px}.view-pair output{font-size:12px}.curve-figure{width:100%;margin:auto}.code-toolbar{flex-wrap:wrap}.stage-description{min-height:0}}
+
+/* Keep the experiment heading and input labels independent of legacy lab layouts. */
+body[data-lab=shader] .shader-heading>div{display:block;min-width:0}
+body[data-lab=shader] .shader-heading p{color:var(--muted);margin-top:8px;font-size:14px}
+body[data-lab=shader] .shader-heading{flex-direction:row;align-items:center}
+.control-label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.control-label label{display:block}
+.view-pair:not(.comparing){max-width:560px}
+.view-pair canvas{max-height:none;height:auto}
+html[data-theme=day] body[data-lab=shader] .site-header .wordmark{color:var(--text)}
+html[data-theme=day] body[data-lab=shader] .site-header .wordmark small{color:var(--muted)}
+body[data-lab=shader] .lab-heading.shader-heading{flex-wrap:nowrap;align-items:center}
+body[data-lab=shader] .lab-heading.shader-heading>div{display:block;flex:1 1 0}
+body[data-lab=shader] .lab-heading.shader-heading>div>p{color:var(--muted);text-align:left;margin:8px 0 0}
+body[data-lab=shader] .lab-heading.shader-heading>button{flex-shrink:0}
+body[data-lab=shader] .practice-lesson{border-top:1px solid var(--line);margin:32px 0;padding:24px 0}body[data-lab=shader] .practice-lesson h2{font-size:18px;margin-bottom:12px}body[data-lab=shader] .practice-lesson p{margin:12px 0;color:var(--muted)}body[data-lab=shader] .practice-lesson summary{min-height:44px;cursor:pointer;padding:10px 0}

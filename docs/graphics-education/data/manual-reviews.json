@@ -1,0 +1,85 @@
+{
+  "wear/lib/05_copper_verdigris_runoff.glsl": {
+    "scope": "entire study source read; reference image and GPU output not verified",
+    "confirmed_concepts": [
+      "S02",
+      "S04",
+      "S05",
+      "S08",
+      "S09",
+      "S11",
+      "S14",
+      "S15",
+      "P10"
+    ],
+    "observations": [
+      "Integer cell hash supplies four lattice values, cubic interpolation forms 2D value noise.",
+      "fbm combines four scaled/rotated noise evaluations with fixed weights.",
+      "study constructs runoff fan, sinusoidal wander, anisotropic flow/trickle, threshold streaks and broader oxide masks.",
+      "heightNormal uses screen derivatives; copper/studio synthesize stylized reflection and crust RGB.",
+      "main outputs clamped RGB, not separate PBR material channels."
+    ],
+    "proposed_outputs": [
+      "weather",
+      "flow",
+      "trickle",
+      "wet",
+      "streak",
+      "general",
+      "heightNormal",
+      "final RGB"
+    ],
+    "limitations": [
+      "No physical corrosion simulation verified.",
+      "Numeric constants are not yet safe UI parameter ranges.",
+      "Separate PBR channel reconstruction would be an educational extension."
+    ],
+    "runtime": "not_tested"
+  },
+  "interfaces/lib/01_half_filled_tumbler.glsl": {
+    "scope": "entire scene definition read; transport and host not fully reviewed",
+    "confirmed_concepts": [],
+    "observations": [
+      "Scene declares liquidIOR 1.333 and inclusionIOR 1.0, absorption vectors and dispersive=false.",
+      "regions builds cup geometry plus lip and calls filled with fixed fill parameters.",
+      "No main; transport and renderer are separate files."
+    ],
+    "proposed_outputs": [
+      "region labels",
+      "interface normal",
+      "path segments",
+      "transmitted radiance"
+    ],
+    "limitations": [
+      "Fresnel/refraction teaching connection is based on scene and host architecture, not a verified full transport solution."
+    ],
+    "runtime": "not_tested"
+  },
+  "volumes/lib/01_backlit_cumulus.glsl": {
+    "scope": "entire scene definition read; volume integrator not fully reviewed",
+    "confirmed_concepts": [
+      "S02",
+      "S03",
+      "S04",
+      "S05",
+      "S16"
+    ],
+    "observations": [
+      "density combines three ellipsoidal envelopes with max, applies a time-dependent sinusoidal coordinate offset, then uses billow.",
+      "density is scaled smoothstep of the envelope plus billow detail.",
+      "Scene declares anisotropy 0.64, albedo, ambient, directional lighting and domain extent.",
+      "The scene has no main; rendering is delegated to shared host."
+    ],
+    "proposed_outputs": [
+      "envelope",
+      "warped coordinates",
+      "billow",
+      "density",
+      "transmittance"
+    ],
+    "limitations": [
+      "billow implementation and integration must be traced separately before algorithm and physical accuracy claims."
+    ],
+    "runtime": "not_tested"
+  }
+}

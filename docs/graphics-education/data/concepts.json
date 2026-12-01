@@ -1,0 +1,1163 @@
+[
+  {
+    "id": "S01",
+    "lab": "shader",
+    "title_scope": "스칼라·벡터, 크기·정규화, dot/cross",
+    "level_proposed": "L1→2",
+    "prerequisites_proposed": [],
+    "related_concepts_proposed": [],
+    "learning_goal": "방향 화살표와 수치·색 결과를 동기화",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "S02",
+    "lab": "shader",
+    "title_scope": "abs/min/max/clamp, step/smoothstep, lerp/mix, remap, gradient",
+    "level_proposed": "L1",
+    "prerequisites_proposed": [
+      "S01"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "함수 그래프와 2D 출력; 경계·범위가 바뀌는 이유",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": [
+      "wear/lib/05_copper_verdigris_runoff.glsl",
+      "volumes/lib/01_backlit_cumulus.glsl"
+    ]
+  },
+  {
+    "id": "S03",
+    "lab": "shader",
+    "title_scope": "삼각·지수·로그·power",
+    "level_proposed": "L1→2",
+    "prerequisites_proposed": [
+      "S02"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "진폭·주기·위상·지수와 그래프",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": [
+      "volumes/lib/01_backlit_cumulus.glsl"
+    ]
+  },
+  {
+    "id": "S04",
+    "lab": "shader",
+    "title_scope": "UV·화면·object/world/view/tangent 좌표, 단위",
+    "level_proposed": "L1→2",
+    "prerequisites_proposed": [
+      "S01"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "같은 점을 서로 다른 좌표로 표시",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": [
+      "wear/lib/05_copper_verdigris_runoff.glsl",
+      "volumes/lib/01_backlit_cumulus.glsl"
+    ]
+  },
+  {
+    "id": "S05",
+    "lab": "shader",
+    "title_scope": "이동·회전·크기·대칭·반전·극좌표",
+    "level_proposed": "L2",
+    "prerequisites_proposed": [
+      "S03",
+      "S04"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "원본 격자와 변환 격자를 비교",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": [
+      "wear/lib/05_copper_verdigris_runoff.glsl",
+      "volumes/lib/01_backlit_cumulus.glsl"
+    ]
+  },
+  {
+    "id": "S06",
+    "lab": "shader",
+    "title_scope": "floor/ceil/fract/mod, tiling·domain repetition",
+    "level_proposed": "L1→2",
+    "prerequisites_proposed": [
+      "S02",
+      "S04"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "셀 ID와 셀 내부 좌표 분리",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "S07",
+    "lab": "shader",
+    "title_scope": "UV distortion·domain warping·비선형 변형",
+    "level_proposed": "L2",
+    "prerequisites_proposed": [
+      "S05",
+      "S06",
+      "S08"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "좌표가 움직인 것과 색이 변한 것 구별",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "S08",
+    "lab": "shader",
+    "title_scope": "random/hash, white/value/gradient/Perlin/Simplex noise",
+    "level_proposed": "L2",
+    "prerequisites_proposed": [
+      "S02",
+      "S04",
+      "S06"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "보간 전 격자·격자 값·연속 출력; 알고리즘 이름 검증",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": [
+      "wear/lib/05_copper_verdigris_runoff.glsl"
+    ]
+  },
+  {
+    "id": "S09",
+    "lab": "shader",
+    "title_scope": "fBm, octave/frequency/amplitude/lacunarity/gain, turbulence/ridged",
+    "level_proposed": "L2→3",
+    "prerequisites_proposed": [
+      "S08"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "각 옥타브와 합산·정규화; detail과 aliasing",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": [
+      "wear/lib/05_copper_verdigris_runoff.glsl"
+    ]
+  },
+  {
+    "id": "S10",
+    "lab": "shader",
+    "title_scope": "Worley/Voronoi, cellular·불규칙 셀",
+    "level_proposed": "L2",
+    "prerequisites_proposed": [
+      "S01",
+      "S06",
+      "S08"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "seed, 최근접 거리, 경계, 셀 ID 분리",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "S11",
+    "lab": "shader",
+    "title_scope": "binary/grayscale/gradient/noise 마스크, threshold·반전·합성·경계",
+    "level_proposed": "L1→2",
+    "prerequisites_proposed": [
+      "S02",
+      "S08"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "선택/가중치 데이터임을 확인; coverage와 threshold 구별",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": [
+      "wear/lib/05_copper_verdigris_runoff.glsl"
+    ]
+  },
+  {
+    "id": "S12",
+    "lab": "shader",
+    "title_scope": "방향·높이·position·curvature·AO 마스크",
+    "level_proposed": "L2→3",
+    "prerequisites_proposed": [
+      "S04",
+      "S11",
+      "P10"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "UV만으로 얻는 값과 메시/베이크 입력 구별",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "S13",
+    "lab": "shader",
+    "title_scope": "도형·SDF/UDF, union/intersection/subtraction/smooth union, outline",
+    "level_proposed": "L2→3",
+    "prerequisites_proposed": [
+      "S01",
+      "S02",
+      "S04"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "signed distance→0 경계→모양→외곽선",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "S14",
+    "lab": "shader",
+    "title_scope": "도함수·AA·pixel footprint",
+    "level_proposed": "L3",
+    "prerequisites_proposed": [
+      "S02",
+      "S13"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "경계 확대·해상도·subpixel 변화 비교",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": [
+      "wear/lib/05_copper_verdigris_runoff.glsl"
+    ]
+  },
+  {
+    "id": "S15",
+    "lab": "shader",
+    "title_scope": "RGB/HSV/HSL·ramp/palette, add/multiply/screen/overlay/alpha",
+    "level_proposed": "L1→3",
+    "prerequisites_proposed": [
+      "S02",
+      "P12"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "색 데이터/비색 데이터, 선형/sRGB 합성 차이",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": [
+      "wear/lib/05_copper_verdigris_runoff.glsl"
+    ]
+  },
+  {
+    "id": "S16",
+    "lab": "shader",
+    "title_scope": "time·phase·scroll/flow/pulse/ripple/morph·시간 noise·loop",
+    "level_proposed": "L2",
+    "prerequisites_proposed": [
+      "S03",
+      "S05",
+      "S08"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "같은 공간의 시간 변화와 루프 연결점",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": [
+      "volumes/lib/01_backlit_cumulus.glsl"
+    ]
+  },
+  {
+    "id": "S17",
+    "lab": "shader",
+    "title_scope": "ray casting/raymarching, procedural geometry",
+    "level_proposed": "L3",
+    "prerequisites_proposed": [
+      "S04",
+      "S13",
+      "S14"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "ray의 발걸음·거리 오차·surface hit; 진짜 SDF와 distance bound 구별",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "S18",
+    "lab": "shader",
+    "title_scope": "volume·fractal·optical/screen-space 복합 기법",
+    "level_proposed": "L3→4",
+    "prerequisites_proposed": [
+      "S09",
+      "S17",
+      "P03"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "밀도와 투과·산란의 관계; 근사와 물리식 구분",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "S19",
+    "lab": "shader",
+    "title_scope": "stripe/grid/checker/brick/hex/radial/spiral/wave, 복합 패턴·VFX",
+    "level_proposed": "L1→3",
+    "prerequisites_proposed": [
+      "S05",
+      "S06",
+      "S11",
+      "S16"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "결과 모양별 검색; 공통 연산 모듈을 조합",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "P01",
+    "lab": "pbr",
+    "title_scope": "파장·색, 입사/반사, radiance/irradiance, 조도·거리·에너지",
+    "level_proposed": "L1→3",
+    "prerequisites_proposed": [
+      "S01"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "Light Lab 재사용. W 계열과 lm/lx 계열 구분",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "P02",
+    "lab": "pbr",
+    "title_scope": "반사 법칙, Snell, IOR, 굴절·전반사",
+    "level_proposed": "L1→3",
+    "prerequisites_proposed": [
+      "S01",
+      "P01"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "입사/관찰 방향·법선 표시, 임계각 비교",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "P03",
+    "lab": "pbr",
+    "title_scope": "흡수·투과·표면/내부 산란·Beer–Lambert",
+    "level_proposed": "L2→4",
+    "prerequisites_proposed": [
+      "P01",
+      "P02"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "두께·파장·밀도, 표면색과 감쇠 구별",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "P04",
+    "lab": "pbr",
+    "title_scope": "Fresnel·F0·grazing, 정확식/Schlick",
+    "level_proposed": "L2→4",
+    "prerequisites_proposed": [
+      "P02"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "그래프/3D 동기화. 외부 매질 IOR 포함",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "P05",
+    "lab": "pbr",
+    "title_scope": "conductor/dielectric, 자유전자·복소 IOR, MR Base Color 역할",
+    "level_proposed": "L2→3",
+    "prerequisites_proposed": [
+      "P03",
+      "P04"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "흰/유색 광원, 플라스틱/구리/철, 도장·녹·먼지 비교",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "P06",
+    "lab": "pbr",
+    "title_scope": "microfacet·roughness, NDF GGX/Beckmann, D/F/G, masking/shadowing",
+    "level_proposed": "L2→4",
+    "prerequisites_proposed": [
+      "P04"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "단면·로브·3D 동기화; roughness는 단순 밝기가 아님",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "P07",
+    "lab": "pbr",
+    "title_scope": "BRDF, Lambert/Phong/Blinn-Phong/Cook–Torrance, BSDF/BTDF/BSSRDF",
+    "level_proposed": "L2→4",
+    "prerequisites_proposed": [
+      "P01",
+      "P04",
+      "P06"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "구성 항 보기, 에너지 보존/손실/보상·multiple scattering, 비교용 항 제거 표시",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "P08",
+    "lab": "pbr",
+    "title_scope": "direct/indirect/ambient, point/directional/area, inverse square",
+    "level_proposed": "L1→3",
+    "prerequisites_proposed": [
+      "P01"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "조명·거리·법선 변화와 측정면; bloom과 조도 분리",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "P09",
+    "lab": "pbr",
+    "title_scope": "IBL/HDRI, irradiance·prefilter·BRDF LUT·split-sum·probe",
+    "level_proposed": "L2→3",
+    "prerequisites_proposed": [
+      "P06",
+      "P08"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "직접광/환경광만 보기; 경로추적과 실시간 근사의 차이",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "P10",
+    "lab": "pbr",
+    "title_scope": "vertex/surface normal, TBN·tangent/object normal, bump",
+    "level_proposed": "L2→3",
+    "prerequisites_proposed": [
+      "S04"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "법선 화살표·최종 음영; normal은 geometry가 아님",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": [
+      "wear/lib/05_copper_verdigris_runoff.glsl"
+    ]
+  },
+  {
+    "id": "P11",
+    "lab": "pbr",
+    "title_scope": "height/parallax/displacement/tessellation",
+    "level_proposed": "L2→3",
+    "prerequisites_proposed": [
+      "P10",
+      "S13"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "실루엣·자기 가림·시차·비용 비교",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "P12",
+    "lab": "pbr",
+    "title_scope": "linear/sRGB/gamma, HDR/exposure/tone mapping/color management",
+    "level_proposed": "L1→3",
+    "prerequisites_proposed": [
+      "S02"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "선형값·display값 병렬; Color/Light 연결",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "P13",
+    "lab": "pbr",
+    "title_scope": "텍스처 색 공간·압축·정밀도, MR/SG workflow, packing",
+    "level_proposed": "L2→3",
+    "prerequisites_proposed": [
+      "P05",
+      "P10",
+      "P12"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "데이터 역할별 import 설정·손실; 엔진/파이프라인 버전 명시",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "P14",
+    "lab": "pbr",
+    "title_scope": "clearcoat/transmission/refraction/thin/thickness/SSS/film/iridescence",
+    "level_proposed": "L3→4",
+    "prerequisites_proposed": [
+      "P03",
+      "P04",
+      "P07"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "단일층의 한계와 다층 근사·분산·박막 구별",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "P15",
+    "lab": "pbr",
+    "title_scope": "anisotropy/direction, sheen·fabric·hair, specular AA",
+    "level_proposed": "L3→4",
+    "prerequisites_proposed": [
+      "P06",
+      "P10"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "방향성 로브, 계층적 표면·filament 근사",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "P16",
+    "lab": "pbr",
+    "title_scope": "카메라·노출·DOF·초점",
+    "level_proposed": "L1→3",
+    "prerequisites_proposed": [
+      "P01",
+      "P12"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "Focus Lab 확장 연결. 렌더러의 blur를 물리 정확식으로 오인하지 않음",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "M01",
+    "lab": "material",
+    "title_scope": "목재",
+    "level_proposed": "L2",
+    "prerequisites_proposed": [
+      "S05",
+      "S07",
+      "S09",
+      "P10",
+      "P13"
+    ],
+    "related_concepts_proposed": [
+      "S05",
+      "S07",
+      "S09",
+      "P10",
+      "P13"
+    ],
+    "learning_goal": "방향성·나이테·절단면; S05/S07/S09, P10/P13",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "M02",
+    "lab": "material",
+    "title_scope": "석재",
+    "level_proposed": "L2",
+    "prerequisites_proposed": [
+      "S09",
+      "S10",
+      "S13",
+      "P10",
+      "P11"
+    ],
+    "related_concepts_proposed": [
+      "S09",
+      "S10",
+      "S13",
+      "P10",
+      "P11"
+    ],
+    "learning_goal": "입자·층리·침식; S09/S10/S13, P10/P11",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "M03",
+    "lab": "material",
+    "title_scope": "벽돌",
+    "level_proposed": "L1→2",
+    "prerequisites_proposed": [
+      "S06",
+      "S11",
+      "S13"
+    ],
+    "related_concepts_proposed": [
+      "S06",
+      "S11",
+      "S13"
+    ],
+    "learning_goal": "셀·줄눈·모서리; S06/S11/S13",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "M04",
+    "lab": "material",
+    "title_scope": "콘크리트",
+    "level_proposed": "L2",
+    "prerequisites_proposed": [
+      "S09",
+      "S10",
+      "S12"
+    ],
+    "related_concepts_proposed": [
+      "S09",
+      "S10",
+      "S12"
+    ],
+    "learning_goal": "골재·공극·오염; S09/S10/S12",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "M05",
+    "lab": "material",
+    "title_scope": "흙",
+    "level_proposed": "L2",
+    "prerequisites_proposed": [
+      "S09",
+      "S11",
+      "P03",
+      "P06"
+    ],
+    "related_concepts_proposed": [
+      "S09",
+      "S11",
+      "P03",
+      "P06"
+    ],
+    "learning_goal": "입도·층·습윤; S09/S11, P03/P06",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "M06",
+    "lab": "material",
+    "title_scope": "모래",
+    "level_proposed": "L2",
+    "prerequisites_proposed": [
+      "S09",
+      "S14",
+      "P06"
+    ],
+    "related_concepts_proposed": [
+      "S09",
+      "S14",
+      "P06"
+    ],
+    "learning_goal": "입자와 넓은 dune 분리; S09/S14, P06",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "M07",
+    "lab": "material",
+    "title_scope": "철",
+    "level_proposed": "L2",
+    "prerequisites_proposed": [
+      "P05",
+      "P06",
+      "S12"
+    ],
+    "related_concepts_proposed": [
+      "P05",
+      "P06",
+      "S12"
+    ],
+    "learning_goal": "금속 반사·표면방향·녹층; P05/P06/S12",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "M08",
+    "lab": "material",
+    "title_scope": "구리",
+    "level_proposed": "L2→3",
+    "prerequisites_proposed": [
+      "S07",
+      "S09",
+      "S11",
+      "P05"
+    ],
+    "related_concepts_proposed": [
+      "S07",
+      "S09",
+      "S11",
+      "P05"
+    ],
+    "learning_goal": "구리/녹청 분리; S07/S09/S11/P05",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "M09",
+    "lab": "material",
+    "title_scope": "금",
+    "level_proposed": "L2",
+    "prerequisites_proposed": [
+      "P04",
+      "P05",
+      "P06"
+    ],
+    "related_concepts_proposed": [
+      "P04",
+      "P05",
+      "P06"
+    ],
+    "learning_goal": "유색 반사와 거칠기; P04/P05/P06",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "M10",
+    "lab": "material",
+    "title_scope": "은",
+    "level_proposed": "L2",
+    "prerequisites_proposed": [
+      "P05",
+      "P09"
+    ],
+    "related_concepts_proposed": [
+      "P05",
+      "P09"
+    ],
+    "learning_goal": "반사색·표면과 환경광 구분; P05/P09",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "M11",
+    "lab": "material",
+    "title_scope": "알루미늄",
+    "level_proposed": "L2→3",
+    "prerequisites_proposed": [
+      "P05",
+      "P14",
+      "P15"
+    ],
+    "related_concepts_proposed": [
+      "P05",
+      "P14",
+      "P15"
+    ],
+    "learning_goal": "산화막·브러시 방향; P05/P14/P15",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "M12",
+    "lab": "material",
+    "title_scope": "플라스틱",
+    "level_proposed": "L2",
+    "prerequisites_proposed": [
+      "P05",
+      "P06",
+      "P10"
+    ],
+    "related_concepts_proposed": [
+      "P05",
+      "P06",
+      "P10"
+    ],
+    "learning_goal": "비금속 반사·미세 흠집·마모; P05/P06/P10",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "M13",
+    "lab": "material",
+    "title_scope": "고무",
+    "level_proposed": "L2",
+    "prerequisites_proposed": [
+      "P05",
+      "P06"
+    ],
+    "related_concepts_proposed": [
+      "P05",
+      "P06"
+    ],
+    "learning_goal": "작은 반사와 넓은 로브·표면변형; P05/P06",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "M14",
+    "lab": "material",
+    "title_scope": "도장 표면",
+    "level_proposed": "L2→3",
+    "prerequisites_proposed": [
+      "S12",
+      "P14"
+    ],
+    "related_concepts_proposed": [
+      "S12",
+      "P14"
+    ],
+    "learning_goal": "도막/프라이머/기재·박리/노출마스크; S12/P14",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "M15",
+    "lab": "material",
+    "title_scope": "직물",
+    "level_proposed": "L3",
+    "prerequisites_proposed": [
+      "S06",
+      "S14",
+      "P15"
+    ],
+    "related_concepts_proposed": [
+      "S06",
+      "S14",
+      "P15"
+    ],
+    "learning_goal": "짜임/섬유/보풀·sheen/anisotropy; S06/S14/P15",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "M16",
+    "lab": "material",
+    "title_scope": "가죽",
+    "level_proposed": "L2→3",
+    "prerequisites_proposed": [
+      "S10",
+      "S13",
+      "P14"
+    ],
+    "related_concepts_proposed": [
+      "S10",
+      "S13",
+      "P14"
+    ],
+    "learning_goal": "셀·주름·코팅; S10/S13/P14",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "M17",
+    "lab": "material",
+    "title_scope": "유리",
+    "level_proposed": "L3",
+    "prerequisites_proposed": [
+      "P02",
+      "P03",
+      "P14"
+    ],
+    "related_concepts_proposed": [
+      "P02",
+      "P03",
+      "P14"
+    ],
+    "learning_goal": "표면 반사·두께·투과·흡수; P02/P03/P14",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "M18",
+    "lab": "material",
+    "title_scope": "물",
+    "level_proposed": "L3",
+    "prerequisites_proposed": [
+      "S16",
+      "P02",
+      "P03"
+    ],
+    "related_concepts_proposed": [
+      "S16",
+      "P02",
+      "P03"
+    ],
+    "learning_goal": "파동·법선·굴절·흡수; S16/P02/P03",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "M19",
+    "lab": "material",
+    "title_scope": "얼음",
+    "level_proposed": "L3",
+    "prerequisites_proposed": [
+      "S09",
+      "S13",
+      "P03",
+      "P14"
+    ],
+    "related_concepts_proposed": [
+      "S09",
+      "S13",
+      "P03",
+      "P14"
+    ],
+    "learning_goal": "기포·균열·산란; S09/S13/P03/P14",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "M20",
+    "lab": "material",
+    "title_scope": "세라믹",
+    "level_proposed": "L2→3",
+    "prerequisites_proposed": [
+      "S10",
+      "P14"
+    ],
+    "related_concepts_proposed": [
+      "S10",
+      "P14"
+    ],
+    "learning_goal": "몸체/유약·crazing·광택; S10/P14",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "M21",
+    "lab": "material",
+    "title_scope": "유기물",
+    "level_proposed": "L3→4",
+    "prerequisites_proposed": [
+      "P03",
+      "P15"
+    ],
+    "related_concepts_proposed": [
+      "P03",
+      "P15"
+    ],
+    "learning_goal": "잎·피부·이끼·균류를 별 실험으로 분리; P03/P15",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  },
+  {
+    "id": "M22",
+    "lab": "material",
+    "title_scope": "변화·적층 공통",
+    "level_proposed": "L2→3",
+    "prerequisites_proposed": [
+      "S11",
+      "P05",
+      "P10"
+    ],
+    "related_concepts_proposed": [],
+    "learning_goal": "녹/산화/녹청·먼지/오염/물때·습윤·긁힘/마모/모서리 손상·균열/침식·이끼/유기물 성장·재질 혼합",
+    "modes": [
+      "basic",
+      "advanced"
+    ],
+    "status": "curriculum-proposal",
+    "confirmed_source_coverage": []
+  }
+]

@@ -1,0 +1,36 @@
+{
+  "designer": "16.0.7",
+  "engine_requested": "neon",
+  "scope": "supplied mask -> metallic/roughness Blend; not procedural noise or full material appearance",
+  "input_output_color_space": "Raw (non-color data)",
+  "outputs": {
+    "mask": {
+      "size": [
+        256,
+        256
+      ],
+      "samples": 256,
+      "maxByteError": 0,
+      "passed": true
+    },
+    "metallic": {
+      "size": [
+        256,
+        256
+      ],
+      "samples": 256,
+      "maxByteError": 0,
+      "passed": true
+    },
+    "roughness": {
+      "size": [
+        256,
+        256
+      ],
+      "samples": 256,
+      "maxByteError": 1,
+      "passed": true
+    }
+  },
+  "initial_failure": "Linear input plus default output introduced an unwanted color transform. Raw input/output removed it."
+}

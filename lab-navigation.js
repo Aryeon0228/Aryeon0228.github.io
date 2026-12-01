@@ -8,6 +8,13 @@ for (const nav of document.querySelectorAll('.lab-navigation')) {
     if (window.location.pathname.endsWith('/impact-lab.html')) impact.setAttribute('aria-current', 'page');
     nav.append(impact);
   }
+  if (!nav.querySelector('a[href="shader-lab.html"]')) {
+    const shader = document.createElement('a');
+    shader.href = 'shader-lab.html'; shader.textContent = 'Shader Lab';
+    if (window.location.pathname.endsWith('/shader-lab.html')) shader.setAttribute('aria-current', 'page');
+    const pbr = [...nav.querySelectorAll('a')].find(link => new URL(link.href).pathname.endsWith('/brdf-viewer.html'));
+    if (pbr) pbr.before(shader); else nav.append(shader);
+  }
   const links = [...nav.querySelectorAll('a')];
   const current = links.find(link => link.getAttribute('aria-current') === 'page');
   if (!current) continue;

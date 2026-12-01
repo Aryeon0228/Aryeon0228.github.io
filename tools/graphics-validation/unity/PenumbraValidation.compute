@@ -1,0 +1,34 @@
+#pragma kernel CSMain
+// HLSL reference kernel. Bind parameters in your target graph.
+// Not a compiled Unity/Unreal material.
+float hash2(int2 p, uint seed) {
+ uint h=(uint)p.x*374761393u ^ (uint)p.y*668265263u ^ seed*1274126177u;
+ h=(h^(h>>13u))*1274126177u;
+ return (float)((h^(h>>16u))>>8u)/16777216.0;
+}
+float valueNoise(float2 p,uint seed) {
+ int2 cell=(int2)floor(p);float2 f=frac(p),w=f*f*(3-2*f);
+ return lerp(lerp(hash2(cell,seed),hash2(cell+int2(1,0),seed),w.x),
+             lerp(hash2(cell+int2(0,1),seed),hash2(cell+int2(1,1),seed),w.x),w.y);
+}
+float noiseMask(float2 uv,float scale,uint seed,int octaves,
+                float lacunarity,float gain,float threshold,float softness) {
+ float sum=0,weight=0,amplitude=1,frequency=1;
+ for(int i=0;i<6;i++) {if(i>=octaves)break;
+  sum+=amplitude*valueNoise(uv*scale*frequency,seed+(uint)i*101u);
+  weight+=amplitude;frequency*=lacunarity;amplitude*=gain;
+ }
+ float n=sum/weight;
+ return softness==0 ? step(threshold,n) : smoothstep(threshold-softness*.5,threshold+softness*.5,n);
+}
+RWStructuredBuffer<float4> Result;
+float fbm(float2 uv,uint seed){float sum=0,weight=0,a=1,f=1;for(int i=0;i<4;i++){sum+=a*valueNoise(uv*f,seed+(uint)i*101u);weight+=a;a*=.5;f*=2;}return sum/weight;}
+[numthreads(1,1,1)]
+void CSMain(uint3 id : SV_DispatchThreadID){
+ float2 points[5]={float2(0.05,0.1),float2(0.25,0.7),float2(0.5,0.5),float2(0.73,0.31),float2(0.99,0.93)};
+ float2 uv=points[id.x];
+ float mask=noiseMask(uv,8,42,4,2,.5,.5,.12);
+ float n=fbm(uv*7,42)*.75+fbm(uv*7*float2(2.7,.45),959)*.25;
+ float oxide=smoothstep(.5-.06,.5+.06,n);
+ Result[id.x]=float4(mask,pow((1.5-1)/(1.5+1),2),1-oxide,lerp(.32,.78,oxide));
+}

@@ -27,15 +27,16 @@
   const W = 1100, H = 740, TAU = Math.PI * 2;
   const clamp = (v,a,b) => Math.min(b,Math.max(a,v));
   const lerp = (a,b,t) => a+(b-a)*t;
-  const defaults = {hitstop:60,shake:7,zoom:4,recoil:12,knockback:35,squash:22,flash:80,damage:1,muzzle:75,trail:1,particles:25,shockwave:1,defeatburst:40,shotsound:35,hitsound:35,breaksound:35};
-  const limits = {hitstop:140,shake:16,zoom:8,recoil:24,knockback:70,squash:35,flash:180,damage:1,muzzle:120,trail:1,particles:50,shockwave:1,defeatburst:80,shotsound:100,hitsound:100,breaksound:100};
-  const effects = Object.fromEntries(Object.entries(defaults).map(([id,value])=>[id,{on:true,value}]));
+  const defaults = {screenflash:0,lighting:0,camerakick:0,variation:0,casings:0,dust:0,scorch:0,oil:0,wreck:0,slowmo:0,hitstop:60,shake:7,zoom:4,recoil:12,knockback:35,squash:22,flash:80,damage:1,muzzle:75,trail:1,particles:25,shockwave:1,defeatburst:40,shotsound:35,hitsound:35,breaksound:35};
+  const limits = {screenflash:25,lighting:100,camerakick:18,variation:70,casings:1,dust:24,scorch:18,oil:20,wreck:10,slowmo:80,hitstop:140,shake:16,zoom:8,recoil:24,knockback:70,squash:35,flash:180,damage:1,muzzle:120,trail:1,particles:50,shockwave:1,defeatburst:80,shotsound:100,hitsound:100,breaksound:100};
+  const effects = Object.fromEntries(Object.entries(defaults).map(([id,value])=>[id,{on:value>0,value}]));
   const keys = new Set(), pointerKeys = new Map();
   let auto=false, paused=false, reduced=false, reducedCache=null, applyingReduced=false, shooting=false;
   let player, targets, bullets, motes, rings, texts, hits, shots, destroyed, combo, lastHit;
   let elapsed=0, realTime=0, freeze=0, shake=0, zoom=0, muzzle=0, shotCooldown=0, slashCooldown=0, slash=0, recoil=0;
   let aim={x:800,y:370}, aimAngle=0, pointerInside=false, lastFrame=0, view={scale:1,x:0,y:0};
   let audio=null, master=null, noiseBuffer=null, soundReady=false, lastStats=0;
+  let marks=[],wrecks=[],lights=[],screenFlash=0,flashGate=0,kickX=0,kickY=0,slowTime=0,slowAmount=0;
   const audioSources = new Map();
   const soundEffects = new Set(['shotsound','hitsound','breaksound']);
   let cssW=1,cssH=1,dpr=1;
@@ -45,27 +46,34 @@
   const getState = () => ({effects:structuredClone(effects),auto,paused,reduced,hits,shots,destroyed,combo,
     player:{x:player.x,y:player.y},targets:targets.map(t=>({x:t.x+t.ox,y:t.y+t.oy,hp:t.hp,respawn:t.respawn,flash:t.flash,squash:t.squash})),
     bullets:bullets.length,particles:motes.length,freeze,shake,soundReady,
-    feedback:{zoom,recoil,muzzle,impactParticles:motes.filter(p=>p.effect==='particles').length,defeatParticles:motes.filter(p=>p.effect==='defeatburst').length,shockwaves:rings.length,damageNumbers:texts.length}});
+    feedback:{zoom,recoil,muzzle,impactParticles:motes.filter(p=>p.effect==='particles').length,defeatParticles:motes.filter(p=>p.effect==='defeatburst').length,shockwaves:rings.length,damageNumbers:texts.length,
+      screenFlash,cameraKick:Math.hypot(kickX,kickY),slowTime,timeScale:slowTime>0?1-slowAmount:1,lights:lights.length,marks:marks.length,wrecks:wrecks.length,
+      casings:motes.filter(p=>p.effect==='casings').length,dust:motes.filter(p=>p.effect==='dust').length,oil:motes.filter(p=>p.effect==='oil').length,
+      wallMarks:marks.filter(p=>p.effect==='scorch').length,oilMarks:marks.filter(p=>p.effect==='oil').length,bulletVariation:bullets.map(b=>b.variant)}});
   const settings = () => event('impact:settings', getState());
   function stats(){event('impact:stats',{hits,shots,combo,destroyed,active:Object.values(effects).filter(e=>e.on&&e.value>0).length,paused,auto});}
   function reset(){
+    comparisonScene=false;
     stopSounds();
     randomState=seed??0;
     player={x:295,y:385,vx:0,vy:0};
     targets=[{x:795,y:210},{x:825,y:385},{x:755,y:560}].map((t,i)=>({...t,i,ox:0,oy:0,vx:0,vy:0,hp:100,respawn:0,flash:0,wobble:0,squash:0}));
     bullets=[];motes=[];rings=[];texts=[];hits=0;shots=0;destroyed=0;combo=0;lastHit=-20;
+    marks=[];wrecks=[];lights=[];screenFlash=0;flashGate=0;kickX=0;kickY=0;slowTime=0;slowAmount=0;
     elapsed=0;freeze=0;shake=0;zoom=0;muzzle=0;shotCooldown=0;slashCooldown=0;slash=0;recoil=0;
+    if(cssW>1)resize();
     stats();
   }
   // A repeatable, close-up scene; effect settings are deliberately not reset.
   function resetComparisonScene(kind = 'shoot') {
-    comparisonScene = true;
     reset();
+    comparisonScene = true;
     auto=false;paused=false;shooting=false;pointerInside=false;
     keys.clear();pointerKeys.clear();realTime=0;lastFrame=0;lastStats=0;
     player={x:kind==='melee'?470:340,y:385,vx:0,vy:0};
-    targets=[{x:kind==='melee'?610:730,y:385,i:0,ox:0,oy:0,vx:0,vy:0,hp:100,respawn:0,flash:0,wobble:0,squash:0}];
-    aim={x:targets[0].x,y:targets[0].y};aimAngle=0;
+    targets=[{x:kind==='melee'?610:730,y:385,i:0,ox:0,oy:0,vx:0,vy:0,hp:kind==='break'?10:100,respawn:0,flash:0,wobble:0,squash:0}];
+    aim=kind==='wall'?{x:W-10,y:170}:{x:targets[0].x,y:targets[0].y};aimAngle=Math.atan2(aim.y-player.y,aim.x-player.x);
+    if(kind==='wall')comparisonScene=false;
     if(master)master.gain.setTargetAtTime(muted?0:1,audio.currentTime,.025);
     resize();
   }
@@ -85,6 +93,13 @@
     if(Number.isFinite(Number(n)))effects[id].value=clamp(Number(n),0,limits[id]);
     if(id==='shake'&&!enabled(id))shake=0;
     if(!enabled(id)){
+      motes=motes.filter(p=>p.effect!==id);marks=marks.filter(p=>p.effect!==id);
+      if(id==='wreck')wrecks=[];
+      if(id==='lighting')lights=[];
+      if(id==='screenflash')screenFlash=0;
+      if(id==='camerakick'){kickX=0;kickY=0;}
+      if(id==='slowmo'){slowTime=0;slowAmount=0;}
+      if(id==='variation')bullets.forEach(b=>b.variant=1);
       if(id==='particles'||id==='defeatburst')motes=motes.filter(p=>p.effect!==id);
       if(id==='shockwave')rings=[];
       if(id==='damage')texts=[];
@@ -105,7 +120,7 @@
     if(v===reduced)return;
     reduced=!!v;
     applyingReduced=true;
-    if(reduced){reducedCache=structuredClone(effects);['shake','zoom','hitstop','squash','flash','muzzle','particles','shockwave','defeatburst'].forEach(id=>setEffect(id,false,effects[id].value));}
+    if(reduced){reducedCache=structuredClone(effects);['shake','zoom','hitstop','squash','flash','muzzle','particles','shockwave','defeatburst','screenflash','lighting','camerakick','dust','oil','casings','slowmo'].forEach(id=>setEffect(id,false,effects[id].value));}
     else if(reducedCache){for(const [id,e] of Object.entries(reducedCache))setEffect(id,e.on,e.value);reducedCache=null;}
     applyingReduced=false;settings();
   }
@@ -166,12 +181,33 @@
     }
     if(motes.length>900)motes.splice(0,motes.length-900);
   }
+  function lightAt(x,y,life=.16){
+    if(!enabled('lighting'))return;
+    lights.push({x,y,life,max:life});if(lights.length>12)lights.shift();
+  }
+  function addMark(effect,x,y,size,angle=0){
+    if(!enabled(effect))return;
+    marks.push({effect,x,y,size,angle,life:effect==='scorch'?8:5});
+    if(marks.length>100)marks.shift();
+  }
+  function softBurst(effect,x,y,angle){
+    if(!enabled(effect))return;
+    for(let i=0;i<value(effect);i++){
+      const a=angle+Math.PI+(random()-.5)*3,speed=25+random()*100,life=effect==='oil'?.45+random()*.4:.5+random()*.5;
+      motes.push({effect,type:effect,x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life,max:life,size:effect==='oil'?2+random()*3:5+random()*9,color:effect==='oil'?'#555c69':'#ad9b84'});
+      if(effect==='oil')addMark('oil',x+Math.cos(a)*speed*.35,y+16+Math.sin(a)*speed*.2,2+random()*5,a);
+    }
+    if(motes.length>900)motes.splice(0,motes.length-900);
+  }
   function hit(t,damage,a,x,y){
     if(t.respawn>0||t.hp<=0)return;
     t.hp=Math.max(0,t.hp-damage);hits++;combo=realTime-lastHit<1.8?combo+1:1;lastHit=realTime;
     if(enabled('hitstop'))freeze=Math.max(freeze,value('hitstop')/1000);
     shake=Math.max(shake,value('shake')*(damage>10?1.3:1));
     zoom=Math.max(zoom,value('zoom')/100);
+    if(enabled('screenflash')&&flashGate<=0){screenFlash=value('screenflash')/100;flashGate=.3;}
+    if(enabled('camerakick')){kickX=-Math.cos(a)*value('camerakick');kickY=-Math.sin(a)*value('camerakick');}
+    lightAt(x,y);softBurst('dust',x,y,a);softBurst('oil',x,y,a);
     if(enabled('knockback')){t.vx+=Math.cos(a)*value('knockback')*12;t.vy+=Math.sin(a)*value('knockback')*12;t.wobble=.2;}
     t.squash=enabled('squash')?.18:0;
     t.flash=value('flash')/1000;
@@ -179,7 +215,14 @@
     if(enabled('shockwave'))rings.push({x,y,life:.25,max:.25,size:damage>10?82:48});
     if(enabled('damage'))texts.push({x:t.x+t.ox,y:t.y+t.oy-55,life:.7,text:damage.toString()});
     sound(damage>10?'melee':'hit');
-    if(t.hp===0){destroyed++;t.respawn=1.3;burst('defeatburst',t.x+t.ox,t.y+t.oy,a,true);sound('break');}
+    if(t.hp===0){
+      destroyed++;t.respawn=1.3;burst('defeatburst',t.x+t.ox,t.y+t.oy,a,true);sound('break');
+      if(enabled('wreck')){
+        wrecks.push({x:t.x+t.ox,y:t.y+t.oy+45,angle:a*.3,life:value('wreck')});
+        if(wrecks.length>20)wrecks.shift();
+      }
+      if(enabled('slowmo')){slowTime=.6;slowAmount=value('slowmo')/100;}
+    }
     stats();
   }
   function attack(kind='shoot'){
@@ -193,15 +236,27 @@
     if(shotCooldown>0)return false;
     shotCooldown=.2;recoil=value('recoil');muzzle=value('muzzle')/1000;shots++;
     const x=player.x+Math.cos(aimAngle)*41,y=player.y+Math.sin(aimAngle)*41;
-    bullets.push({x,y,px:x,py:y,vx:Math.cos(aimAngle)*930,vy:Math.sin(aimAngle)*930,life:1.4,a:aimAngle});
+    bullets.push({x,y,px:x,py:y,vx:Math.cos(aimAngle)*930,vy:Math.sin(aimAngle)*930,life:1.4,a:aimAngle,variant:enabled('variation')?1+(random()-.5)*2*value('variation')/100:1});
+    lightAt(x,y,.1);
+    if(enabled('casings')){
+      const a=aimAngle+Math.PI/2;
+      motes.push({effect:'casings',type:'casing',x:player.x+Math.cos(aimAngle)*20,y:player.y+Math.sin(aimAngle)*20,vx:Math.cos(a)*75,vy:Math.sin(a)*75,life:2,max:2,size:7,z:12,vz:105,angle:random()*TAU,color:'#c8b57e'});
+      if(motes.length>900)motes.shift();
+    }
     sound('shot');stats();return true;
   }
   function moveAxis(positive,negative){return [...positive].some(k=>keys.has(k))-[...negative].some(k=>keys.has(k));}
   function update(dt){
     realTime+=dt;
+    // Envelopes use real time: hit stop cannot hold a full-screen flash or slow motion.
+    screenFlash=Math.max(0,screenFlash-dt*3);flashGate=Math.max(0,flashGate-dt);
+    kickX=lerp(kickX,0,Math.min(1,dt*16));kickY=lerp(kickY,0,Math.min(1,dt*16));
+    for(const l of lights)l.life-=dt;lights=lights.filter(l=>l.life>0);
+    const timeScale=slowTime>0?1-slowAmount:1;slowTime=Math.max(0,slowTime-dt);
     shake=Math.max(0,shake-dt*35);zoom=Math.max(0,zoom-dt*.16);
     if(realTime-lastHit>1.8)combo=0;
     if(freeze>0){freeze=Math.max(0,freeze-dt);return;}
+    dt*=timeScale;
     elapsed+=dt;muzzle=Math.max(0,muzzle-dt);shotCooldown=Math.max(0,shotCooldown-dt);slashCooldown=Math.max(0,slashCooldown-dt);slash=Math.max(0,slash-dt);recoil=lerp(recoil,0,Math.min(1,dt*24));
     const mx=moveAxis(['d','arrowright'],['a','arrowleft']),my=moveAxis(['s','arrowdown'],['w','arrowup']),len=Math.hypot(mx,my)||1;
     const speed=290;player.x=clamp(player.x+mx/len*speed*dt,72,W-72);player.y=clamp(player.y+my/len*speed*dt,130,H-95);player.vx=mx/len;player.vy=my/len;
@@ -221,10 +276,18 @@
         const q=clamp(((tx-b.px)*dx+(ty-b.py)*dy)/(dx*dx+dy*dy||1),0,1),cx=b.px+dx*q,cy=b.py+dy*q;
         if(Math.hypot(cx-tx,cy-ty)<30){hit(t,10,b.a,cx,cy);b.life=-1;break;}
       }
+      if(b.life>0&&(b.x<=10||b.x>=W-10||b.y<=100||b.y>=H-60)){
+        addMark('scorch',clamp(b.x,12,W-12),clamp(b.y,102,H-62),value('scorch'),b.a);b.life=-1;
+      }
     }
     bullets=bullets.filter(b=>b.life>0&&b.x>10&&b.x<W-10&&b.y>100&&b.y<H-60);
-    for(const p of motes){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.max(0,1-dt*3);p.vy*=Math.max(0,1-dt*3);p.life-=dt;}
+    for(const p of motes){
+      p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.max(0,1-dt*3);p.vy*=Math.max(0,1-dt*3);p.life-=dt;
+      if(p.type==='casing'){p.z+=p.vz*dt;p.vz-=420*dt;if(p.z<0){p.z=0;p.vz=Math.abs(p.vz)>25?-p.vz*.3:0;}if(p.z>0)p.angle+=dt*8;}
+    }
     motes=motes.filter(p=>p.life>0);
+    for(const m of marks)m.life-=dt;marks=marks.filter(m=>m.life>0);
+    for(const w of wrecks)w.life-=dt;wrecks=wrecks.filter(w=>w.life>0);
     for(const r of rings)r.life-=dt;rings=rings.filter(r=>r.life>0);
     for(const t of texts){t.y-=dt*44;t.life-=dt;}texts=texts.filter(t=>t.life>0);
   }
@@ -308,19 +371,48 @@
     ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.scale,view.scale);
     if(zoom>0&&enabled('zoom')){const cy=comparisonScene?385:H/2;ctx.translate(W/2,cy);ctx.scale(1+zoom,1+zoom);ctx.translate(-W/2,-cy);}
     if(shake>0&&enabled('shake'))ctx.translate(Math.sin(realTime*139)*shake,Math.cos(realTime*113)*shake*.7);
+    ctx.translate(kickX,kickY);
     floor();
+    for(const m of marks){
+      ctx.save();ctx.translate(m.x,m.y);ctx.rotate(m.angle);ctx.globalAlpha=Math.min(1,m.life);
+      if(m.effect==='oil'){ctx.scale(1,.55);circle(0,0,m.size,'#333942','#59616e');}
+      else{circle(0,0,m.size,'#312b28','#716054');line(-m.size,0,m.size,0,'#b19b78',1.5);circle(0,0,2,'#070707');}
+      ctx.restore();
+    }
+    for(const w of wrecks){
+      ctx.save();ctx.translate(w.x,w.y);ctx.rotate(w.angle);ctx.globalAlpha=Math.min(.8,w.life);
+      round(-19,-10,35,22,5,'#785044','#b37a57');round(-13,-6,20,10,3,'#211e24');
+      round(-36,7,10,7,2,'#94715c');round(25,-4,12,8,2,'#94715c');circle(23,17,4,'#8c929b');ctx.restore();
+    }
     [...targets.map(t=>({y:t.y+t.oy,draw:()=>drawTarget(t)})),{y:player.y,draw:drawPlayer}].sort((a,b)=>a.y-b.y).forEach(o=>o.draw());
     for(const b of bullets){
       ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.a);
+      if(enabled('variation')){ctx.scale(b.variant,1);ctx.globalAlpha=clamp(b.variant,.45,1);}
       round(-13,-3,20,6,3,'#b3f4ff');
       if(enabled('trail')){ctx.globalAlpha=.35;round(-31,-2,20,4,2,'#2d98f4');}ctx.restore();
     }
     for(const r of rings){const t=1-r.life/r.max;circle(r.x,r.y,r.size*t,null,`rgba(255,197,126,${(1-t)*.8})`,(1-t)*3+1);}
-    for(const p of motes){ctx.globalAlpha=clamp(p.life/.15,0,1);ctx.fillStyle=p.color;if(p.type==='line')line(p.x,p.y,p.x-p.vx*.025,p.y-p.vy*.025,p.color,p.size*.5);else ctx.fillRect(p.x-p.size/2,p.y-p.size/2,p.size,p.size);}
+    for(const p of motes){
+      ctx.save();ctx.globalAlpha=clamp(p.life/.15,0,1);ctx.fillStyle=p.color;
+      if(p.type==='dust'){
+        const r=p.size*(1+(1-p.life/p.max)*2),g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r);
+        g.addColorStop(0,'rgba(185,165,139,.25)');g.addColorStop(1,'rgba(185,165,139,0)');circle(p.x,p.y,r,g);
+      }else if(p.type==='oil')circle(p.x,p.y,p.size,p.color);
+      else if(p.type==='casing'){ctx.translate(p.x,p.y-p.z);ctx.rotate(p.angle);round(-4,-2,8,4,1,p.color);}
+      else if(p.type==='line')line(p.x,p.y,p.x-p.vx*.025,p.y-p.vy*.025,p.color,p.size*.5);
+      else ctx.fillRect(p.x-p.size/2,p.y-p.size/2,p.size,p.size);
+      ctx.restore();
+    }
     ctx.globalAlpha=1;
     for(const t of texts){ctx.globalAlpha=clamp(t.life/.25,0,1);label(t.text,t.x,t.y,20,'#ffd38b','center',600,true);}ctx.globalAlpha=1;
+    for(const l of lights){
+      const r=110+value('lighting'),g=ctx.createRadialGradient(l.x,l.y,0,l.x,l.y,r);
+      g.addColorStop(0,`rgba(255,222,161,${l.life/l.max*value('lighting')/180})`);g.addColorStop(1,'rgba(255,200,120,0)');
+      ctx.save();ctx.globalCompositeOperation='screen';circle(l.x,l.y,r,g);ctx.restore();
+    }
     if(pointerInside&&!auto){circle(aim.x,aim.y,10,null,'#c6c6c6',1);line(aim.x-16,aim.y,aim.x-7,aim.y,'#c6c6c6');line(aim.x+7,aim.y,aim.x+16,aim.y,'#c6c6c6');line(aim.x,aim.y-16,aim.x,aim.y-7,'#c6c6c6');line(aim.x,aim.y+7,aim.x,aim.y+16,'#c6c6c6');}
     ctx.restore();
+    if(screenFlash>0){ctx.save();ctx.fillStyle=`rgba(255,242,216,${screenFlash})`;ctx.fillRect(0,0,cssW,cssH);ctx.restore();}
     if(comparisonScene)return;
     // HUD is outside the shaken and zoomed scene so controls and statistics remain stable.
     ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.scale,view.scale);
@@ -348,6 +440,7 @@
     let x=(e.clientX-r.left-view.x)/view.scale,y=(e.clientY-r.top-view.y)/view.scale;
     if(zoom>0&&enabled('zoom')){const cy=comparisonScene?385:H/2;x=(x-W/2)/(1+zoom)+W/2;y=(y-cy)/(1+zoom)+cy;}
     if(shake>0&&enabled('shake')){x-=Math.sin(realTime*139)*shake;y-=Math.cos(realTime*113)*shake*.7;}
+    x-=kickX;y-=kickY;
     aim.x=clamp(x,0,W);aim.y=clamp(y,0,H);aimAngle=Math.atan2(aim.y-player.y,aim.x-player.x);
   }
   if(!passive){
@@ -356,7 +449,7 @@
   listen(document,'keydown',e=>{
     if(!inputEnabled||editing(e)||e.metaKey||e.ctrlKey||e.altKey)return;
     const k=e.key.toLowerCase();
-    if(e.target.closest('button')&&(k===' '||k==='enter'))return;
+    if(e.target.closest('button,summary'))return;
     if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
     if(k==='p'&&!e.repeat)setPaused(!paused);
     if(k==='r'&&!e.repeat)reset();

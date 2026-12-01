@@ -1,0 +1,8 @@
+{
+    "unity": "6000.5.0f1",
+    "graphics": "Metal",
+    "samples": 20,
+    "maxError": 3.5762786865234377e-7,
+    "tolerance": 0.00009999999747378752,
+    "passed": true
+}

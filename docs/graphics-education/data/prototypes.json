@@ -1,0 +1,95 @@
+[
+  {
+    "id": "concept-noise-mask-v1",
+    "type": "concept-prototype",
+    "url": "/shader-lab.html",
+    "concept_ids": [
+      "S02",
+      "S04",
+      "S06",
+      "S08",
+      "S09",
+      "S11",
+      "S15"
+    ],
+    "status": "interactive-prototype",
+    "source_port": false,
+    "applied_study_ids": [],
+    "related_study_ids": [
+      "wear-05-copper-verdigris-runoff"
+    ],
+    "tests": {
+      "unit_passed": 6,
+      "gpu_samples": 45,
+      "gpu_max_error": 0.00191,
+      "gpu_tolerance": 0.011764705882352941,
+      "browser_console_errors": 0,
+      "viewports_checked": [
+        1280,
+        390,
+        320
+      ]
+    },
+    "pending": [
+      "Full Unity/Unreal material/graph integration",
+      "Designer noise generation graph",
+      "multi-device GPU validation",
+      "classroom evaluation"
+    ]
+  },
+  {
+    "id": "concept-conductor-dielectric-v1",
+    "type": "concept-prototype",
+    "url": "/pbr-study.html",
+    "concept_ids": [
+      "P02",
+      "P04",
+      "P05",
+      "P06",
+      "P09",
+      "P12"
+    ],
+    "status": "interactive-prototype",
+    "source_port": false,
+    "applied_study_ids": [],
+    "tests": {
+      "fresnel_and_channel_math": "passed",
+      "unity_compute_samples": 20
+    },
+    "pending": [
+      "Unreal execution",
+      "full BRDF term decomposition",
+      "multi-device validation"
+    ]
+  },
+  {
+    "id": "concept-copper-patina-v1",
+    "type": "concept-prototype",
+    "url": "/pbr-study.html#patina",
+    "concept_ids": [
+      "S09",
+      "S11",
+      "P05",
+      "P06",
+      "P13",
+      "M08",
+      "M22"
+    ],
+    "status": "interactive-prototype",
+    "source_port": false,
+    "applied_study_ids": [],
+    "related_study_ids": [
+      "wear-05-copper-verdigris-runoff"
+    ],
+    "tests": {
+      "channel_alignment": "passed",
+      "designer_blend_samples": 768,
+      "zip_export": "CRC and contents verified"
+    },
+    "pending": [
+      "full Designer noise graph",
+      "Unreal execution",
+      "multi-device validation"
+    ]
+  }
+]

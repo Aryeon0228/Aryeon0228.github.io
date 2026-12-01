@@ -1,0 +1,2106 @@
+{
+  "date": "2026-12-01",
+  "sourceCommit": "eedc89ba80088e3037cd4b8c739bc658a9e850db",
+  "scope": "47 explicit function hosts: diagnostic fields or upstream tool scenes. Not full educational ports or pixel equivalence.",
+  "results": [
+    {
+      "id": "materials-01-feather",
+      "sha256": "8eacd8f0e4239732926ff113cbd480180a257734aba79f03281de12c3382b1db",
+      "assembly_sha256": "7266a6812e6c246b571bc914c11fc892318ab4616f822208561ef73e1c7221be",
+      "assembly_paths": [
+        "materials/lib/00_common.glsl",
+        "materials/lib/01_feather.glsl"
+      ],
+      "kind": "diagnostic-distance",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1.3,
+          "size": [
+            160,
+            120
+          ],
+          "min": 49,
+          "max": 249,
+          "invalidPixels": 0,
+          "hash": 3613041661,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1.3,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 127,
+          "invalidPixels": 0,
+          "hash": 1912090411,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "materials-02-brocade",
+      "sha256": "40465c247c6a40741616ddeeb9e55dad0b23dc34502e7512c41fbe51148c0aa6",
+      "assembly_sha256": "bfbbc3977e6703da64fb019adb93810ef14f93f4d038ea769ecf3f0a3ade6f25",
+      "assembly_paths": [
+        "materials/lib/00_common.glsl",
+        "materials/lib/00_fibre.glsl",
+        "materials/lib/02_brocade.glsl"
+      ],
+      "kind": "diagnostic-height",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 128,
+          "max": 180,
+          "invalidPixels": 0,
+          "hash": 875051554,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 255,
+          "invalidPixels": 0,
+          "hash": 2372298918,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "materials-04-jelly",
+      "sha256": "8da987ec7adf180036b938d4562036f64b3526e183abd5b8d003e146e33473a2",
+      "assembly_sha256": "628b0c39ea9f1300a87e9a04abaf7bc8a88f11c1a624d223b31bd89548daa359",
+      "assembly_paths": [
+        "materials/lib/00_common.glsl",
+        "materials/lib/04_jelly.glsl"
+      ],
+      "kind": "diagnostic-distance",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1.5,
+          "size": [
+            160,
+            120
+          ],
+          "min": 47,
+          "max": 246,
+          "invalidPixels": 0,
+          "hash": 1537933873,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1.5,
+          "size": [
+            160,
+            120
+          ],
+          "min": 255,
+          "max": 255,
+          "invalidPixels": 0,
+          "hash": 3510282949,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "materials-05-citrus",
+      "sha256": "78f2fd7d047dc7da2214cca4a683d045f2cfcbee704e0ddccefddc2447fb90c3",
+      "assembly_sha256": "2fe86a73779c41c555d33cb54c89b19b227d2593f186f96665c51bbdb742d9d9",
+      "assembly_paths": [
+        "materials/lib/00_common.glsl",
+        "materials/lib/05_citrus.glsl"
+      ],
+      "kind": "diagnostic-height",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1.15,
+          "size": [
+            160,
+            120
+          ],
+          "min": 86,
+          "max": 146,
+          "invalidPixels": 0,
+          "hash": 2042055192,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1.15,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 255,
+          "invalidPixels": 0,
+          "hash": 2647691632,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "materials-06-thinfilm",
+      "sha256": "21b72c128931c6248018549ae4e82aaffb0437baf12820ca28db1e07a41d5235",
+      "assembly_sha256": "96441dda23c491c64592591d489fbb2909572ad560545ad3a4de0455832e7e8f",
+      "assembly_paths": [
+        "materials/lib/00_common.glsl",
+        "materials/lib/06_thinfilm.glsl"
+      ],
+      "kind": "diagnostic-color",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 29.666666666666668,
+          "max": 254.33333333333334,
+          "invalidPixels": 0,
+          "hash": 3021212117,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 1,
+          "max": 254,
+          "invalidPixels": 0,
+          "hash": 561776388,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "materials-07-endgrain",
+      "sha256": "ff4fc75896020bfe8b6838b3e3df9a15a8a74204d518e1f07562c3656c9521c2",
+      "assembly_sha256": "87e05163ec9f3a51acbd125bf7cb1332a1315579600715cf15bc0266fa8c9cfc",
+      "assembly_paths": [
+        "materials/lib/00_common.glsl",
+        "materials/lib/07_endgrain.glsl"
+      ],
+      "kind": "diagnostic-mask",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 255,
+          "invalidPixels": 0,
+          "hash": 71251813,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 255,
+          "invalidPixels": 0,
+          "hash": 3151950801,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "materials-08-ferrofluid",
+      "sha256": "dd9ebc57b2e16ff3466ae9ac859024def80dbc89c26a6041386dcfcf71e61d04",
+      "assembly_sha256": "1896ca454bc98b1437bb520d318f38bb8220ff573f138eb8fe794d13d6248206",
+      "assembly_paths": [
+        "materials/lib/00_common.glsl",
+        "materials/lib/08_ferrofluid.glsl"
+      ],
+      "kind": "diagnostic-height",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 149,
+          "max": 233,
+          "invalidPixels": 0,
+          "hash": 3045779587,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 255,
+          "invalidPixels": 0,
+          "hash": 515662385,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "materials-09-frost",
+      "sha256": "337db3e7aa03ff5d660be0b2e3a5fde0778b3bf515cd0c686f6927ed86e2097e",
+      "assembly_sha256": "039e5a5767d06782db631ea6ba0cfbb2dec938c41f84efa2dda1b59093fe4b52",
+      "assembly_paths": [
+        "materials/lib/00_common.glsl",
+        "materials/lib/09_frost.glsl"
+      ],
+      "kind": "diagnostic-distance",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1.2,
+          "size": [
+            160,
+            120
+          ],
+          "min": 76.33333333333333,
+          "max": 249,
+          "invalidPixels": 0,
+          "hash": 1174741277,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1.2,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 255,
+          "invalidPixels": 0,
+          "hash": 1150682452,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "materials-10-opal",
+      "sha256": "825a276ac842cfa49a3a691d23eadad00c88d00bb859392754c7c3f8263973e9",
+      "assembly_sha256": "932ec8cbcd431a7b4fefb79dfcd32680368f29325d6c41258066d08e754698b7",
+      "assembly_paths": [
+        "materials/lib/00_common.glsl",
+        "materials/lib/10_opal.glsl"
+      ],
+      "kind": "diagnostic-color",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 26.333333333333332,
+          "max": 84,
+          "invalidPixels": 0,
+          "hash": 671253156,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 210,
+          "invalidPixels": 0,
+          "hash": 3965919469,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "materials-11-honeycomb",
+      "sha256": "be13459f1639beeaa172cee75b5afb2369c5c7ae5b17a6ca3be2cc22d6e12208",
+      "assembly_sha256": "2667a80d4be2e3eb7d83edeb5a5a204a0e5e448e96acf25908159e86a48cbbcb",
+      "assembly_paths": [
+        "materials/lib/00_common.glsl",
+        "materials/lib/11_honeycomb.glsl"
+      ],
+      "kind": "diagnostic-distance",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1.5,
+          "size": [
+            160,
+            120
+          ],
+          "min": 46.666666666666664,
+          "max": 249,
+          "invalidPixels": 0,
+          "hash": 1022220178,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1.5,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 255,
+          "invalidPixels": 0,
+          "hash": 2958320330,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "materials-12-kelp",
+      "sha256": "968466f175a5a18e8a1092bf06c67d95e49ae1b5c9deaa5a16b47ca256d00f79",
+      "assembly_sha256": "a3edc5ce43b891e709f516e14e090654aa13900b0e338f2cfc76584532aebb68",
+      "assembly_paths": [
+        "materials/lib/00_common.glsl",
+        "materials/lib/12_kelp.glsl"
+      ],
+      "kind": "diagnostic-distance",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1.5,
+          "size": [
+            160,
+            120
+          ],
+          "min": 46.666666666666664,
+          "max": 249,
+          "invalidPixels": 0,
+          "hash": 1556925818,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1.5,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 255,
+          "invalidPixels": 0,
+          "hash": 1898499679,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "materials-13-coral",
+      "sha256": "2050bd96e320b544f7eb91ed969abc86746b3f3de2ac46d3a1a22513fdb9b9cd",
+      "assembly_sha256": "27b69747616bbab4c44bbfbbef3570408cedd7162da8e59c6d738d95f1465562",
+      "assembly_paths": [
+        "materials/lib/00_common.glsl",
+        "materials/lib/13_coral.glsl"
+      ],
+      "kind": "diagnostic-distance",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 2,
+          "size": [
+            160,
+            120
+          ],
+          "min": 46.666666666666664,
+          "max": 248.33333333333334,
+          "invalidPixels": 0,
+          "hash": 59181480,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 2,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 255,
+          "invalidPixels": 0,
+          "hash": 3763440143,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "materials-14-wax",
+      "sha256": "5acbf0e6bc4251af4f702d2d04878f03894ba816beecf71a2c9b828ca253ca81",
+      "assembly_sha256": "5b4ae493c227cbb1bb4ff4613873daed33066315114bbfe11ac131ea8acbbecf",
+      "assembly_paths": [
+        "materials/lib/00_common.glsl",
+        "materials/lib/14_wax.glsl"
+      ],
+      "kind": "diagnostic-distance",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1.5,
+          "size": [
+            160,
+            120
+          ],
+          "min": 47.666666666666664,
+          "max": 245.33333333333334,
+          "invalidPixels": 0,
+          "hash": 1895592306,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1.5,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 7,
+          "invalidPixels": 0,
+          "hash": 1298912972,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "materials-15-leather",
+      "sha256": "bc339f99fb0ad903e98023186c5776cc297ae0d0c25b22ee406aa400132efea4",
+      "assembly_sha256": "ad66ca716e85d365f9ced071ae25ce94e3f875fd4cdcc3ee9a2e01365a8633a9",
+      "assembly_paths": [
+        "materials/lib/00_common.glsl",
+        "materials/lib/15_leather.glsl"
+      ],
+      "kind": "diagnostic-height",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 0.8,
+          "size": [
+            160,
+            120
+          ],
+          "min": 35,
+          "max": 192,
+          "invalidPixels": 0,
+          "hash": 69165599,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 0.8,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 254,
+          "invalidPixels": 0,
+          "hash": 70281504,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "materials-16-rosette",
+      "sha256": "dd360a376bfe65165ecb8c2f869c534e780f6c685f61fbd9dd60689bed9ff145",
+      "assembly_sha256": "daf5f6a2e0ddc9686a5551949e4dc345abdf8d505def600ca058d2370e634382",
+      "assembly_paths": [
+        "materials/lib/00_common.glsl",
+        "materials/lib/16_rosette.glsl"
+      ],
+      "kind": "diagnostic-distance",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1.6,
+          "size": [
+            160,
+            120
+          ],
+          "min": 46.666666666666664,
+          "max": 246.33333333333334,
+          "invalidPixels": 0,
+          "hash": 57828393,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1.6,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 255,
+          "invalidPixels": 0,
+          "hash": 2181626781,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "materials-17-coiling",
+      "sha256": "892b8ecf6a3a3dcbd703969c9320b80e76b83ec2b7987b2bee59f2b1b652fc38",
+      "assembly_sha256": "bef55bacb05414cff7fe6753b48cc54d2b5c41da5220dee7b8783db7c7fe6078",
+      "assembly_paths": [
+        "materials/lib/00_common.glsl",
+        "materials/lib/17_coiling.glsl"
+      ],
+      "kind": "diagnostic-distance",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1.3,
+          "size": [
+            160,
+            120
+          ],
+          "min": 47.666666666666664,
+          "max": 248,
+          "invalidPixels": 0,
+          "hash": 1881199642,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1.3,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 247,
+          "invalidPixels": 0,
+          "hash": 3727026682,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "materials-18-dew",
+      "sha256": "d3dedecf8c6fd1ede915732b9df603a9d1d2fc88680619d6394b0d7ce517f97d",
+      "assembly_sha256": "d924ea1a70e4522eca9b2e8c20461458f4b69e96fa247d412539af71a8277688",
+      "assembly_paths": [
+        "materials/lib/00_common.glsl",
+        "materials/lib/18_dew.glsl"
+      ],
+      "kind": "diagnostic-distance",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 46.666666666666664,
+          "max": 246.66666666666666,
+          "invalidPixels": 0,
+          "hash": 1168436828,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 255,
+          "invalidPixels": 0,
+          "hash": 2550653733,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "materials-19-damascus",
+      "sha256": "4286c8bcfb82a23cc012d26ae14446127ad7f4472bf7e8cf503b30701f96569a",
+      "assembly_sha256": "c3f4be386bc64518bc806441404633e855cc6ca292b68e8516cb6948bc278d48",
+      "assembly_paths": [
+        "materials/lib/00_common.glsl",
+        "materials/lib/19_damascus.glsl"
+      ],
+      "kind": "diagnostic-height",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 128,
+          "max": 206,
+          "invalidPixels": 0,
+          "hash": 645804574,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 255,
+          "invalidPixels": 0,
+          "hash": 1556562377,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "materials-20-gills",
+      "sha256": "70375a6696b0814f74f200cc90836bac11ea279df593a0e179dfd48dadef5fe1",
+      "assembly_sha256": "de108042f7928c640a53cad5f6d325599e24cfddd631c32fcbf148e18b5144c5",
+      "assembly_paths": [
+        "materials/lib/00_common.glsl",
+        "materials/lib/20_gills.glsl"
+      ],
+      "kind": "diagnostic-distance",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1.4,
+          "size": [
+            160,
+            120
+          ],
+          "min": 46.666666666666664,
+          "max": 248.66666666666666,
+          "invalidPixels": 0,
+          "hash": 905672555,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1.4,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 255,
+          "invalidPixels": 0,
+          "hash": 2536018286,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "sculpt-01-terrace",
+      "sha256": "2f2eeed04c0297f7c507bb8982686ce555d9e0d9f46f7e40415a8ccd8b098e91",
+      "assembly_sha256": "0c2dd09a9520039834073dbb129a0187ad888f80573b98acb30ae2992437c173",
+      "assembly_paths": [
+        "sculpt/lib/00_common.glsl",
+        "sculpt/lib/01_terrace.glsl"
+      ],
+      "kind": "diagnostic-height",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 109,
+          "max": 245,
+          "invalidPixels": 0,
+          "hash": 652937970,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 255,
+          "invalidPixels": 0,
+          "hash": 3656143912,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "sculpt-02-polish",
+      "sha256": "b3a26282177ebc23f78353db96e45ad0d2a275f4c293486252aba814c5d2021c",
+      "assembly_sha256": "ec936b23c47ac3c1b6338d2c5018dffe0b52c23a69197d0421765e9028effe8a",
+      "assembly_paths": [
+        "sculpt/lib/00_common.glsl",
+        "sculpt/lib/02_polish.glsl"
+      ],
+      "kind": "diagnostic-height",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 20,
+          "max": 128,
+          "invalidPixels": 0,
+          "hash": 2046862682,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 255,
+          "invalidPixels": 0,
+          "hash": 1542466501,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "sculpt-03-crater",
+      "sha256": "27d8f00287ed9dabf2d243ec77230b25b995765119d36714a2879e75ba9659d1",
+      "assembly_sha256": "d4c1858dd364a25a59cfec3c3da87549bdce9b88480330f89aa38268d5179823",
+      "assembly_paths": [
+        "sculpt/lib/00_common.glsl",
+        "sculpt/lib/03_crater.glsl"
+      ],
+      "kind": "diagnostic-height",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1.5,
+          "size": [
+            160,
+            120
+          ],
+          "min": 58,
+          "max": 162,
+          "invalidPixels": 0,
+          "hash": 1679780763,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1.5,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 255,
+          "invalidPixels": 0,
+          "hash": 1275134944,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "sculpt-04-mudcrack",
+      "sha256": "e8f5d832825ee9e950541bcb0f8aae9f45fe1604fd47be9c95197ef69a8d2b20",
+      "assembly_sha256": "bb3907d652e25b304e7e55e6722c19691120c1ed997dfdb1466c855135cdbebf",
+      "assembly_paths": [
+        "sculpt/lib/00_common.glsl",
+        "sculpt/lib/04_mudcrack.glsl"
+      ],
+      "kind": "diagnostic-height",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 86,
+          "max": 145,
+          "invalidPixels": 0,
+          "hash": 4264166595,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 255,
+          "invalidPixels": 0,
+          "hash": 622876940,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "sculpt-05-hammered",
+      "sha256": "ec83352d7df0cd79eb7423a700de653827475996ab35b1f779790db75040b972",
+      "assembly_sha256": "8b218e61115c8e21efaed8f9da4429ff149d7655a316a2f8de841c644a7b4c52",
+      "assembly_paths": [
+        "sculpt/lib/00_common.glsl",
+        "sculpt/lib/05_hammered.glsl"
+      ],
+      "kind": "diagnostic-height",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 11,
+          "max": 128,
+          "invalidPixels": 0,
+          "hash": 2498889685,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 255,
+          "max": 255,
+          "invalidPixels": 0,
+          "hash": 3510282949,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "sculpt-06-scales",
+      "sha256": "f9a0e8ecf0b8268aaf1fd110538130c422368e183c3465d284b86309f2b7c6c4",
+      "assembly_sha256": "eb0990dff3168348c75ed532c9fc5f241967ec8b700fd99eb04e130b58dbf24f",
+      "assembly_paths": [
+        "sculpt/lib/00_common.glsl",
+        "sculpt/lib/06_scales.glsl"
+      ],
+      "kind": "diagnostic-height",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 120,
+          "max": 195,
+          "invalidPixels": 0,
+          "hash": 2891822581,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 255,
+          "invalidPixels": 0,
+          "hash": 2139854904,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "sculpt-07-knurl",
+      "sha256": "3205005bcd8274caffbaef1672c5053dccc0fe072f3bd3298d65fe36414572f5",
+      "assembly_sha256": "0e2ece92226bce35df4aa4ed39395aae04189ca927376d932f4b948a802005d6",
+      "assembly_paths": [
+        "sculpt/lib/00_common.glsl",
+        "sculpt/lib/07_knurl.glsl"
+      ],
+      "kind": "diagnostic-height",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 117,
+          "max": 138,
+          "invalidPixels": 0,
+          "hash": 2270032699,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 255,
+          "invalidPixels": 0,
+          "hash": 1045651577,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "sculpt-08-panels",
+      "sha256": "476ebd1bbdf0a87bd8f9f260603281cea4f9460046879fe38890941c44692452",
+      "assembly_sha256": "13fcbfaab9c4e3a0aa5c55d1a509568d05045e9baf9d5595bce49f60f5b93e3b",
+      "assembly_paths": [
+        "sculpt/lib/00_common.glsl",
+        "sculpt/lib/08_panels.glsl"
+      ],
+      "kind": "diagnostic-height",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 54,
+          "max": 195,
+          "invalidPixels": 0,
+          "hash": 217289841,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 95,
+          "invalidPixels": 0,
+          "hash": 2358887871,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "sculpt-09-strata",
+      "sha256": "81a39851f0b27dc61d17885aa05d9de606e1deed8cf3174301bcc3d3f3d2a641",
+      "assembly_sha256": "3dd22430ecd62104ea0aaa00f99f6079f4f87b18bb42b7c3c6a740721dd10c7e",
+      "assembly_paths": [
+        "sculpt/lib/00_common.glsl",
+        "sculpt/lib/09_strata.glsl"
+      ],
+      "kind": "diagnostic-height",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 9,
+          "max": 244,
+          "invalidPixels": 0,
+          "hash": 2200406204,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 245,
+          "invalidPixels": 0,
+          "hash": 3655476027,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "sculpt-10-weave",
+      "sha256": "49b27b921cc0dc6dbed1c3e182cf902dd57827df405950d44b7d8a68bb8957d9",
+      "assembly_sha256": "30438a498fb0d87282b15cea4f92f3b5b6132818805e6bffa30becd39ccb0d00",
+      "assembly_paths": [
+        "sculpt/lib/00_common.glsl",
+        "sculpt/lib/10_weave.glsl"
+      ],
+      "kind": "diagnostic-height",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 136,
+          "max": 236,
+          "invalidPixels": 0,
+          "hash": 913461344,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 255,
+          "invalidPixels": 0,
+          "hash": 2644562340,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "sculpt-11-claystrips",
+      "sha256": "76331d2d8ea5a7f28a4e45af2ae0295b683e5bd6b9d6fa0f189a287ec4fffe26",
+      "assembly_sha256": "737186e5f796d584fa6e62830d3d1c71e7bf3080a3af18820ee4b16f65699e9e",
+      "assembly_paths": [
+        "sculpt/lib/00_common.glsl",
+        "sculpt/lib/11_claystrips.glsl"
+      ],
+      "kind": "diagnostic-height",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 128,
+          "max": 250,
+          "invalidPixels": 0,
+          "hash": 293163650,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 255,
+          "invalidPixels": 0,
+          "hash": 4152093394,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "sculpt-12-facetnoise",
+      "sha256": "e4638d4d6e8aa12db9c45a34d1b945b53b0c758d85bcf5e881753ab25c0aaa25",
+      "assembly_sha256": "f1b7f623c6281da79007d9050b7b3717ad96567631cf273a232843b2d09f736f",
+      "assembly_paths": [
+        "sculpt/lib/00_common.glsl",
+        "sculpt/lib/12_facetnoise.glsl"
+      ],
+      "kind": "diagnostic-height",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 194,
+          "max": 240,
+          "invalidPixels": 0,
+          "hash": 1324101682,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 7,
+          "invalidPixels": 0,
+          "hash": 3628110913,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "sculpt-13-chiseledge",
+      "sha256": "82eb5143ec0a070526a7cea886c8e743b2898c4464077e2b210f76a58a731096",
+      "assembly_sha256": "b9094b41034c6064de1e73241efb15dc3e22df758f3e65a3a17842d2db2d1991",
+      "assembly_paths": [
+        "sculpt/lib/00_common.glsl",
+        "sculpt/lib/12_facetnoise.glsl",
+        "sculpt/lib/13_chiseledge.glsl"
+      ],
+      "kind": "diagnostic-distance",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 57,
+          "max": 242,
+          "invalidPixels": 0,
+          "hash": 1196845457,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 255,
+          "invalidPixels": 0,
+          "hash": 830741893,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "sculpt-14-trimfacet",
+      "sha256": "385ce55ac689d82cc11f10d70722084334cbc2f2666f62c98541fc371952a944",
+      "assembly_sha256": "1e1cd2a4b14f810bdf32d461a1b1ddf6a671d14d99d0980331022af32bcd3155",
+      "assembly_paths": [
+        "sculpt/lib/00_common.glsl",
+        "sculpt/lib/14_trimfacet.glsl"
+      ],
+      "kind": "diagnostic-distance",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 50,
+          "max": 248.66666666666666,
+          "invalidPixels": 0,
+          "hash": 2267289893,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 255,
+          "invalidPixels": 0,
+          "hash": 399570865,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "sculpt-15-fracture",
+      "sha256": "31024b745c3046d435bd1baff87578c1a02fd64f4167a20984e78b5ef9fcf1b6",
+      "assembly_sha256": "ff002ed34b18a6e3b05d7d82536f90b64f178804fdcd7f4a228b3a3effab5dd3",
+      "assembly_paths": [
+        "sculpt/lib/00_common.glsl",
+        "sculpt/lib/15_fracture.glsl"
+      ],
+      "kind": "diagnostic-distance",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1.2,
+          "size": [
+            160,
+            120
+          ],
+          "min": 58,
+          "max": 249,
+          "invalidPixels": 0,
+          "hash": 2060626896,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1.2,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 51,
+          "invalidPixels": 0,
+          "hash": 3267296379,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "sculpt-16-damgroove",
+      "sha256": "9a32e37887e2664c4c5702dac57f2cf794144df305205ddc80c8b487beeac1c5",
+      "assembly_sha256": "98df34be462173ff544695a434d6d568787c1a61a591599dcccaade21568c3bd",
+      "assembly_paths": [
+        "sculpt/lib/00_common.glsl",
+        "sculpt/lib/16_damgroove.glsl"
+      ],
+      "kind": "diagnostic-height",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 44,
+          "max": 152,
+          "invalidPixels": 0,
+          "hash": 483768722,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 255,
+          "invalidPixels": 0,
+          "hash": 2754365472,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "sculpt-17-weldbead",
+      "sha256": "5cea461d39fd2c1c3debd7cb3abf0c06c849ac270ee7c610b9dd5fcc939d677d",
+      "assembly_sha256": "ab61e4d5f109ba05801d7134366c9991d1d339b6dcc89a38f2c990f920490fa8",
+      "assembly_paths": [
+        "sculpt/lib/00_common.glsl",
+        "sculpt/lib/17_weldbead.glsl"
+      ],
+      "kind": "diagnostic-distance",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 0.4,
+          "size": [
+            160,
+            120
+          ],
+          "min": 58,
+          "max": 248.33333333333334,
+          "invalidPixels": 0,
+          "hash": 3150121932,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 0.4,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 255,
+          "invalidPixels": 0,
+          "hash": 555760737,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "sculpt-18-peellayer",
+      "sha256": "b7f84005c06e6b8d804a4b6b98798eaf11fd1832e01ac3c23767cc6e7db43bdf",
+      "assembly_sha256": "953d1d41dbc25100eda5a2d745b18eabe4be4666b3fd7b37b79e255393a18d7a",
+      "assembly_paths": [
+        "sculpt/lib/00_common.glsl",
+        "sculpt/lib/12_facetnoise.glsl",
+        "sculpt/lib/18_peellayer.glsl"
+      ],
+      "kind": "diagnostic-distance",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 214.33333333333334,
+          "max": 249,
+          "invalidPixels": 0,
+          "hash": 1806079291,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 255,
+          "invalidPixels": 0,
+          "hash": 3280710622,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "sculpt-19-gyroidinfill",
+      "sha256": "6e5dab7db03b69a0c8f7ee7da37930733e5c04b3668f49f141debadd080b7a7e",
+      "assembly_sha256": "20ee07ccace1a5dfce24388bfc024d1c860019d2c962339e95a013b610b5de52",
+      "assembly_paths": [
+        "sculpt/lib/00_common.glsl",
+        "sculpt/lib/19_gyroidinfill.glsl"
+      ],
+      "kind": "diagnostic-distance",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 47.333333333333336,
+          "max": 249,
+          "invalidPixels": 0,
+          "hash": 1759164155,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 128,
+          "invalidPixels": 0,
+          "hash": 817506117,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "sculpt-20-wrinkle",
+      "sha256": "594a46660dfaf2c4c381b317d5b68d95874a15c7366829b113b637cd8fa4d979",
+      "assembly_sha256": "220c8ca307f289a8709472349be36665c2e567a11f91ffdead83a464533d9ab3",
+      "assembly_paths": [
+        "sculpt/lib/00_common.glsl",
+        "sculpt/lib/20_wrinkle.glsl"
+      ],
+      "kind": "diagnostic-height",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 127,
+          "max": 229,
+          "invalidPixels": 0,
+          "hash": 2301056055,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 195,
+          "max": 208,
+          "invalidPixels": 0,
+          "hash": 75789988,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "sculpt-21-edge-finish",
+      "sha256": "f8fd9621ce56f2f5b5413c3f6209404d7d40f0c37999adca44c7ad41e6b7db0e",
+      "assembly_sha256": "16f5c5910f40947f6a2c1d9b06f9cf1aa523eac8961ba2c736d12eefcf059cf0",
+      "assembly_paths": [
+        "sculpt/lib/00_common.glsl",
+        "sculpt/lib/16_damgroove.glsl",
+        "sculpt/lib/21_edge_finish.glsl",
+        "sculpt/lib/22_local_scrape.glsl",
+        "sculpt/lib/23_profile_engrave.glsl",
+        "sculpt/lib/24_outline_stamp.glsl",
+        "sculpt/lib/25_stepped_pocket.glsl",
+        "sculpt/lib/26_fitted_inlay.glsl",
+        "sculpt/lib/27_pinch_crease.glsl",
+        "sculpt/lib/28_scallop_gouge.glsl",
+        "sculpt/examples/tool_studies.glsl"
+      ],
+      "kind": "upstream-scene",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 33,
+          "max": 241.66666666666666,
+          "invalidPixels": 0,
+          "hash": 926103629,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 242.66666666666666,
+          "invalidPixels": 0,
+          "hash": 1090170080,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "sculpt-22-local-scrape",
+      "sha256": "3da84cd782fc4d7a29a174ffe25a4e550c76d7e7bfad9ae3c8cee9396baf4142",
+      "assembly_sha256": "1880ff3a043ed62ce372a7d77e5c3b6e1976508359baef12821587877416a3de",
+      "assembly_paths": [
+        "sculpt/lib/00_common.glsl",
+        "sculpt/lib/16_damgroove.glsl",
+        "sculpt/lib/21_edge_finish.glsl",
+        "sculpt/lib/22_local_scrape.glsl",
+        "sculpt/lib/23_profile_engrave.glsl",
+        "sculpt/lib/24_outline_stamp.glsl",
+        "sculpt/lib/25_stepped_pocket.glsl",
+        "sculpt/lib/26_fitted_inlay.glsl",
+        "sculpt/lib/27_pinch_crease.glsl",
+        "sculpt/lib/28_scallop_gouge.glsl",
+        "sculpt/examples/tool_studies.glsl"
+      ],
+      "kind": "upstream-scene",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 219,
+          "invalidPixels": 0,
+          "hash": 2490107389,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 226,
+          "invalidPixels": 0,
+          "hash": 1475823301,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "sculpt-23-profile-engrave",
+      "sha256": "68c751d0fd9536323439b3c5073c13fc1b06e4a638ddd1db3cd251b64fc3828c",
+      "assembly_sha256": "68436d8407a509e76960d824fa47075ec563a9cbc17647b3e9bb339dfcd4d471",
+      "assembly_paths": [
+        "sculpt/lib/00_common.glsl",
+        "sculpt/lib/16_damgroove.glsl",
+        "sculpt/lib/21_edge_finish.glsl",
+        "sculpt/lib/22_local_scrape.glsl",
+        "sculpt/lib/23_profile_engrave.glsl",
+        "sculpt/lib/24_outline_stamp.glsl",
+        "sculpt/lib/25_stepped_pocket.glsl",
+        "sculpt/lib/26_fitted_inlay.glsl",
+        "sculpt/lib/27_pinch_crease.glsl",
+        "sculpt/lib/28_scallop_gouge.glsl",
+        "sculpt/examples/tool_studies.glsl"
+      ],
+      "kind": "upstream-scene",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 40.666666666666664,
+          "max": 220.66666666666666,
+          "invalidPixels": 0,
+          "hash": 3524573701,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 225.66666666666666,
+          "invalidPixels": 0,
+          "hash": 3765089095,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "sculpt-24-outline-stamp",
+      "sha256": "bb7045ba6a1c5fb6c5bc614cd7f2cda6de42a41890823817dbec6b5997d4e598",
+      "assembly_sha256": "d76ee3d38a7779a4d2aacc7821299194d6fd607529ae13faf07c0f8d7b640efc",
+      "assembly_paths": [
+        "sculpt/lib/00_common.glsl",
+        "sculpt/lib/16_damgroove.glsl",
+        "sculpt/lib/21_edge_finish.glsl",
+        "sculpt/lib/22_local_scrape.glsl",
+        "sculpt/lib/23_profile_engrave.glsl",
+        "sculpt/lib/24_outline_stamp.glsl",
+        "sculpt/lib/25_stepped_pocket.glsl",
+        "sculpt/lib/26_fitted_inlay.glsl",
+        "sculpt/lib/27_pinch_crease.glsl",
+        "sculpt/lib/28_scallop_gouge.glsl",
+        "sculpt/examples/tool_studies.glsl"
+      ],
+      "kind": "upstream-scene",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 36.666666666666664,
+          "max": 224,
+          "invalidPixels": 0,
+          "hash": 2251290036,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 225.66666666666666,
+          "invalidPixels": 0,
+          "hash": 3531618658,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "sculpt-25-stepped-pocket",
+      "sha256": "6f735b1bf3f9d295b8515b0e55f877d8545a0016162451d1d566f7a06166c2e2",
+      "assembly_sha256": "2e24fd579be8e5e8fc4aa04a4c4d80cb0667cfe5ca204545afa6d9bedf10469c",
+      "assembly_paths": [
+        "sculpt/lib/00_common.glsl",
+        "sculpt/lib/16_damgroove.glsl",
+        "sculpt/lib/21_edge_finish.glsl",
+        "sculpt/lib/22_local_scrape.glsl",
+        "sculpt/lib/23_profile_engrave.glsl",
+        "sculpt/lib/24_outline_stamp.glsl",
+        "sculpt/lib/25_stepped_pocket.glsl",
+        "sculpt/lib/26_fitted_inlay.glsl",
+        "sculpt/lib/27_pinch_crease.glsl",
+        "sculpt/lib/28_scallop_gouge.glsl",
+        "sculpt/examples/tool_studies.glsl"
+      ],
+      "kind": "upstream-scene",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 39.333333333333336,
+          "max": 242,
+          "invalidPixels": 0,
+          "hash": 154791250,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 242.33333333333334,
+          "invalidPixels": 0,
+          "hash": 1199295954,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "sculpt-26-fitted-inlay",
+      "sha256": "f4d6345533417d6c5c144eb955294b5d6e3176ecbf8b1f7a49b76969856cbcf6",
+      "assembly_sha256": "21e2b8f0d304688f0bde8ab1a0184fd2dbc2b82e60b78827c6c846a4f7f155a8",
+      "assembly_paths": [
+        "sculpt/lib/00_common.glsl",
+        "sculpt/lib/16_damgroove.glsl",
+        "sculpt/lib/21_edge_finish.glsl",
+        "sculpt/lib/22_local_scrape.glsl",
+        "sculpt/lib/23_profile_engrave.glsl",
+        "sculpt/lib/24_outline_stamp.glsl",
+        "sculpt/lib/25_stepped_pocket.glsl",
+        "sculpt/lib/26_fitted_inlay.glsl",
+        "sculpt/lib/27_pinch_crease.glsl",
+        "sculpt/lib/28_scallop_gouge.glsl",
+        "sculpt/examples/tool_studies.glsl"
+      ],
+      "kind": "upstream-scene",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 40.666666666666664,
+          "max": 226.33333333333334,
+          "invalidPixels": 0,
+          "hash": 4117844288,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 209.66666666666666,
+          "invalidPixels": 0,
+          "hash": 450346065,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "sculpt-27-pinch-crease",
+      "sha256": "e3c9d12d9c76c9933d94658ed670e9416a51141cde2fcfc97ef3e489e5cd0574",
+      "assembly_sha256": "5131cf4a4f1831ad49d4b42f911d1ae578ffaa51f29ce3a8cb5592a24e019b3c",
+      "assembly_paths": [
+        "sculpt/lib/00_common.glsl",
+        "sculpt/lib/16_damgroove.glsl",
+        "sculpt/lib/21_edge_finish.glsl",
+        "sculpt/lib/22_local_scrape.glsl",
+        "sculpt/lib/23_profile_engrave.glsl",
+        "sculpt/lib/24_outline_stamp.glsl",
+        "sculpt/lib/25_stepped_pocket.glsl",
+        "sculpt/lib/26_fitted_inlay.glsl",
+        "sculpt/lib/27_pinch_crease.glsl",
+        "sculpt/lib/28_scallop_gouge.glsl",
+        "sculpt/examples/tool_studies.glsl"
+      ],
+      "kind": "upstream-scene",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 16.333333333333332,
+          "max": 178.33333333333334,
+          "invalidPixels": 0,
+          "hash": 1149610752,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 10.666666666666666,
+          "max": 208,
+          "invalidPixels": 0,
+          "hash": 1996548818,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "sculpt-28-scallop-gouge",
+      "sha256": "55edf384c7c8aa8288edaf1ea842330f5ab82bb72ee27c678cd256e3e21ba062",
+      "assembly_sha256": "d5b1d8c9fa249b1fbb8febe5e62d188d8bd9668dcc19a407d1e2283b77fb81fc",
+      "assembly_paths": [
+        "sculpt/lib/00_common.glsl",
+        "sculpt/lib/16_damgroove.glsl",
+        "sculpt/lib/21_edge_finish.glsl",
+        "sculpt/lib/22_local_scrape.glsl",
+        "sculpt/lib/23_profile_engrave.glsl",
+        "sculpt/lib/24_outline_stamp.glsl",
+        "sculpt/lib/25_stepped_pocket.glsl",
+        "sculpt/lib/26_fitted_inlay.glsl",
+        "sculpt/lib/27_pinch_crease.glsl",
+        "sculpt/lib/28_scallop_gouge.glsl",
+        "sculpt/examples/tool_studies.glsl"
+      ],
+      "kind": "upstream-scene",
+      "compiled": true,
+      "log": "",
+      "frames": [
+        {
+          "output": 0,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 39,
+          "max": 161.33333333333334,
+          "invalidPixels": 0,
+          "hash": 3621445668,
+          "glError": 0
+        },
+        {
+          "output": 1,
+          "slice": 0,
+          "scale": 1,
+          "size": [
+            160,
+            120
+          ],
+          "min": 0,
+          "max": 199.66666666666666,
+          "invalidPixels": 0,
+          "hash": 1000544381,
+          "glError": 0
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "total": 47,
+  "passed": 47,
+  "failed": 0
+}

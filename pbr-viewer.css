@@ -215,3 +215,4 @@ dialog > p { color: var(--k6); font-size: 14px; line-height: 1.8; }
 
 #lightingPanel .environment-control{display:grid;gap:12px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid #383838}
 #lightingPanel .background-choice{justify-content:space-between}
+.pbr-study-links{display:flex;gap:12px 24px;flex-wrap:wrap;margin:0 0 24px}.pbr-study-links a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-underline-offset:5px;font-size:14px}
