@@ -8,7 +8,7 @@
       const defaults=globalThis.impactPresets[name], input=saved?.decks?.[name];
       const effects=Object.fromEntries(ids.map(id=>{
         const e=input?.effects?.[id], n=Number(e?.value);
-        return [id,{on:typeof e?.on==='boolean'?e.on:defaults[id].on,value:Number.isFinite(n)?Math.max(1,Math.min(globalThis.impactPresets.limits[id],Math.round(n))):defaults[id].value}];
+        return [id,{on:typeof e?.on==='boolean'?e.on:defaults[id].on,value:Number.isFinite(n)?globalThis.impactPresets.nearestLevel(id,n):defaults[id].value}];
       }));
       const order=[...new Set((Array.isArray(input?.order)?input.order:[]).filter(id=>ids.includes(id))),...ids];
       state.decks[name]={effects,order:[...new Set(order)]};

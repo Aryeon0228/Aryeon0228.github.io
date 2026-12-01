@@ -6,5 +6,17 @@
   // Keep an editable nonzero value even when a preset leaves a card out.
   const fallback = {zoom:4,shockwave:1,screenflash:12,lighting:40,camerakick:6,variation:30,casings:1,dust:8,scorch:9,oil:6,wreck:5,slowmo:50};
   const build = values => Object.fromEntries(Object.entries(values).map(([id,value]) => [id,{on:value>0,value:value||fallback[id]||1}]));
-  globalThis.impactPresets = {normal:build(normal),heavy:build(heavy),limits};
+  // Three perceptually distinct levels; preserve both authored attack presets.
+  const levels = {
+    hitstop:[30,65,105], shake:[2,6,10], zoom:[2,4,6], recoil:[6,13,20],
+    knockback:[15,35,58], squash:[10,20,30], flash:[55,80,110], muzzle:[45,70,95],
+    particles:[8,22,38], defeatburst:[16,40,64], shotsound:[25,32,40],
+    hitsound:[30,42,55], breaksound:[25,38,50], screenflash:[5,12,25],
+    lighting:[25,40,55], camerakick:[3,6,7], variation:[10,30,60],
+    dust:[4,8,12], scorch:[4,9,16], oil:[3,6,12], wreck:[2,5,10], slowmo:[25,50,75]
+  };
+  const levelKind = id => ['hitstop','flash','muzzle','wreck'].includes(id) ? 'duration'
+    : ['particles','defeatburst','dust','oil'].includes(id) ? 'count' : 'strength';
+  const nearestLevel = (id,value) => levels[id]?.reduce((best,n) => Math.abs(n-value)<Math.abs(best-value)?n:best) ?? 1;
+  globalThis.impactPresets = {normal:build(normal),heavy:build(heavy),limits,levels,levelKind,nearestLevel};
 })();
