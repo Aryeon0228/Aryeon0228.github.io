@@ -134,7 +134,7 @@
         // Audio initialization must not advance the visual effect seed.
         const data=noiseBuffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
       }
-      if(audio.state==='suspended')audio.resume().then(()=>{soundReady=audio.state==='running';});
+      if(audio.state==='suspended')audio.resume().then(()=>{soundReady=audio.state==='running';}).catch(()=>{soundReady=false;});
       soundReady=audio.state==='running';
     }catch{}
   }
@@ -153,23 +153,37 @@
       source.onended();
     }
   }
-  function tone(effect,freq,end,duration,gain,type='sine'){
+  function tone(effect,freq,end,duration,gain,type='sine',volume=value(effect)){
     const t=audio.currentTime,osc=audio.createOscillator(),g=audio.createGain();
     osc.type=type;osc.frequency.setValueAtTime(freq,t);osc.frequency.exponentialRampToValueAtTime(Math.max(20,end),t+duration);
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain*value(effect)/100*.42,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain*volume/100*.42,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
     osc.connect(g);g.connect(master);trackSound(effect,osc,g);osc.start(t);osc.stop(t+duration+.02);
   }
   function sound(kind){
     const effect=kind==='shot'?'shotsound':kind==='break'?'breaksound':'hitsound';
     if(muted||!enabled(effect)||!audio||audio.state!=='running'||paused||disposed)return;
     if(kind==='shot'){tone(effect,260,80,.065,.11,'triangle');return;}
-    const heavy=kind==='break'||kind==='melee';
-    tone(effect,heavy?110:170,42,heavy?.22:.12,heavy?.45:.27);
-    tone(effect,heavy?540:900,heavy?170:340,.065,.1,'triangle');
+    impactSound(effect,kind==='break'||kind==='melee');
+  }
+  // Shared synthesis keeps the teaching example and actual hit sound consistent.
+  function impactSound(effect,heavy,layer='both',volume=value(effect)){
+    if(layer!=='high')tone(effect,heavy?110:170,42,heavy?.22:.12,heavy?.45:.27,'sine',volume);
+    if(layer==='low')return;
+    tone(effect,heavy?540:900,heavy?170:340,.065,.1,'triangle',volume);
     const t=audio.currentTime,src=audio.createBufferSource(),filter=audio.createBiquadFilter(),g=audio.createGain();
     src.buffer=noiseBuffer;filter.type='lowpass';filter.frequency.value=heavy?2000:3800;
-    g.gain.setValueAtTime((heavy?.32:.2)*value(effect)/100*.42,t);g.gain.exponentialRampToValueAtTime(.0001,t+.12);
+    g.gain.setValueAtTime((heavy?.32:.2)*volume/100*.42,t);g.gain.exponentialRampToValueAtTime(.0001,t+.12);
     src.connect(filter);filter.connect(g);g.connect(master);trackSound(effect,src,filter,g);src.start(t);src.stop(t+.15);
+  }
+  async function previewImpactSound(layer){
+    if(!['low','high','both'].includes(layer)||muted||disposed)return 'unavailable';
+    if(paused)return 'paused';
+    unlockAudio();
+    try{if(audio?.state==='suspended')await audio.resume();}catch{return 'unavailable';}
+    if(disposed||muted||paused||audio?.state!=='running')return 'unavailable';
+    // Preview has its own source group and never changes the deck or its stored volume.
+    stopSounds('preview');impactSound('preview',false,layer,30);
+    return 'played';
   }
   function burst(effect,x,y,angle,heavy=false){
     if(!enabled(effect))return;
@@ -499,7 +513,7 @@
   }
   if(!manual)animationFrame=requestAnimationFrame(frame);
   return {setEffect,setAll,reset,setAuto:v=>{auto=!!v;unlockAudio();settings();stats();},setPaused,setReduced,attack,getState,
-    step,draw,resize,resetComparisonScene,setInputEnabled,setMuted,unlockAudio,destroy};
+    step,draw,resize,resetComparisonScene,setInputEnabled,setMuted,unlockAudio,previewImpactSound,destroy};
   }
   window.createImpactGame=createImpactGame;
   window.impactGame=createImpactGame(document.getElementById('arena'));

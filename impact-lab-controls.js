@@ -25,6 +25,73 @@
   deckControls.append($('#preset-description'),$('.deck-tools'),$('.deck-help'));
   $('#effects').replaceChildren(zones.active.zone,deckControls,zones.library.zone);
   const presets = window.impactPresets;
+  const fanSelection={normal:null,heavy:null};
+  const fan=zones.library.list;
+  fan.classList.add('card-fan');
+  const fanHelp=document.createElement('p');fanHelp.className='fan-help';fanHelp.dataset.i18n='fan.help';fanHelp.textContent=t('fan.help');
+  const fanNav=document.createElement('div');fanNav.className='fan-navigation';
+  const fanPrevious=document.createElement('button'),fanNext=document.createElement('button'),fanCount=document.createElement('span');
+  for(const [button,direction] of [[fanPrevious,-1],[fanNext,1]]){
+    button.type='button';button.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${direction<0?'m14 6-6 6 6 6':'m10 6 6 6-6 6'}"/></svg>`;
+    button.addEventListener('click',()=>browseFan(direction));
+  }
+  fanCount.setAttribute('role','status');fanCount.setAttribute('aria-live','polite');
+  fanNav.append(fanPrevious,fanCount,fanNext);
+  zones.library.zone.insertBefore(fanHelp,fan);zones.library.zone.append(fanNav);
+  const libraryIds=()=>deck().order.filter(id=>!deck().effects[id].on);
+  function selectFan(id,focus=false){
+    if(!libraryIds().includes(id))return;
+    fanSelection[model.active]=id;
+    fan.querySelectorAll('details[open]').forEach(el=>el.open=false);
+    layoutFan();
+    if(focus)fan.querySelector(`[data-effect="${id}"] .card-grip`).focus({preventScroll:true});
+  }
+  function browseFan(direction,focus=false){
+    const ids=libraryIds();if(!ids.length)return;
+    const index=Math.max(0,ids.indexOf(fanSelection[model.active]));
+    selectFan(ids[(index+direction+ids.length)%ids.length],focus);
+  }
+  function layoutFan(){
+    const ids=libraryIds();
+    if(!ids.includes(fanSelection[model.active]))fanSelection[model.active]=ids[Math.min(2,ids.length-1)]||null;
+    const selected=ids.indexOf(fanSelection[model.active]);
+    const compact=fan.clientWidth<460,reach=compact?2:3;
+    const spread=compact?Math.max(8,Math.min(34,(fan.clientWidth-248)/4)):Math.min(55,(fan.clientWidth-300)/6);
+    tiles.forEach(tile=>{
+      const index=ids.indexOf(tile.dataset.effect),inFan=index!==-1;
+      let offset=index-selected;
+      if(offset>ids.length/2)offset-=ids.length;
+      if(offset<-ids.length/2)offset+=ids.length;
+      const distance=Math.abs(offset),current=inFan&&offset===0,hidden=inFan&&distance>reach;
+      tile.classList.toggle('fan-selected',current);tile.classList.toggle('fan-away',hidden);
+      tile.inert=hidden;
+      if(hidden)tile.setAttribute('aria-hidden','true');else tile.removeAttribute('aria-hidden');
+      tile.querySelector('.card-grip').tabIndex=inFan&&!current?-1:0;
+      tile.querySelector('input[type=checkbox]').tabIndex=inFan&&!current?-1:0;
+      tile.querySelector('summary').tabIndex=inFan&&!current?-1:0;
+      if(inFan){
+        tile.style.setProperty('--fan-x',`${offset*spread}px`);
+        tile.style.setProperty('--fan-y',`${distance*distance*(compact?6:5)}px`);
+        tile.style.setProperty('--fan-angle',`${offset*(compact?6:7)}deg`);
+        tile.style.setProperty('--fan-scale',String(1-distance*.055));
+        tile.style.setProperty('--fan-delay',`${distance*30}ms`);
+        tile.style.setProperty('--fan-depth',String(10-distance));
+      }
+    });
+    fan.hidden=!ids.length;fanHelp.hidden=!ids.length;fanNav.hidden=!ids.length;
+    fanPrevious.disabled=fanNext.disabled=ids.length<2;
+    fanPrevious.setAttribute('aria-label',t('fan.previous'));fanNext.setAttribute('aria-label',t('fan.next'));
+    fanCount.textContent=ids.length?`${selected+1} / ${ids.length}`:'';
+    fanCount.setAttribute('aria-label',t('fan.position',{index:selected+1,total:ids.length,name:ids.length?t('effect.'+ids[selected]):''}));
+    zones.library.zone.classList.toggle('fan-reduced',!motionAllowed());
+  }
+  // Spread the hand when the collection first enters view, rather than offscreen at page load.
+  const fanObserver=new IntersectionObserver(entries=>{
+    for(const entry of entries)if(entry.isIntersecting){fan.classList.add('fan-ready');fanObserver.unobserve(fan);}
+  },{threshold:.2});
+  fanObserver.observe(fan);
+  new ResizeObserver(()=>layoutFan()).observe(fan);
+
 
   function notify(message) {
     $('#status-message').textContent = message;
@@ -60,7 +127,7 @@
     if(!drag||drag.pointer!==event.pointerId)return;
     drag.px=event.clientX;drag.py=event.clientY;
     if(!drag.started&&Math.hypot(drag.px-drag.x,drag.py-drag.y)>7){
-      drag.started=true;suppressClick=true;drag.ghost=drag.tile.cloneNode(true);drag.ghost.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));drag.ghost.removeAttribute('id');drag.ghost.classList.add('drag-ghost');drag.ghost.setAttribute('aria-hidden','true');drag.ghost.inert=true;document.body.append(drag.ghost);drag.tile.classList.add('is-dragging');paintDrag();
+      drag.started=true;suppressClick=true;drag.ghost=drag.tile.cloneNode(true);drag.ghost.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));drag.ghost.removeAttribute('id');drag.ghost.classList.remove('fan-away','fan-selected');drag.ghost.classList.add('drag-ghost');drag.ghost.setAttribute('aria-hidden','true');drag.ghost.inert=true;document.body.append(drag.ghost);drag.tile.classList.add('is-dragging');paintDrag();
     }
     if(drag.started)event.preventDefault();
   },{passive:false});
@@ -102,7 +169,7 @@
     const clone=tile.cloneNode(true);clone.removeAttribute('id');
     clone.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
     clone.querySelectorAll('details').forEach(el=>el.open=false);
-    clone.classList.remove('is-dragging');clone.classList.add('card-flight');
+    clone.classList.remove('is-dragging','fan-away','fan-selected');clone.classList.add('card-flight');
     clone.setAttribute('aria-hidden','true');clone.inert=true;return clone;
   }
   function animateMove(tile,from,clone,previous){
@@ -128,7 +195,7 @@
     flights.set(tile.dataset.effect,flight);
     animation.finished.catch(()=>{}).finally(()=>{clone.remove();if(flights.get(tile.dataset.effect)===flight)flights.delete(tile.dataset.effect);});
     for(const [other,rect] of previous){
-      if(other===tile)continue;const next=other.getBoundingClientRect();
+      if(other===tile||other.parentElement!==zones.active.list)continue;const next=other.getBoundingClientRect();
       if(next.bottom<top||next.top>bottom)continue;
       const x=rect.left-next.left,y=rect.top-next.top;
       if(!x&&!y)continue;
@@ -136,7 +203,7 @@
       shifts.add(shift);shift.finished.catch(()=>{}).finally(()=>shifts.delete(shift));
     }
   }
-  motionQuery.addEventListener('change',()=>{if(!motionAllowed())clearFlights();});
+  motionQuery.addEventListener('change',()=>{if(!motionAllowed())clearFlights();layoutFan();});
   window.addEventListener('resize',clearFlights);
   function moveCard(id,on,before,dragRect) {
     const tile=tiles.find(tile=>tile.dataset.effect===id);if(!tile)return;
@@ -146,7 +213,10 @@
     const clone=animate?cloneCard(tile):null;
     const previous=animate?new Map(tiles.map(other=>[other,other.getBoundingClientRect()])):null;
     tile.querySelector('details').open=false;
-    remember();window.impactDecks.move(model,id,on,before);applyMix();
+    remember();
+    if(on){const ids=libraryIds(),index=ids.indexOf(id);fanSelection[model.active]=ids[index+1]||ids[index-1]||null;}
+    else fanSelection[model.active]=id;
+    window.impactDecks.move(model,id,on,before);applyMix();
     if(clone)animateMove(tile,from,clone,previous);
     notify(t('deck.moved',{name:t('effect.'+id),place:t(on?'deck.active':'deck.library')}));
   }
@@ -159,6 +229,12 @@
   }
   tiles.forEach(tile => {
     const id = tile.dataset.effect;
+    // Exposed corners and names are useful targets too, especially in a narrow hand.
+    tile.addEventListener('click',event=>{
+      if(!suppressClick&&!deck().effects[id].on&&fanSelection[model.active]!==id){
+        event.preventDefault();event.stopPropagation();selectFan(id,true);
+      }
+    },true);
     const description=tile.querySelector('.sr-only');description.className='effect-description';
     const descriptionText=document.createElement('span');descriptionText.dataset.i18n=description.dataset.i18n;
     descriptionText.textContent=description.textContent;delete description.dataset.i18n;description.replaceChildren(descriptionText);
@@ -167,10 +243,12 @@
     details.append(summary,description);tile.append(details);
     details.addEventListener('toggle',()=>{if(details.open)document.querySelectorAll('.card-details[open]').forEach(other=>{if(other!==details)other.open=false;});});
     const grip=document.createElement('button');grip.type='button';grip.className='card-grip';grip.innerHTML=window.impactCardArt(id)+'<span class="drag-dots" aria-hidden="true"><svg viewBox="0 0 16 20"><path d="M5 4h.1M11 4h.1M5 10h.1M11 10h.1M5 16h.1M11 16h.1"/></svg></span>';tile.prepend(grip);
-    grip.addEventListener('click',()=>{if(!suppressClick){moveCard(id,!deck().effects[id].on);grip.focus({preventScroll:true});}});
+    grip.addEventListener('click',()=>{if(!suppressClick){if(!deck().effects[id].on)selectFan(id,true);else{moveCard(id,false);grip.focus({preventScroll:true});}}});
     grip.addEventListener('keydown',event=>{
       if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;
-      event.preventDefault();const on=deck().effects[id].on, peers=deck().order.filter(key=>deck().effects[key].on===on),index=peers.indexOf(id),delta=['ArrowLeft','ArrowUp'].includes(event.key)?-1:1,next=index+delta;
+      event.preventDefault();const on=deck().effects[id].on;
+      if(!on){browseFan(['ArrowLeft','ArrowUp'].includes(event.key)?-1:1,true);return;}
+      const peers=deck().order.filter(key=>deck().effects[key].on===on),index=peers.indexOf(id),delta=['ArrowLeft','ArrowUp'].includes(event.key)?-1:1,next=index+delta;
       if(next<0||next>=peers.length)return;
       moveCard(id,on,delta<0?peers[next]:peers[next+1]);grip.focus({preventScroll:true});
     });
@@ -214,7 +292,7 @@
           tile.querySelector('.effect-value').textContent=amount(id,effect.value);
         }
         tile.classList.toggle('is-off', !effect.on);
-        tile.querySelector('.card-grip').setAttribute('aria-label',t('deck.drag',{name:t('effect.'+tile.dataset.effect)}));
+        tile.querySelector('.card-grip').setAttribute('aria-label',t(effect.on?'deck.drag':'fan.select',{name:t('effect.'+tile.dataset.effect)}));
         tile.classList.toggle('motion-suppressed',effect.on&&!state.effects[tile.dataset.effect].on&&state.reduced);
         if (effect.on) count++;
       });
@@ -225,6 +303,8 @@
         ids.forEach((id,index)=>{const tile=tiles.find(tile=>tile.dataset.effect===id);if(list.children[index]!==tile)list.insertBefore(tile,list.children[index]||null);});
         zones[name].empty.hidden=ids.length>0;
       }
+      layoutFan();
+      window.impactStudy?.update(model,state);
       document.querySelectorAll('[data-preset]').forEach(button=>{const active=button.dataset.preset===model.active;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;});
       $('#effects').setAttribute('aria-labelledby','deck-'+model.active);
       const unchanged=sameMix(deck().effects,presets[model.active]);
