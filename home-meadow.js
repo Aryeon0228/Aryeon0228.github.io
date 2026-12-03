@@ -3,7 +3,7 @@
   'use strict';
   window.createPenumbraMeadow = function (T, renderer, scene) {
     const uniforms = {
-      uTime:{value:0}, uSize:{value:new T.Vector2(1,1)}, uApex:{value:0},
+      uTime:{value:0}, uDay:{value:0}, uSky:{value:new T.Color('#dce5f3')}, uSize:{value:new T.Vector2(1,1)}, uApex:{value:0},
       uNear:{value:0}, uRadius:{value:1}, uCenter:{value:0}, uReveal:{value:0}, uFov:{value:42}
     };
     const geometry = new T.InstancedBufferGeometry();
@@ -94,6 +94,7 @@
           gl_Position=vec4(pixel.x/uSize.x*2.-1.,1.-pixel.y/uSize.y*2.,-.5,1.);
         }`,
       fragmentShader:`
+        uniform float uDay,uApex,uRadius,uCenter; uniform vec2 uSize; uniform vec3 uSky;
         varying vec2 vBlade; varying float vShade,vDepth,vVisible,vKind,vVariant; varying vec2 vScreen;
         void main(){
           if(vVisible<.05) discard;
@@ -134,6 +135,21 @@
           // Keep only a trace of vegetation color; the observatory remains the warm accent.
           float luminance=dot(color,vec3(.2126,.7152,.0722));
           color=mix(vec3(luminance),color,.04);
+          if(uDay>.5){
+            // Darker blue roots anchor each blade; lit tips retain its folded shape.
+            vec3 rootBlue=vec3(.55,.66,.82);
+            vec3 tipBlue=vec3(.62,.72,.87)*mix(.98,1.02,clamp(vShade*fold,0.,1.));
+            color=mix(rootBlue,tipBlue,leaf);
+            if(vKind>.5 && vKind<2.5){
+              color=mix(vec3(.57,.68,.83),vec3(.68,.77,.89),smoothstep(.08,.58,luminance));
+            }else{
+              rooted=smoothstep(0.,.12,vBlade.y);
+            }
+            // Fog belongs to plant distance, not screen height: nearby tips stay clear.
+            float distanceFog=smoothstep(16.,82.,vDepth);
+            color=mix(color,uSky,distanceFog*.94);
+            rooted*=mix(1.,.25,distanceFog);
+          }
           gl_FragColor=vec4(color,vVisible*rooted);
         }`
     });
@@ -159,9 +175,9 @@
     const bloomB=new T.WebGLRenderTarget(1,1,{depthBuffer:false});
     const screenScene=new T.Scene(), screenCamera=new T.OrthographicCamera(-1,1,1,-1,0,1);
     const vertex='varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
-    const bloomMaterial=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{tInput:{value:null},uStep:{value:new T.Vector2()},uExtract:{value:1}},vertexShader:vertex,
-      fragmentShader:`uniform sampler2D tInput; uniform vec2 uStep; uniform float uExtract; varying vec2 vUv;
-        vec3 light(vec2 uv){ vec3 c=texture2D(tInput,uv).rgb; return uExtract>.5?c*smoothstep(.72,.99,max(c.r,max(c.g,c.b))):c; }
+    const bloomMaterial=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{tInput:{value:null},uStep:{value:new T.Vector2()},uExtract:{value:1},uDay:uniforms.uDay},vertexShader:vertex,
+      fragmentShader:`uniform sampler2D tInput; uniform vec2 uStep; uniform float uExtract,uDay; varying vec2 vUv;
+        vec3 light(vec2 uv){ vec3 c=texture2D(tInput,uv).rgb; return uExtract>.5?c*smoothstep(mix(.72,.96,uDay),.99,max(c.r,max(c.g,c.b))):c; }
         void main(){ vec3 c=light(vUv)*.22;
           for(int i=1;i<=4;i++){float d=float(i);float w=exp(-d*d/8.)*.16;c+=(light(vUv+uStep*d)+light(vUv-uStep*d))*w;}
           gl_FragColor=vec4(c,1.);}`});
@@ -172,8 +188,8 @@
           for(int i=-6;i<=6;i++){float d=float(i);float weight=exp(-d*d/15.);
             c+=texture2D(tInput,vUv+uStep*d)*weight;total+=weight;}
           gl_FragColor=c/total;}`});
-    const composite=new T.ShaderMaterial({depthTest:false,depthWrite:false,transparent:true,uniforms:{tScene:{value:target.texture},tBloom:{value:bloomB.texture},tForeground:{value:nearB.texture},uPixel:{value:new T.Vector2()},uSize:uniforms.uSize,uApex:uniforms.uApex,uRadius:uniforms.uRadius,uCenter:uniforms.uCenter,uReveal:{value:0}},vertexShader:vertex,
-      fragmentShader:`uniform sampler2D tScene,tBloom,tForeground; uniform vec2 uPixel,uSize; uniform float uReveal,uApex,uRadius,uCenter; varying vec2 vUv;
+    const composite=new T.ShaderMaterial({depthTest:false,depthWrite:false,transparent:true,uniforms:{tScene:{value:target.texture},tBloom:{value:bloomB.texture},tForeground:{value:nearB.texture},uPixel:{value:new T.Vector2()},uSize:uniforms.uSize,uDay:uniforms.uDay,uSky:uniforms.uSky,uApex:uniforms.uApex,uRadius:uniforms.uRadius,uCenter:uniforms.uCenter,uReveal:{value:0}},vertexShader:vertex,
+      fragmentShader:`uniform sampler2D tScene,tBloom,tForeground; uniform vec2 uPixel,uSize; uniform float uReveal,uApex,uRadius,uCenter,uDay; uniform vec3 uSky; varying vec2 vUv;
         void main(){
           vec2 pixel=vec2(vUv.x,1.-vUv.y)*uSize;
           float horizon=uApex+pow(pixel.x-uCenter,2.)/(2.*uRadius);
@@ -182,7 +198,8 @@
           float focal=uSize.y*.5/tan(radians(42.)*.5);
           float distance=focal*1.45/max(8.,below);
           float farCoc=2.2*smoothstep(16.,48.,distance);
-          float nearCoc=5.4*(1.-smoothstep(3.,8.,distance));
+          // The separate foreground layer supplies the large blur; keep daytime midground readable.
+          float nearCoc=mix(5.4,1.2,uDay)*(1.-smoothstep(3.,mix(8.,6.,uDay),distance));
           float landscape=smoothstep(-58.,-20.,below);
           float coc=max(farCoc,nearCoc)*uReveal*landscape;
           vec4 c=texture2D(tScene,vUv)*.20;
@@ -190,16 +207,29 @@
             c+=texture2D(tScene,vUv+vec2(cos(a),sin(a))*uPixel*coc*r)*(.8/12.);}
           // Thin, cool air separates the distant building and turf from the foreground.
           float mist=(1.-exp(-distance*.006))*uReveal*landscape;
-          c.rgb=mix(c.rgb,vec3(.13,.145,.16)*c.a,min(.28,mist));
+          vec3 mistColor=mix(vec3(.13,.145,.16),vec3(.73,.80,.91),uDay);
+          c.rgb=mix(c.rgb,mistColor*c.a,min(.28,mist));
           vec3 bloom=texture2D(tBloom,vUv).rgb*1.1;
           vec4 foreground=texture2D(tForeground,vUv);
           vec3 finalColor=(c.rgb+bloom)*(1.-foreground.a)+foreground.rgb;
-          gl_FragColor=vec4(finalColor,max(c.a,max(foreground.a,min(1.,dot(bloom,vec3(1.))))));
+          float alpha=max(c.a,max(foreground.a,min(1.,dot(bloom,vec3(1.)))));
+          // Render-target edges already contain alpha; avoid darkening them a second time.
+          if(uDay>.5) finalColor/=max(alpha,.001);
+          // Dissolve the distant surface and its silhouette into the actual daytime sky.
+          float distanceFade=smoothstep(-24.,48.,below);
+          // Retain the mist while letting the distant observatory silhouette read clearly.
+          float skyBlend=(1.-distanceFade)*.7*uDay*uReveal;
+          finalColor=mix(finalColor,uSky,skyBlend);
+          gl_FragColor=vec4(finalColor,alpha*(1.-skyBlend));
         }`});
     const quad=new T.Mesh(new T.PlaneGeometry(2,2),bloomMaterial); screenScene.add(quad);
     let width=0,height=0;
     return {
-      update({w,h,apex,radius,center,reveal,time}) {
+      update({w,h,apex,radius,center,reveal,time,isDay=false}) {
+        if(uniforms.uDay.value !== (isDay?1:0)){
+          uniforms.uSky.value.set(getComputedStyle(document.documentElement).getPropertyValue('--k0').trim() || '#dce5f3');
+        }
+        uniforms.uDay.value=isDay?1:0;
         uniforms.uSize.value.set(w,h);uniforms.uApex.value=apex;uniforms.uRadius.value=radius;
         uniforms.uCenter.value=center;uniforms.uReveal.value=reveal;uniforms.uTime.value=time;
         composite.uniforms.uReveal.value=reveal;

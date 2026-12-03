@@ -36,7 +36,7 @@
       vec4 mv=modelViewMatrix*vec4(displaced,1.0);
       vGroundView=mv.xyz;`);
   const groundFragment = shaders.bodyFragment
-    .replace('void main(){', `uniform float uGround; uniform float uRadius; uniform float uHeightScale;
+    .replace('void main(){', `uniform float uGround; uniform float uRadius; uniform float uHeightScale; uniform vec3 uSky;
       varying vec3 vGroundView;
       ${groundNoise}
       vec3 groundNormal(vec3 point, vec3 normal, float height){
@@ -47,13 +47,19 @@
         return normalize(abs(det)*normal-gradient);
       }
       void main(){`)
-    .replace('float drift=uTime*.004;', `
+    .replace('vec3 n=normalize(vN), v=normalize(vV), L=normalize(uLight);', `
+      vec3 n=normalize(vN), v=normalize(vV), L=normalize(uLight);
       float groundFacing=clamp(dot(n,v),.0,1.);
       float nearGround=uGround*smoothstep(.04,.42,groundFacing);
       n=groundNormal(vGroundView,n,groundHeight(normalize(vP))*uRadius*uHeightScale*nearGround*.32);
-      float drift=uTime*.004;`)
+      `)
     .replace('float ndl=dot(n,L), mu=clamp(dot(n,v),.035,1.);',
       'float ndl=dot(n,L), mu=clamp(groundFacing,.035,1.);')
+    .replace('gl_FragColor=vec4(lit,1.);', `
+      float turf=fbm(normalize(vP)*95.0);
+      vec3 soil=mix(vec3(.54,.65,.81),vec3(.61,.72,.86),turf);
+      soil=mix(uSky,soil,smoothstep(.015,.17,groundFacing));
+      gl_FragColor=vec4(mix(lit,soil,uGround),1.);`)
     .replace('}else{ gl_FragColor=vec4(vec3(max(lum,0.)),1.); }', `}else{
       float grains=noise3(normalize(vP)*120.0);
       float turf=fbm(normalize(vP)*95.0);
@@ -70,6 +76,12 @@
     function surface(color,roughness,metalness,metal=false) {
       const material=new T.MeshStandardMaterial({color,roughness,metalness});
       material.onBeforeCompile=shader=>{
+        if(!metal){
+          shader.uniforms.uStationDay=day;
+          shader.fragmentShader='uniform float uStationDay;\n'+shader.fragmentShader;
+          shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',
+            'if(uStationDay>.5) gl_FragColor.rgb=min(gl_FragColor.rgb,vec3(.90,.94,.95));\n#include <tonemapping_fragment>');
+        }
         shader.vertexShader='varying vec3 vSurface;\n'+shader.vertexShader;
         shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',
           '#include <begin_vertex>\n vSurface=position;');
@@ -106,6 +118,8 @@
     const roof = surface(0x68716e,.48,.42,true);
     const trim = surface(0x303936,.76,.15);
     const windowLight = new T.MeshBasicMaterial({color:0xffc47c});
+    building.userData.windowLight = windowLight;
+    building.userData.surfaces = {wall,roof,trim};
     function box(w,h,d,x,y,z,material) {
       const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),material);
       mesh.position.set(x,y,z); building.add(mesh); return mesh;
@@ -134,9 +148,10 @@
     box(4,1,4,-5,1,14,roof);
     box(6,1,4,-5,.5,17,trim);
     const glow = new T.ShaderMaterial({
+      uniforms:{uDay:day},
       transparent:true, depthWrite:false,
       vertexShader:'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-      fragmentShader:'varying vec2 vUv; void main(){ float r=length((vUv-.5)*2.); float a=pow(max(0.,1.-r),2.)*.32; gl_FragColor=vec4(.82,.43,.12,a); }'
+      fragmentShader:'uniform float uDay; varying vec2 vUv; void main(){ float r=length((vUv-.5)*2.); float a=pow(max(0.,1.-r),2.)*.32*(1.-uDay); gl_FragColor=vec4(.82,.43,.12,a); }'
     });
     function pool(parent,size,x,z) {
       const mesh=new T.Mesh(new T.PlaneGeometry(size,size),glow);
@@ -146,9 +161,9 @@
     scene.add(building);
     // Broad contact shadow grounds the base without hard graphic outlines.
     const contactShadow=new T.Mesh(new T.PlaneGeometry(86,55),new T.ShaderMaterial({
-      transparent:true,depthWrite:false,
+      transparent:true,depthWrite:false,uniforms:{uDay:day},
       vertexShader:glow.vertexShader,
-      fragmentShader:'varying vec2 vUv;void main(){float r=length((vUv-.5)*2.);gl_FragColor=vec4(.025,.03,.026,pow(max(0.,1.-r),1.6)*.48);}'
+      fragmentShader:'uniform float uDay;varying vec2 vUv;void main(){float r=length((vUv-.5)*2.);vec3 shade=mix(vec3(.025,.03,.026),vec3(.48,.62,.81),uDay);gl_FragColor=vec4(shade,pow(max(0.,1.-r),1.6)*mix(.48,.22,uDay));}'
     }));
     contactShadow.rotation.x=-Math.PI/2;contactShadow.position.set(-5,.06,3);building.add(contactShadow);
     scene.add(new T.HemisphereLight(0xdce3eb,0x252522,.62));
@@ -178,7 +193,7 @@
       globe = new T.Mesh(new T.SphereGeometry(1, window.innerWidth < 700 ? 160 : 256, 160), new T.ShaderMaterial({
         vertexShader:groundVertex, fragmentShader:groundFragment,
         extensions:{derivatives:true},
-        uniforms:{ uGround:{value:0}, uHeightScale:{value:1}, uRadius:{value:1}, uTime:{value:32}, uLight:light, uDay:day, uAtmo:{value:1},
+        uniforms:{ uSky:{value:new T.Color('#dce5f3')}, uGround:{value:0}, uHeightScale:{value:1}, uRadius:{value:1}, uTime:{value:32}, uLight:light, uDay:day, uAtmo:{value:1},
           uPen:{value:.06}, uTurb:{value:0}, uBand:{value:1} }
       }));
       globe.rotation.z = -.12;
@@ -243,6 +258,25 @@
     observatory.rotation.z = 0;
     const isDay = document.documentElement.dataset.theme === 'day';
     day.value = isDay ? 1 : 0;
+    if(observatory.userData.isDay !== isDay){
+      observatory.userData.isDay = isDay;
+      globe.material.uniforms.uSky.value.set(getComputedStyle(document.documentElement).getPropertyValue('--k0').trim() || '#dce5f3');
+      const {wall,roof,trim} = observatory.userData.surfaces;
+      wall.color.setHex(isDay ? 0xa2ccff : 0x777a75);
+      roof.color.setHex(isDay ? 0x5599ef : 0x68716e);
+      trim.color.setHex(isDay ? 0x8bb7ef : 0x303936);
+      for(const surface of [wall,roof,trim]){
+        surface.emissive.setHex(isDay ? 0x3888e8 : 0x000000);
+        surface.emissiveIntensity = isDay ? .22 : 0;
+      }
+      // Lift the facade independently; keep the dome's approved lighting unchanged.
+      wall.emissive.setHex(isDay ? 0x65a8ff : 0x000000);
+      wall.emissiveIntensity = isDay ? .42 : 0;
+      trim.emissive.setHex(isDay ? 0x65a8ff : 0x000000);
+      trim.emissiveIntensity = isDay ? .30 : 0;
+      roof.metalness = isDay ? .12 : .42;
+      observatory.userData.windowLight.color.setHex(isDay ? 0x477ab9 : 0xffc47c);
+    }
     atmosphere.visible = true;
     atmosphere.material.blending = isDay ? T.NormalBlending : T.AdditiveBlending;
     canvas.style.opacity = String(smooth(progress / .2));
@@ -250,7 +284,7 @@
     windTime += lastWind ? Math.min(.1,(now-lastWind)/1000) : 0;
     lastWind = now;
     if (meadow) {
-      meadow.update({w,h,apex,radius,center:x+w/2,reveal:settlement,time:windTime});
+      meadow.update({w,h,apex,radius,center:x+w/2,reveal:settlement,time:windTime,isDay});
       meadow.render(camera);
       // A gentle 30 Hz breeze only while the actual meadow is on screen.
       if (settlement > .05 && apex < h-24) breezeTimer = setTimeout(schedule,33);
