@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Sans+KR:wght@400;500;600&amp;display=swap">
   <link rel="stylesheet" href="impact-lab.css?v=1e7ea5890ead">
-  <script defer src="impact-lab-i18n.js?v=dc542baadb4c"></script>
+  <script defer src="impact-lab-i18n.js?v=f6f123c53cc8"></script>
   <script defer src="impact-presets.js?v=02caa983dbca"></script>
   <script defer src="impact-decks.js?v=26845e0698fd"></script>
   <script defer src="impact-card-art.js?v=9c9cd7ed0fe0"></script>
@@ -64,11 +64,11 @@
 
       <aside id="effect-panel" class="effect-panel" aria-label="타격 효과 설정" data-i18n-aria-label="effects.aria">
         <div class="panel-heading"><h2 data-i18n="effects.heading">효과 스위치</h2><span id="active-count" class="active-count">26 / 26 켜짐</span></div>
-        <details id="impact-study" class="impact-study"><summary><span data-i18n="study.title">타격 원리 살펴보기</span><span class="study-chevron" aria-hidden="true">+</span>
+        <details id="impact-study" class="impact-study"><summary><span data-i18n="study.title">타격감 비교</span><span class="study-chevron" aria-hidden="true">+</span>
           </summary>
           <div class="study-body">
-          <section aria-labelledby="study-timing"><h3 data-i18n="study.timing" id="study-timing">멈춤 길이로 무게 나누기</h3>
-          <p data-i18n="study.timing.copy">히트 스톱은 명중 순간 동작을 잠시 멈춥니다. 아래 막대는 두 덱에 설정한 정지 시간이에요. 카드를 빼거나 길이를 바꾸면 함께 바뀝니다.</p>
+          <section aria-labelledby="study-timing"><h3 data-i18n="study.timing" id="study-timing">멈춤 시간</h3>
+          <p data-i18n="study.timing.copy">맞는 순간 잠깐 멈춥니다. 길수록 묵직하지만, 공격 흐름은 느려져요.</p>
           <div class="study-timeline">
           <div class="study-time-row" data-study-deck="normal">
           <div class="study-time-label"><span data-i18n="preset.normal">일반 공격 덱</span><output></output>
@@ -84,44 +84,27 @@
           </div>
           <p data-i18n="study.scale" class="study-caption">같은 눈금 · 0–140 ms</p>
           </div>
-          <p data-i18n="study.frame.note" class="study-caption">60fps 기준 환산값이며 실제 측정값은 아닙니다. 2프레임은 약 33ms, 6프레임은 100ms예요. 정답으로 정해진 길이는 없어요.</p>
-          <p data-i18n="study.reduced" id="study-reduced" class="study-notice" hidden>움직임 줄이기 적용 중: 저장한 덱의 시간을 표시합니다. 연습장에서는 히트 스톱이 꺼져 있어요.</p>
-          <p data-i18n="study.timing.tradeoff">너무 길면 연속 공격과 이동이 답답해져요. 이 랩은 정지 중 이동·공격 진행도 멈춥니다. 길이를 늘린 뒤 같은 속도로 연속 공격해 보세요.</p>
+          <p data-i18n="study.frame.note" class="study-caption">덱 설정값 · 프레임은 60fps 기준 환산</p>
+          <p data-i18n="study.reduced" id="study-reduced" class="study-notice" hidden>움직임 줄이기: 설정값만 표시하며, 실제 멈춤은 꺼져 있어요.</p>
           </section>
-          <section aria-labelledby="study-audio"><h3 data-i18n="study.audio" id="study-audio">타격음 나눠 듣기</h3>
-          <p data-i18n="study.audio.copy">낮은 울림은 무게를, 짧고 날카로운 소리는 닿는 순간을 강조합니다. 연습장의 타격음도 이 소리들을 겹쳐 만듭니다.</p>
+          <section aria-labelledby="study-audio"><h3 data-i18n="study.audio" id="study-audio">소리 비교</h3>
+          <p data-i18n="study.audio.copy">낮은 울림은 무게를, 짧은 타격음은 충돌을 강조해요.</p>
           <div class="study-audio-buttons"><button type="button" data-study-sound="low"><svg viewBox="0 0 20 20" aria-hidden="true">
           <path d="m6 4 9 6-9 6z"/></svg><span data-i18n="study.low">낮은 울림</span></button><button type="button" data-study-sound="high"><svg viewBox="0 0 20 20" aria-hidden="true">
           <path d="m6 4 9 6-9 6z"/></svg><span data-i18n="study.high">짧은 타격음</span></button><button type="button" data-study-sound="both"><svg viewBox="0 0 20 20" aria-hidden="true">
           <path d="m6 4 9 6-9 6z"/></svg><span data-i18n="study.both">겹쳐 듣기</span></button>
           </div>
           <p id="study-audio-status" class="study-caption" role="status" aria-live="polite"></p>
-          <p data-i18n="study.audio.note" class="study-caption">덱을 바꾸지 않는 고정 음량 예시예요. 합친 소리는 더 크게 들릴 수 있으니 음량보다 질감의 차이를 들어보세요.</p>
+          <p data-i18n="study.audio.note" class="study-caption">겹치면 더 크게 들릴 수 있어요. 질감을 비교해 보세요.</p>
           </section>
-          <section aria-labelledby="study-compare"><h3 data-i18n="study.compare" id="study-compare">하나씩 빼며 비교하기</h3>
-          <p data-i18n="study.compare.copy">같은 표적에 같은 공격을 해보세요. 히트 스톱 → 넉백 → 피격 점멸 → 소리 순으로 하나씩 빼보면 각 효과의 역할이 드러납니다.</p>
-          <p data-i18n="study.compare.note">일반·강 공격 덱은 연출 조합입니다. 같은 공격 방식끼리 비교하면 피해량은 같아요. 효과를 전부 켜는 것보다 명중 위치와 다음 행동이 잘 보이는지가 중요합니다.</p>
-          </section>
-          <section aria-labelledby="study-beyond"><h3 data-i18n="study.beyond" id="study-beyond">타격감과 구분할 설계</h3>
-          <dl>
-          <dt data-i18n="study.control">조작 보정</dt>
-          <dd data-i18n="study.control.copy">코요테 타임은 발판을 벗어난 직후의 점프를 허용합니다. 입력 버퍼는 미리 누른 입력을 잠깐 보관해 실행 가능한 순간에 사용해요. 이 랩에는 점프·입력 버퍼 실험이 없습니다.</dd>
-          <dt data-i18n="study.rhythm">긴장과 휴식</dt>
-          <dd data-i18n="study.rhythm.copy">연속 획득음의 음높이, 적의 등장 간격, 보상 뒤의 휴식은 플레이 전체의 리듬을 만듭니다. 타격 효과와 나눠 조절해야 원인을 알 수 있어요.</dd>
-          <dt data-i18n="study.fairness">판정과 난이도</dt>
-          <dd data-i18n="study.fairness.copy">공격·피격 판정, 마지막 체력 보호, 동적 난이도는 게임 규칙을 바꿉니다. 항상 켜야 하는 효과가 아니며, 표시와 실제 판정이 어긋나면 혼란을 줄 수 있어요.</dd>
-          <dt data-i18n="study.performance">안정적인 실행</dt>
-          <dd data-i18n="study.performance.copy">먼저 느려지는 구간을 측정하세요. 객체 풀은 생성·해제 비용을, 인스턴싱은 반복 그리기 비용을 줄이는 서로 다른 방법입니다. 고정 시간 간격과 보간도 모든 끊김을 해결하지는 않아요.</dd>
-          </dl>
-          </section>
-          <p class="study-sources"><span data-i18n="study.sources">더 읽기</span> · <a data-i18n="study.source.celeste" href="https://github.com/NoelFB/Celeste/blob/master/Source/Player/Player.cs" target="_blank" rel="noopener noreferrer">Celeste의 점프 처리</a> · <a data-i18n="study.source.timestep" href="https://gafferongames.com/post/fix_your_timestep/" target="_blank" rel="noopener noreferrer">고정 시간 간격과 보간</a> · <a data-i18n="study.source.pool" href="https://learn.unity.com/tutorial/use-object-pooling-to-boost-performance-of-c-scripts-in-unity" target="_blank" rel="noopener noreferrer">객체 풀</a></p>
+          <p data-i18n="study.compare.copy" class="study-caption">같은 표적을 때리며 카드를 하나씩 빼보세요.</p>
           </div></details>
         <div class="attack-presets" role="tablist" aria-label="공격 연출 프리셋" data-i18n-aria-label="preset.label">
           <button type="button" id="deck-normal" data-preset="normal" role="tab" aria-selected="true" aria-controls="effects" data-i18n="preset.normal">일반 공격</button>
           <button type="button" id="deck-heavy" data-preset="heavy" role="tab" aria-selected="false" aria-controls="effects" tabindex="-1" data-i18n="preset.heavy">강 공격</button>
         </div>
         <p id="preset-description" class="preset-description"></p>
-        <p class="deck-help" data-i18n="deck.help">카드를 넣고 빼며 비교해 보세요. 넣은 효과는 아래에서 조절할 수 있어요.</p>
+        <p class="deck-help" data-i18n="deck.help">3단계로 조절 · −로 빼기</p>
         <div class="deck-tools"><button id="undo-preset" type="button" disabled data-i18n="preset.undo">되돌리기</button><button id="clear-deck" type="button" data-i18n="deck.alloff">덱 비우기</button><button id="reset-deck" type="button" data-i18n="deck.reset">이 덱 초기화</button><label class="auto-control"><input id="auto-toggle" type="checkbox"><span data-i18n="auto">자동 시연</span></label></div>
         <div id="effects" class="effects" role="tabpanel" aria-labelledby="deck-normal">
 <div class="effect-tile" data-effect="screenflash"><label class="effect-toggle" for="toggle-screenflash"><span class="effect-name" data-i18n="effect.screenflash">화면 섬광</span><input id="toggle-screenflash" data-i18n-aria-label="effect.screenflash" type="checkbox" aria-describedby="description-screenflash"><span id="description-screenflash" class="sr-only" data-i18n="effect.screenflash.description">맞는 순간 화면을 짧고 옅게 밝힙니다.</span><span class="effect-action" aria-hidden="true"></span></label><div class="effect-adjust"></div></div>
@@ -160,7 +143,7 @@
             <div class="effect-tile" data-effect="breaksound"><label class="effect-toggle" for="toggle-breaksound"><span class="effect-name" data-i18n="effect.breaksound">격파 소리</span><input id="toggle-breaksound" data-i18n-aria-label="effect.breaksound" type="checkbox" checked aria-describedby="description-breaksound"><span id="description-breaksound" class="sr-only" data-i18n="effect.breaksound.description">표적의 체력이 0이 되는 순간 소리 내기</span><span class="effect-action" aria-hidden="true"></span></label><div class="effect-adjust"></div></div>
           </div></fieldset>
         </div>
-        <p class="deck-save-note" id="deck-save-note" data-i18n="deck.saved">두 덱은 따로 저장돼요. 카드 순서는 효과에 영향을 주지 않습니다.</p>
+        <p class="deck-save-note" id="deck-save-note" data-i18n="deck.saved">덱별 자동 저장 · 카드 순서는 무관</p>
         <div class="panel-foot"><label class="reduced-control"><input id="reduced-toggle" type="checkbox"><span data-i18n="reduced">움직임 줄이기</span></label><span data-i18n="note.damage">공격력·탄속은 동일</span></div>
       </aside>
     </main>
