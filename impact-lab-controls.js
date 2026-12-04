@@ -56,7 +56,7 @@
     if(!ids.includes(fanSelection[model.active]))fanSelection[model.active]=ids[Math.min(2,ids.length-1)]||null;
     const selected=ids.indexOf(fanSelection[model.active]);
     const compact=fan.clientWidth<460,reach=compact?2:3;
-    const spread=compact?Math.max(8,Math.min(34,(fan.clientWidth-248)/4)):Math.min(55,(fan.clientWidth-300)/6);
+    const spread=compact?Math.max(8,Math.min(22,(fan.clientWidth-136)/4)):Math.min(28,(fan.clientWidth-156)/6);
     tiles.forEach(tile=>{
       const index=ids.indexOf(tile.dataset.effect),inFan=index!==-1;
       let offset=index-selected;
@@ -71,7 +71,7 @@
       tile.querySelector('summary').tabIndex=inFan&&!current?-1:0;
       if(inFan){
         tile.style.setProperty('--fan-x',`${offset*spread}px`);
-        tile.style.setProperty('--fan-y',`${distance*distance*(compact?6:5)}px`);
+        tile.style.setProperty('--fan-y',`${distance*distance*(compact?3:2.5)}px`);
         tile.style.setProperty('--fan-angle',`${offset*(compact?6:7)}deg`);
         tile.style.setProperty('--fan-scale',String(1-distance*.055));
         tile.style.setProperty('--fan-delay',`${distance*30}ms`);

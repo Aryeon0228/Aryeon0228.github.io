@@ -19,11 +19,13 @@ function currentTheme() { return preference || 'night'; }
 toggle?.addEventListener('click', () => {
   preference = currentTheme() === 'night' ? 'day' : 'night';
   try { localStorage.setItem(key, preference); } catch {}
-  applyTheme(preference);
+  if (window.penumbraThemeReveal) window.penumbraThemeReveal.change(toggle, preference, applyTheme);
+  else applyTheme(preference);
 });
 window.addEventListener('storage', event => {
   if (event.key !== key && event.key !== null) return;
   preference = event.key === key && (event.newValue === 'day' || event.newValue === 'night') ? event.newValue : null;
+  window.penumbraThemeReveal?.cancel();
   applyTheme(currentTheme());
 });
 applyTheme(currentTheme());

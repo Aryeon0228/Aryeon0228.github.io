@@ -1,0 +1,17 @@
+/* Lucian UX/UI Prompt #219 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#219 */
+/* Scope the browser's full-page snapshots to this transition only. */
+html.pn-theme-reveal::view-transition { pointer-events:none; }
+html.pn-theme-reveal::view-transition-group(root) { animation:none; }
+html.pn-theme-reveal::view-transition-old(root),
+html.pn-theme-reveal::view-transition-new(root) { animation:none; mix-blend-mode:normal; }
+html.pn-theme-reveal::view-transition-old(root) { z-index:1; }
+html.pn-theme-reveal::view-transition-new(root) {
+  z-index:2;
+  clip-path:circle(0px at var(--pn-theme-x) var(--pn-theme-y));
+}
+html.pn-theme-reveal .site-links>a,
+html.pn-theme-reveal .career-entry::before { transition:none; }
+
+/* The reveal supplies the transition; snapshot the toggle in its destination state. */
+html.pn-theme-reveal .pn-sky-b *,
+html.pn-theme-reveal .pn-sky-b *::before { transition:none!important; }

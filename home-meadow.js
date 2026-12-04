@@ -1,259 +1,214 @@
-// Perspective meadow and restrained lens effects for the closing landscape only.
+// A fixed-view painting built from persistent surface samples, not animated screen noise.
 (function () {
   'use strict';
-  window.createPenumbraMeadow = function (T, renderer, scene) {
-    const uniforms = {
-      uTime:{value:0}, uDay:{value:0}, uSky:{value:new T.Color('#dce5f3')}, uSize:{value:new T.Vector2(1,1)}, uApex:{value:0},
-      uNear:{value:0}, uRadius:{value:1}, uCenter:{value:0}, uReveal:{value:0}, uFov:{value:42}
-    };
-    const geometry = new T.InstancedBufferGeometry();
-    const positions=[], uvs=[], indices=[];
-    const segments=7;
-    for(let i=0;i<=segments;i++) {
-      const t=i/segments;
-      for(const side of [-1,1]) {positions.push(side*(1-t)*.5,t,0);uvs.push((side+1)/2,t);}
-      if(i<segments){ const k=i*2;indices.push(k,k+1,k+2,k+1,k+3,k+2); }
-    }
-    geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
-    geometry.setAttribute('uv',new T.Float32BufferAttribute(uvs,2)); geometry.setIndex(indices);
-    let seed=56473; const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  window.createPenumbraMeadow = function (T, renderer, scene, station) {
+    let seed=56473;
+    const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
     const mobile=window.innerWidth<700;
-    const count=mobile?18000:38000, plants=[];
-    const add=(root,kind=0,offset=0,height=0,angle=0)=>plants.push({root,detail:[kind,offset,height,angle]});
-    for(let i=0;i<count;i++) add([random()*1.16-.08,3+Math.pow(random(),2)*90,random(),random()]);
-    // Irregular colonies, not a repeated flower-bed pattern. Everything shares one depth order.
-    const colonies=Array.from({length:9},()=>({x:.08+random()*.84,depth:7+random()*35}));
-    for(let i=0;i<(mobile?400:760);i++) {
+    const uniforms={uTime:{value:0},uPaint:{value:0},uDay:{value:0},uReveal:{value:0},
+      uSize:{value:new T.Vector2(1,1)},uApex:{value:0},uRadius:{value:1},uCenter:{value:0},
+      uSky:{value:new T.Color('#dce5f3')},uStation:{value:new T.Matrix4()}};
+    const marks=[];
+    // Root x, perspective depth and random seed stay fixed across motion and theme changes.
+    for(let i=0;i<(mobile?2800:6000);i++){
+      const x=random()*1.16-.08,depth=3+Math.pow(random(),1.5)*86;
+      const patch=.5+.5*Math.sin(x*32+Math.sin(depth*.38)*2.4);
+      if(random()>.40+patch*.55)continue;
+      marks.push({root:[x,depth,random(),random()],style:[0,.55+random()*.8,random(),random()]});
+    }
+    // Broad translucent undergrowth, interspersed with small pale flower dabs.
+    for(let i=0;i<(mobile?260:540);i++){
+      const x=random()*1.12-.06,depth=4+random()*53;
+      marks.push({root:[x,depth,random(),random()],style:[1,.7+random(),random(),random()]});
+    }
+    const colonies=Array.from({length:11},()=>({x:random(),depth:6+random()*30}));
+    for(let i=0;i<(mobile?240:520);i++){
       const patch=colonies[i%colonies.length];
-      const root=[patch.x+(random()-.5)*.19,Math.max(5,patch.depth+(random()-.5)*9),random(),random()];
-      const height=.35+random()*.42;
-      add(root,3,0,height,0); // slender living stem
-      add(root,1,0,height,random()*6.283);
+      marks.push({root:[patch.x+(random()-.5)*.12,Math.max(4,patch.depth+(random()-.5)*7),random(),random()],style:[2,.45+random()*.5,random(),random()]});
     }
-    for(let i=0;i<(mobile?14:25);i++) {
-      const x=.04+random()*.92, depth=6+random()*29;
-      const height=.40+random()*.48, spread=.24+random()*.28;
-      for(let branch=0;branch<7;branch++) {
-        const offset=(random()-.5)*spread;
-        add([x,depth,random(),random()],3,offset,height*(.6+random()*.3),0);
-      }
-      for(let j=0;j<110;j++) {
-        const a=random()*6.283, radius=Math.sqrt(random());
-        const offset=Math.cos(a)*radius*spread;
-        const y=.09+height*Math.sqrt(Math.max(0.,1-radius*radius))*(.55+random()*.45);
-        add([x,depth+(random()-.5)*spread*2,random(),random()],2,offset,y,random()*6.283);
-      }
-    }
-    plants.sort((a,b)=>b.root[1]-a.root[1]);
-    geometry.setAttribute('aRoot',new T.InstancedBufferAttribute(new Float32Array(plants.flatMap(p=>p.root)),4));
-    geometry.setAttribute('aPlant',new T.InstancedBufferAttribute(new Float32Array(plants.flatMap(p=>p.detail)),4));
-    geometry.instanceCount=plants.length;
-    const material = new T.ShaderMaterial({uniforms,side:T.DoubleSide,transparent:true,depthWrite:false,depthTest:false,
+    marks.sort((a,b)=>b.root[1]-a.root[1]);
+    // Cropped, soft foreground strokes live at the edges, leaving contact text undisturbed.
+    for(let i=0;i<24;i++) marks.push({root:[i%2? .82+random()*.24:-.06+random()*.24,2,random(),random()],style:[3,.7+random(),random(),random()]});
+
+    const geometry=(roots,styles,normals)=>{
+      const g=new T.InstancedBufferGeometry();
+      g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3));
+      g.setIndex([0,1,2,2,1,3]);
+      g.setAttribute('aRoot',new T.InstancedBufferAttribute(new Float32Array(roots),4));
+      g.setAttribute('aStyle',new T.InstancedBufferAttribute(new Float32Array(styles),4));
+      if(normals)g.setAttribute('aNormal',new T.InstancedBufferAttribute(new Float32Array(normals),3));
+      g.instanceCount=roots.length/4;return g;
+    };
+    const brushFragment=`
+      uniform float uDay; uniform vec3 uSky;
+      varying vec2 vBrush; varying vec3 vColor;
+      varying float vSeed,vGrow,vOpacity,vKind;
+      float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+      float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+        return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
+      void main(){
+        vec2 p=vBrush;
+        float tooth=noise(p*vec2(6.,13.)+vSeed*93.);
+        float taper=1.-.24*p.y;
+        float edge=length(vec2(p.x/taper,p.y));
+        float ragged=(tooth-.5)*.27*vGrow;
+        float soft=vKind>2.5&&vKind<3.5?.42:.13;
+        float shape=1.-smoothstep(.65-soft,1.,edge+ragged);
+        float grain=noise(p*vec2(47.,26.)+vSeed*37.);
+        float fibre=noise(vec2(p.x*31.+vSeed*71.,p.y*2.5));
+        float pigment=mix(1.,.56+.44*grain,vGrow);
+        // Sparse dry channels, not hard black holes or a uniform noise filter.
+        pigment*=1.-smoothstep(.72,.92,fibre)*.46*vGrow;
+        vec3 color=vColor*mix(1.,.94+.06*tooth,vGrow);
+        float alpha=shape*pigment*vOpacity;
+        if(alpha<.004)discard;
+        gl_FragColor=vec4(color,alpha);
+      }`;
+    const meadowMaterial=new T.ShaderMaterial({uniforms,side:T.DoubleSide,transparent:true,depthWrite:false,depthTest:false,
       vertexShader:`
-        attribute vec4 aRoot,aPlant; uniform vec2 uSize; uniform float uTime,uApex,uRadius,uCenter,uReveal,uFov,uNear;
-        varying vec2 vBlade; varying float vShade,vDepth,vVisible,vKind,vVariant; varying vec2 vScreen;
+        attribute vec4 aRoot,aStyle;
+        uniform vec2 uSize; uniform float uTime,uPaint,uDay,uApex,uRadius,uCenter,uReveal;
+        uniform vec3 uSky;
+        varying vec2 vBrush; varying vec3 vColor; varying float vSeed,vGrow,vOpacity,vKind;
         void main(){
-          float focal=uSize.y*.5/tan(radians(uFov)*.5);
-          float rootX=aRoot.x*uSize.x;
-          float curve=pow(rootX-uCenter,2.)/(2.*uRadius);
-          float rootY=uApex+curve+focal*1.45/aRoot.y;
-          float t=uv.y;
-          float understory=1.-step(.30,aRoot.z);
-          float clumpHeight=.72+.28*sin(rootX*.017+sin(aRoot.y*.42)*2.);
-          float height=mix(mix(.22,.58,aRoot.z),mix(.065,.16,aRoot.w),understory)*clumpHeight;
-          if(aPlant.x>2.5) height=aPlant.z;
-          float bladeWidth=aPlant.x>2.5?.005:mix(.018,.042,aRoot.w);
-          float wave=sin(uTime*.82+rootX*.009+aRoot.y*.21)+.35*sin(uTime*1.37+aRoot.w*9.);
-          float lean=((aRoot.w-.5)*.28+wave*.075)*mix(1.,.3,understory);
-          float bx=position.x*bladeWidth + lean*t*t;
-          float by=t*height-height*.12*t*t*t;
-          if(aPlant.x>2.5){bx=position.x*bladeWidth+aPlant.y*t+lean*height*height*t*t;by=t*height;}
-          vec2 pixel=vec2(rootX+focal*bx/aRoot.y,rootY-focal*by/aRoot.y*uReveal);
-          if(aPlant.x>.5 && aPlant.x<2.5){
-            vec2 local=uv*2.-1.;
-            float angle=aPlant.w;
-            local=mat2(cos(angle),-sin(angle),sin(angle),cos(angle))*local;
-            float flower=1.-step(1.5,aPlant.x);
-            vec2 extent=mix(vec2(.035,.060),vec2(.0155,.01175),flower)*mix(.75,1.25,aRoot.w);
-            vec2 leaf=local*extent;
-            float sway=lean*aPlant.z*aPlant.z;
-            pixel=vec2(rootX+focal*(aPlant.y+sway+leaf.x)/aRoot.y,
-              rootY-focal*(aPlant.z+leaf.y)/aRoot.y*uReveal);
-          }
-          if(uNear>.5){
-            float bottom=uSize.y*(1.18+aRoot.w*.22);
-            float tip=max(uApex+58.,uSize.y*(.62+aRoot.z*.18));
-            pixel=vec2(rootX+focal*(position.x*.095+lean*t*t*.55)/aRoot.y,
-                       bottom-(bottom-tip)*t*uReveal);
-          }
-          float building=1.-(1.-smoothstep(24.,52.,abs(rootX-uSize.x*.73)))*(1.-smoothstep(8.,22.,abs(rootY-uApex-44.)));
-          vVisible=uNear>.5?smoothstep(.45,1.,uReveal)*.85:building*uReveal;
-          vShade=.72+aRoot.z*.28+.12*sin(aRoot.w*6.28+wave*.2);
-          vKind=aPlant.x;vVariant=aRoot.w;
-          vDepth=aRoot.y; vBlade=uv; vScreen=pixel/uSize;
-          gl_Position=vec4(pixel.x/uSize.x*2.-1.,1.-pixel.y/uSize.y*2.,-.5,1.);
-        }`,
-      fragmentShader:`
-        uniform float uDay,uApex,uRadius,uCenter; uniform vec2 uSize; uniform vec3 uSky;
-        varying vec2 vBlade; varying float vShade,vDepth,vVisible,vKind,vVariant; varying vec2 vScreen;
-        void main(){
-          if(vVisible<.05) discard;
-          float leaf=smoothstep(.12,.72,vBlade.y);
-          float fold=.86+.14*pow(abs(vBlade.x*2.-1.),.6);
-          vec3 root=vec3(.096,.102,.094), tip=vec3(.315,.33,.30);
-          // At soil level, share its quiet midtone; apply blade shading above the root.
-          vec3 color=mix(root,tip*vShade*fold,leaf);
-          float rim=pow(vBlade.x,8.)*.045*leaf;
-          color+=vec3(.83,.85,.80)*rim;
-          color=mix(color,vec3(.13,.145,.15),smoothstep(18.,95.,vDepth)*.44*leaf);
-          // Flowers and individual shrub leaves use soft silhouettes on the same projected plane.
-          float rooted=smoothstep(.0,.25,vBlade.y);
-          if(vKind>.5 && vKind<2.5){
-            vec2 p=vBlade*2.-1.;
-            float r=length(p);
-            float alpha;
-            if(vKind<1.5){
-              float angle=atan(p.y,p.x);
-              float petal=.66+.23*cos(angle*5.+vVariant*6.283);
-              alpha=1.-smoothstep(petal-.09,petal,r);
-              vec3 ivory=vec3(.64,.60,.49), blush=vec3(.49,.40,.37);
-              color=mix(ivory,blush,step(.68,vVariant))*(.72+.28*vShade);
-              color*=.83+.17*cos(angle*5.);
-              color=mix(color,vec3(.30,.235,.13),1.-smoothstep(.12,.25,r));
-            }else{
-              float outline=abs(p.x)*1.15+pow(abs(p.y),1.6);
-              alpha=1.-smoothstep(.82,1.,outline);
-              color=mix(vec3(.105,.125,.105),vec3(.25,.285,.235),vVariant);
-              color*=.77+.23*(1.-p.x);
-              float vein=1.-smoothstep(.0,.045,abs(p.x));
-              color+=vec3(.025,.03,.021)*vein;
-            }
-            color=mix(color,vec3(.13,.145,.15),smoothstep(18.,95.,vDepth)*.44);
-            rooted=alpha;
-            if(alpha<.02) discard;
-          }
-          // Keep only a trace of vegetation color; the observatory remains the warm accent.
-          float luminance=dot(color,vec3(.2126,.7152,.0722));
-          color=mix(vec3(luminance),color,.04);
-          if(uDay>.5){
-            // Darker blue roots anchor each blade; lit tips retain its folded shape.
-            vec3 rootBlue=vec3(.55,.66,.82);
-            vec3 tipBlue=vec3(.62,.72,.87)*mix(.98,1.02,clamp(vShade*fold,0.,1.));
-            color=mix(rootBlue,tipBlue,leaf);
-            if(vKind>.5 && vKind<2.5){
-              color=mix(vec3(.57,.68,.83),vec3(.68,.77,.89),smoothstep(.08,.58,luminance));
-            }else{
-              rooted=smoothstep(0.,.12,vBlade.y);
-            }
-            // Fog belongs to plant distance, not screen height: nearby tips stay clear.
-            float distanceFog=smoothstep(16.,82.,vDepth);
-            color=mix(color,uSky,distanceFog*.94);
-            rooted*=mix(1.,.25,distanceFog);
-          }
-          gl_FragColor=vec4(color,vVisible*rooted);
-        }`
-    });
-    const grass=new T.Mesh(geometry,material); grass.frustumCulled=false; grass.renderOrder=20; scene.add(grass);
-    // A separate close lens layer: large cropped blades, blurred more strongly than the distant station.
-    const nearScene=new T.Scene(), nearGeometry=geometry.clone(), nearRoots=[];
-    for(let i=0;i<28;i++) {
-      const edge=i%2===0?-.06+random()*.28:.78+random()*.28;
-      nearRoots.push(edge,.85+random()*.65,random(),random());
-    }
-    nearGeometry.setAttribute('aRoot',new T.InstancedBufferAttribute(new Float32Array(nearRoots),4));
-    nearGeometry.setAttribute('aPlant',new T.InstancedBufferAttribute(new Float32Array(28*4),4));
-    nearGeometry.instanceCount=28;
-    const nearMaterial=new T.ShaderMaterial({uniforms:{...uniforms,uNear:{value:1}},
-      vertexShader:material.vertexShader,fragmentShader:material.fragmentShader,
-      side:T.DoubleSide,transparent:true,depthWrite:false,depthTest:false});
-    const nearGrass=new T.Mesh(nearGeometry,nearMaterial);nearGrass.frustumCulled=false;nearScene.add(nearGrass);
-    const nearRaw=new T.WebGLRenderTarget(1,1,{depthBuffer:false});
-    const nearA=new T.WebGLRenderTarget(1,1,{depthBuffer:false});
-    const nearB=new T.WebGLRenderTarget(1,1,{depthBuffer:false});
-    const target=new T.WebGLRenderTarget(1,1,{depthBuffer:true});
-    const bloomA=new T.WebGLRenderTarget(1,1,{depthBuffer:false});
-    const bloomB=new T.WebGLRenderTarget(1,1,{depthBuffer:false});
-    const screenScene=new T.Scene(), screenCamera=new T.OrthographicCamera(-1,1,1,-1,0,1);
-    const vertex='varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
-    const bloomMaterial=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{tInput:{value:null},uStep:{value:new T.Vector2()},uExtract:{value:1},uDay:uniforms.uDay},vertexShader:vertex,
-      fragmentShader:`uniform sampler2D tInput; uniform vec2 uStep; uniform float uExtract,uDay; varying vec2 vUv;
-        vec3 light(vec2 uv){ vec3 c=texture2D(tInput,uv).rgb; return uExtract>.5?c*smoothstep(mix(.72,.96,uDay),.99,max(c.r,max(c.g,c.b))):c; }
-        void main(){ vec3 c=light(vUv)*.22;
-          for(int i=1;i<=4;i++){float d=float(i);float w=exp(-d*d/8.)*.16;c+=(light(vUv+uStep*d)+light(vUv-uStep*d))*w;}
-          gl_FragColor=vec4(c,1.);}`});
-    const foregroundBlur=new T.ShaderMaterial({depthTest:false,depthWrite:false,
-      uniforms:{tInput:{value:null},uStep:{value:new T.Vector2()}},vertexShader:vertex,
-      fragmentShader:`uniform sampler2D tInput; uniform vec2 uStep; varying vec2 vUv;
-        void main(){vec4 c=vec4(0.);float total=0.;
-          for(int i=-6;i<=6;i++){float d=float(i);float weight=exp(-d*d/15.);
-            c+=texture2D(tInput,vUv+uStep*d)*weight;total+=weight;}
-          gl_FragColor=c/total;}`});
-    const composite=new T.ShaderMaterial({depthTest:false,depthWrite:false,transparent:true,uniforms:{tScene:{value:target.texture},tBloom:{value:bloomB.texture},tForeground:{value:nearB.texture},uPixel:{value:new T.Vector2()},uSize:uniforms.uSize,uDay:uniforms.uDay,uSky:uniforms.uSky,uApex:uniforms.uApex,uRadius:uniforms.uRadius,uCenter:uniforms.uCenter,uReveal:{value:0}},vertexShader:vertex,
-      fragmentShader:`uniform sampler2D tScene,tBloom,tForeground; uniform vec2 uPixel,uSize; uniform float uReveal,uApex,uRadius,uCenter,uDay; uniform vec3 uSky; varying vec2 vUv;
-        void main(){
-          vec2 pixel=vec2(vUv.x,1.-vUv.y)*uSize;
-          float horizon=uApex+pow(pixel.x-uCenter,2.)/(2.*uRadius);
-          float below=pixel.y-horizon;
-          // Analytic meadow depth (same 42-degree lens as the blades), focus at 11 m.
+          float depth=aRoot.y,kind=aStyle.x;
           float focal=uSize.y*.5/tan(radians(42.)*.5);
-          float distance=focal*1.45/max(8.,below);
-          float farCoc=2.2*smoothstep(16.,48.,distance);
-          // The separate foreground layer supplies the large blur; keep daytime midground readable.
-          float nearCoc=mix(5.4,1.2,uDay)*(1.-smoothstep(3.,mix(8.,6.,uDay),distance));
-          float landscape=smoothstep(-58.,-20.,below);
-          float coc=max(farCoc,nearCoc)*uReveal*landscape;
-          vec4 c=texture2D(tScene,vUv)*.20;
-          for(int i=0;i<12;i++){float a=float(i)*2.399963;float r=sqrt((float(i)+.5)/12.);
-            c+=texture2D(tScene,vUv+vec2(cos(a),sin(a))*uPixel*coc*r)*(.8/12.);}
-          // Thin, cool air separates the distant building and turf from the foreground.
-          float mist=(1.-exp(-distance*.006))*uReveal*landscape;
-          vec3 mistColor=mix(vec3(.13,.145,.16),vec3(.73,.80,.91),uDay);
-          c.rgb=mix(c.rgb,mistColor*c.a,min(.28,mist));
-          vec3 bloom=texture2D(tBloom,vUv).rgb*1.1;
-          vec4 foreground=texture2D(tForeground,vUv);
-          vec3 finalColor=(c.rgb+bloom)*(1.-foreground.a)+foreground.rgb;
-          float alpha=max(c.a,max(foreground.a,min(1.,dot(bloom,vec3(1.)))));
-          // Render-target edges already contain alpha; avoid darkening them a second time.
-          if(uDay>.5) finalColor/=max(alpha,.001);
-          // Dissolve the distant surface and its silhouette into the actual daytime sky.
-          float distanceFade=smoothstep(-24.,48.,below);
-          // Preserve the airy silhouette above the horizon; retain more ground tone below it.
-          float horizonMist=mix(.7,.44,smoothstep(-8.,18.,below));
-          float skyBlend=(1.-distanceFade)*horizonMist*uDay*uReveal;
-          finalColor=mix(finalColor,uSky,skyBlend);
-          gl_FragColor=vec4(finalColor,alpha*(1.-skyBlend));
+          float rootX=aRoot.x*uSize.x;
+          float rootY=uApex+pow(rootX-uCenter,2.)/(2.*uRadius)+focal*1.45/depth;
+          float delay=aStyle.w*.48+(1.-smoothstep(4.,50.,depth))*.08;
+          float appear=smoothstep(delay,delay+.35,uPaint);
+          // Full-size marks from the first frame; only pigment opacity arrives over time.
+          float grow=1.-step(.92,aRoot.z)*.78;
+          float perspective=clamp(focal/depth,10.,230.);
+          float length=perspective*(.09+aRoot.z*.12)*aStyle.y;
+          float width=perspective*(.020+aRoot.w*.025);
+          float wave=sin(uTime*.70+rootX*.008+depth*.19)*.6+sin(uTime*1.03+depth*.3)*.3;
+          float angle=(aRoot.w-.5)*.85+wave*.16;
+          float opacity=.46;
+          if(kind>.5&&kind<1.5){width*=7.5;length*=1.25;angle+=1.2;opacity=.16;}
+          if(kind>1.5&&kind<2.5){width*=.65;length=width*1.1;rootY-=perspective*(.16+aRoot.z*.18);opacity=.68;}
+          if(kind>2.5){rootY=uSize.y*(1.03+aRoot.w*.14);length=uSize.y*(.10+aRoot.z*.10);width=length*.20;opacity=.12;}
+          float dotSize=clamp(perspective*.012,1.,2.4);
+          vec2 extent=mix(vec2(dotSize),vec2(max(1.7,width),max(2.,length)),grow);
+          vec2 center=vec2(rootX,rootY-length*.5);
+          center.x+=wave*length*.14*grow;
+          vec2 local=position.xy*extent;
+          local=mat2(cos(angle),-sin(angle),sin(angle),cos(angle))*local;
+          vec2 pixel=center+local;
+          float fog=smoothstep(15.,85.,depth);
+          vec3 day=mix(vec3(.48,.61,.80),vec3(.65,.75,.89),aRoot.w);
+          vec3 night=mix(vec3(.14,.17,.21),vec3(.29,.32,.37),aRoot.w);
+          if(kind>1.5&&kind<2.5){day=mix(vec3(.72,.80,.91),vec3(.88,.87,.78),step(.85,aRoot.z));night=vec3(.40,.43,.47);}
+          vec3 color=mix(night,day,uDay);
+          if(kind>.5&&kind<1.5)color=mix(color,mix(vec3(.075,.09,.11),uSky,uDay),.32);
+          color=mix(color,mix(vec3(.09,.11,.14),uSky,uDay),fog*.78);
+          vOpacity=opacity*appear*uReveal*mix(1.,.22,fog);
+          vColor=color;vSeed=aRoot.z;vGrow=grow;vBrush=position.xy;vKind=kind;
+          gl_Position=vec4(pixel.x/uSize.x*2.-1.,1.-pixel.y/uSize.y*2.,0.,1.);
+        }`,fragmentShader:brushFragment});
+    const grass=new T.Mesh(geometry(marks.flatMap(p=>p.root),marks.flatMap(p=>p.style)),meadowMaterial);
+    grass.frustumCulled=false;grass.renderOrder=20;scene.add(grass);
+
+    // Sample the actual observatory triangles once. Each dab follows the building transform.
+    const samples=[],a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),ab=new T.Vector3(),ac=new T.Vector3(),normal=new T.Vector3();
+    station.updateMatrixWorld(true);
+    const {wall,roof,trim}=station.userData.surfaces;
+    station.traverse(mesh=>{
+      if(!mesh.isMesh||mesh.material.isShaderMaterial)return;
+      const kind=mesh.material===wall?0:mesh.material===roof?1:mesh.material===trim?2:3;
+      const g=mesh.geometry,pos=g.attributes.position,index=g.index;
+      mesh.updateMatrix();
+      const total=index?index.count:pos.count;
+      for(let i=0;i<total;i+=3){
+        a.fromBufferAttribute(pos,index?index.getX(i):i).applyMatrix4(mesh.matrix);
+        b.fromBufferAttribute(pos,index?index.getX(i+1):i+1).applyMatrix4(mesh.matrix);
+        c.fromBufferAttribute(pos,index?index.getX(i+2):i+2).applyMatrix4(mesh.matrix);
+        ab.subVectors(b,a);ac.subVectors(c,a);normal.crossVectors(ab,ac);
+        const area=normal.length()*.5;normal.normalize();
+        // The camera is fixed in front. Keep top faces for the slight viewing angle.
+        if(normal.z<-.1||normal.y<-.5)continue;
+        const amount=Math.ceil(area*(mobile?.55:.95));
+        for(let j=0;j<amount;j++){
+          const r=Math.sqrt(random()),s=random();
+          const point=a.clone().multiplyScalar(1-r).addScaledVector(b,r*(1-s)).addScaledVector(c,r*s);
+          samples.push({root:[point.x,point.y,point.z,random()],style:[kind,random(),random(),random()],normal:normal.toArray()});
+        }
+      }
+      mesh.visible=false;
+    });
+    // Paint back faces first; fronts, window recesses and mullions stay readable.
+    samples.sort((a,b)=>a.root[2]-b.root[2]);
+    const stationMaterial=new T.ShaderMaterial({uniforms,transparent:true,depthWrite:false,depthTest:false,
+      vertexShader:`
+        attribute vec4 aRoot,aStyle;attribute vec3 aNormal;
+        uniform mat4 uStation;uniform vec2 uSize;
+        uniform float uPaint,uDay,uReveal;uniform vec3 uSky;
+        varying vec2 vBrush;varying vec3 vColor;varying float vSeed,vGrow,vOpacity,vKind;
+        void main(){
+          vec4 world=uStation*vec4(aRoot.xyz,1.);
+          vec4 clip=projectionMatrix*viewMatrix*world;
+          vec3 n=normalize(mat3(uStation)*aNormal);
+          float appear=smoothstep(aStyle.w*.48,aStyle.w*.48+.35,uPaint);
+          float grow=1.;
+          float scale=length(uStation[0].xyz);
+          float kind=aStyle.x;
+          vec2 extent=vec2(1.5+aStyle.y*1.2,.8+aStyle.z*.9)*scale;
+          if(kind>2.5)extent*=.65;
+          float angle=(aStyle.z-.5)*.45;
+          if(kind>.5&&kind<1.5)angle+=atan(n.x,max(.1,n.y))*.35;
+          vec2 local=position.xy*extent;
+          local=mat2(cos(angle),-sin(angle),sin(angle),cos(angle))*local;
+          clip.xy+=local/uSize*2.*clip.w;
+          float light=.78+.22*max(0.,dot(n,normalize(vec3(-.5,.8,1.))));
+          vec3 day=vec3(.55,.70,.89),night=vec3(.26,.29,.33);
+          if(kind>.5&&kind<1.5){day=vec3(.40,.58,.82);night=vec3(.32,.36,.41);}
+          if(kind>1.5&&kind<2.5){day=vec3(.42,.58,.78);night=vec3(.15,.18,.22);}
+          if(kind>2.5){day=vec3(.38,.53,.73);night=vec3(.94,.73,.40);light=1.;}
+          vec3 color=mix(night,day,uDay)*light*mix(.96,1.04,aStyle.y);
+          color=mix(color,mix(vec3(.12,.14,.18),uSky,uDay),.12);
+          vColor=color;vOpacity=appear*uReveal*.68*smoothstep(-.03,.10,n.z);
+          vBrush=position.xy;vGrow=grow;vSeed=aRoot.w;vKind=0.;gl_Position=clip;
+        }`,fragmentShader:brushFragment});
+    const paintedStation=new T.Mesh(geometry(samples.flatMap(p=>p.root),samples.flatMap(p=>p.style),samples.flatMap(p=>p.normal)),stationMaterial);
+    paintedStation.frustumCulled=false;paintedStation.renderOrder=12;scene.add(paintedStation);
+
+    // Thin paper tooth only inside the painted scene. HTML and the open sky stay untouched.
+    const target=new T.WebGLRenderTarget(1,1,{depthBuffer:true});
+    const screen=new T.Scene(),camera2D=new T.OrthographicCamera(-1,1,1,-1,0,1);
+    const finish=new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,
+      uniforms:{tScene:{value:target.texture},uSize:uniforms.uSize,uDay:uniforms.uDay,uApex:uniforms.uApex,uRadius:uniforms.uRadius,uCenter:uniforms.uCenter,uSky:uniforms.uSky,uReveal:uniforms.uReveal,uPaint:uniforms.uPaint},
+      vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader:`
+        uniform sampler2D tScene;uniform vec2 uSize;uniform vec3 uSky;
+        uniform float uDay,uApex,uRadius,uCenter,uReveal,uPaint;varying vec2 vUv;
+        float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+        void main(){
+          vec4 c=texture2D(tScene,vUv);
+          vec2 pixel=vec2(vUv.x,1.-vUv.y)*uSize;
+          float below=pixel.y-uApex-pow(pixel.x-uCenter,2.)/(2.*uRadius);
+          float mist=(1.-smoothstep(-14.,52.,below))*mix(.12,.28,uDay)*uReveal;
+          vec3 sky=mix(vec3(.025,.032,.045),uSky,uDay);
+          vec3 color=c.rgb/max(c.a,.001);
+          color=mix(color,sky,mist);
+          float grain=hash(floor(pixel*1.3))-.5;
+          float paper=sin(pixel.x*.68+sin(pixel.y*.41))*sin(pixel.y*.77);
+          color+=(grain*.012+paper*.004)*smoothstep(0.,.9,uPaint)*uReveal;
+          gl_FragColor=vec4(color,c.a*(1.-mist));
         }`});
-    const quad=new T.Mesh(new T.PlaneGeometry(2,2),bloomMaterial); screenScene.add(quad);
+    screen.add(new T.Mesh(new T.PlaneGeometry(2,2),finish));
     let width=0,height=0;
     return {
-      update({w,h,apex,radius,center,reveal,time,isDay=false}) {
-        if(uniforms.uDay.value !== (isDay?1:0)){
-          uniforms.uSky.value.set(getComputedStyle(document.documentElement).getPropertyValue('--k0').trim() || '#dce5f3');
-        }
+      update({w,h,apex,radius,center,reveal,time,isDay=false,paint=1}){
         uniforms.uDay.value=isDay?1:0;
+        uniforms.uSky.value.set(getComputedStyle(document.documentElement).getPropertyValue('--k0').trim()||'#dce5f3');
         uniforms.uSize.value.set(w,h);uniforms.uApex.value=apex;uniforms.uRadius.value=radius;
-        uniforms.uCenter.value=center;uniforms.uReveal.value=reveal;uniforms.uTime.value=time;
-        composite.uniforms.uReveal.value=reveal;
-        if(w!==width||h!==height){
-          width=w;height=h;const dpr=renderer.getPixelRatio();
-          target.setSize(Math.round(w*dpr),Math.round(h*dpr));bloomA.setSize(Math.ceil(w/3),Math.ceil(h/3));bloomB.setSize(Math.ceil(w/3),Math.ceil(h/3));
-          for(const buffer of [nearRaw,nearA,nearB]) buffer.setSize(Math.ceil(w/3),Math.ceil(h/3));
-          composite.uniforms.uPixel.value.set(1/(w*dpr),1/(h*dpr));
-        }
+        uniforms.uCenter.value=center;uniforms.uReveal.value=reveal;uniforms.uTime.value=time;uniforms.uPaint.value=paint;
+        station.updateMatrixWorld(true);uniforms.uStation.value.copy(station.matrixWorld);
+        if(w!==width||h!==height){width=w;height=h;const ratio=renderer.getPixelRatio();target.setSize(Math.round(w*ratio),Math.round(h*ratio));}
       },
-      render(camera) {
+      render(camera){
         renderer.setRenderTarget(target);renderer.clear();renderer.render(scene,camera);
-        quad.material=bloomMaterial;bloomMaterial.uniforms.tInput.value=target.texture;
-        bloomMaterial.uniforms.uExtract.value=1;bloomMaterial.uniforms.uStep.value.set(3/width,0);
-        renderer.setRenderTarget(bloomA);renderer.render(screenScene,screenCamera);
-        bloomMaterial.uniforms.tInput.value=bloomA.texture;bloomMaterial.uniforms.uExtract.value=0;
-        bloomMaterial.uniforms.uStep.value.set(0,3/height);renderer.setRenderTarget(bloomB);renderer.render(screenScene,screenCamera);
-        renderer.setRenderTarget(nearRaw);renderer.clear();renderer.render(nearScene,camera);
-        quad.material=foregroundBlur;foregroundBlur.uniforms.tInput.value=nearRaw.texture;
-        foregroundBlur.uniforms.uStep.value.set(4/width,0);renderer.setRenderTarget(nearA);renderer.render(screenScene,screenCamera);
-        foregroundBlur.uniforms.tInput.value=nearA.texture;foregroundBlur.uniforms.uStep.value.set(0,5/height);
-        renderer.setRenderTarget(nearB);renderer.render(screenScene,screenCamera);
-        quad.material=composite;renderer.setRenderTarget(null);renderer.clear();renderer.render(screenScene,screenCamera);
+        renderer.setRenderTarget(null);renderer.clear();renderer.render(screen,camera2D);
       }
     };
   };

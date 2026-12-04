@@ -186,7 +186,7 @@ html[lang=en] .brand-sub { display: none; }
 
 @media(max-width:900px){.quiet-button,.language-control button{min-width:44px;min-height:44px}.toolbar{flex-wrap:wrap;gap:4px}}
 
-/* Compact illustrated effect decks: real controls over quiet card surfaces. */
+/* Quarter-area effect cards, with readable controls instead of scaling the whole UI. */
 @media(min-width:901px){.workspace{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .attack-presets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
 .attack-presets button{min-height:44px;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;background:transparent;font-size:15px}
@@ -202,23 +202,24 @@ html[lang=en] .brand-sub { display: none; }
 .deck-zone h3{margin:0 0 12px;font-size:15px;font-weight:500}
 .deck-zone[data-dropzone=active]>h3.sr-only{margin:0;padding:0}
 .deck-zone.drop-ready{outline:2px solid #9ebde9;outline-offset:4px;background:#171b22}
-.deck-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;padding:4px;align-items:start}
+.deck-cards{display:grid;grid-template-columns:repeat(auto-fill,104px);gap:8px;padding:4px;align-items:start}
 .deck-empty{font-size:14px;color:var(--muted);margin:12px 0;min-height:60px;display:flex;align-items:center;justify-content:center;text-align:center}
 .deck-empty[hidden]{display:none}
 .effect-tile{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;min-width:0;padding:0 0 4px;border:1px solid #36383e;border-radius:10px;background:#17191d;overflow:visible;cursor:default;color:#f5f2eb}
 .effect-tile:hover{border-color:#36383e;background:#17191d}
 .effect-tile.is-off{border-color:#36383e;background:#111317;color:#bfc5cf}
-.card-grip{position:relative;display:block;flex:none;width:100%;height:100px;padding:0;border-radius:9px 9px 0 0;background:transparent;cursor:grab;touch-action:none;user-select:none;overflow:hidden}
+.card-grip{position:relative;display:block;flex:none;width:100%;height:32px;padding:0;border-radius:9px 9px 0 0;background:transparent;cursor:grab;touch-action:none;user-select:none;overflow:hidden}
 .card-grip:active{cursor:grabbing}
-.card-grip .effect-illustration{display:block;width:100%;height:100%;padding:8px 20px;pointer-events:none;user-select:none}
+.card-grip .effect-illustration{display:block;width:100%;height:100%;padding:1px 18px;pointer-events:none;user-select:none}
 .card-grip image{pointer-events:none}
 .drag-dots{position:absolute;left:4px;top:4px;color:#8e96a4;opacity:.65}
 .drag-dots svg{width:12px;height:16px;stroke-width:2.5}
-.effect-toggle{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:0;min-height:44px;padding:0 4px 0 12px;cursor:pointer}
+.effect-toggle{display:grid;grid-template-columns:minmax(0,1fr) 28px;align-items:center;gap:0;min-height:36px;padding:0 2px 0 6px;cursor:pointer}
 .effect-toggle input[type=checkbox]{position:absolute;opacity:0;width:1px;height:1px}
-.effect-name{grid-column:1;grid-row:1;font-size:14px;line-height:1.35;font-weight:500;word-break:keep-all}
-.effect-action{grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;font-size:0}
-.effect-action:after{content:'−';display:grid;place-items:center;width:24px;height:24px;border:1px solid #454951;border-radius:6px;background:#292d34;color:#f5f2eb;font:400 20px/1 var(--font)}
+.effect-name{grid-column:1;grid-row:1;font-size:12px;line-height:1.3;font-weight:500;word-break:keep-all}
+html[lang=en] .effect-name{overflow-wrap:anywhere}
+.effect-action{grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:center;min-width:28px;min-height:36px;font-size:0}
+.effect-action:after{content:'−';display:grid;place-items:center;width:20px;height:20px;border:1px solid #454951;border-radius:6px;background:#292d34;color:#f5f2eb;font:400 20px/1 var(--font)}
 .is-off .effect-action:after{content:'+'}
 .effect-adjust,.effect-adjust:empty{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;min-height:44px;padding:0 12px}
 .effect-tile.is-off .effect-adjust{opacity:.4}
@@ -227,59 +228,59 @@ html[lang=en] .brand-sub { display: none; }
 .card-grip:focus-visible{outline-offset:-4px}
 .motion-suppressed .card-grip{opacity:.45}
 .card-details{position:absolute;left:0;right:0;top:0;pointer-events:none;color:var(--copy);font-size:12px}
-.card-details summary{margin-left:auto;pointer-events:auto;display:grid;place-items:center;width:44px;height:44px;cursor:pointer;list-style:none;border-radius:8px}
+.card-details summary{margin-left:auto;pointer-events:auto;display:grid;place-items:center;width:28px;height:32px;cursor:pointer;list-style:none;border-radius:8px}
 .card-details summary::-webkit-details-marker{display:none}
-.card-details summary svg{width:18px;height:18px;color:#939cab}
+.card-details summary svg{width:14px;height:14px;color:#939cab}
 .card-details summary:focus-visible{outline:2px solid #bed0ef;outline-offset:-4px}
 .card-details[open]{z-index:4}
 .card-details[open] summary svg{color:#f5f2eb}
-.card-details .effect-description{pointer-events:auto;position:absolute;left:8px;right:8px;top:40px;display:block;width:auto;overflow-wrap:anywhere;padding:12px;border:1px solid #484e5b;border-radius:8px;background:#242830;color:#e9edf3;line-height:1.65;font-size:13px;box-shadow:0 4px 16px #0006}
+.card-details .effect-description{pointer-events:auto;position:absolute;left:8px;right:8px;top:32px;max-height:168px;overflow:auto;display:block;width:auto;overflow-wrap:anywhere;padding:12px;border:1px solid #484e5b;border-radius:8px;background:#242830;color:#e9edf3;line-height:1.65;font-size:13px;box-shadow:0 4px 16px #0006}
 .is-dragging{opacity:.25}
-.drag-ghost{position:fixed;z-index:1000;left:0;top:0;width:160px;pointer-events:none;opacity:.92;box-shadow:0 8px 24px #0008;will-change:transform}
+.drag-ghost{position:fixed;z-index:1000;left:0;top:0;width:104px;pointer-events:none;opacity:.92;box-shadow:0 8px 24px #0008;will-change:transform}
 .drag-ghost .effect-adjust,.drag-ghost .card-details{display:none}
 @media(max-width:900px){.effect-panel{padding:20px}.play-area{position:sticky;top:0;z-index:5;height:34dvh;min-height:240px;max-height:340px;background:var(--bg)}.stage{min-height:180px}.play-footer{min-height:44px;padding:6px 12px}.touch-controls{bottom:8px}.dpad{transform:scale(.85);transform-origin:bottom left}.touch-attacks{transform:scale(.85);transform-origin:bottom right}}
-@media(max-width:520px){.effect-panel{padding:16px}.deck-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.effect-toggle{padding-left:8px}.effect-adjust,.effect-adjust:empty{padding:0 8px}.effect-name{font-size:14px}}
+@media(max-width:520px){.effect-panel{padding:16px}.deck-cards{grid-template-columns:repeat(auto-fill,104px);gap:8px}}
 
 /* Three equal choices inspired by Lucian UX/UI Prompt 047 (https://lucianlabs.dev/uxui-prompt/); original implementation. */
-.effect-adjust.effect-levels{display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));gap:0;margin:4px 8px 8px;padding:0;min-height:44px;border-radius:8px;background:#242933}
-.effect-level{min-width:44px;min-height:44px;padding:4px 0;border-radius:8px;background:transparent;color:#c4ccd8;font:400 14px/1.4 var(--font);white-space:nowrap}
+.effect-adjust.effect-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:2px 4px 4px;padding:0;min-height:32px;border-radius:8px;background:#242933}
+.effect-level{min-width:0;min-height:32px;padding:4px 0;border-radius:8px;background:transparent;color:#c4ccd8;font:400 12px/1.4 var(--font);white-space:nowrap}
 .effect-level:hover:not(:disabled){background:#343d4c;color:#fff}
 .effect-level[aria-checked=true]{background:#9ebbea;color:#14243c;font-weight:600}
 .effect-level[aria-checked=true]:hover:not(:disabled){background:#b1cbf3;color:#14243c}
 .effect-level:focus-visible{position:relative;outline:2px solid #f4e6b7;outline-offset:2px;z-index:1}
 .effect-value{display:block;margin-top:8px;color:#c5d6ef;font-size:12px;font-variant-numeric:tabular-nums}
-.effect-adjust:empty{min-height:56px}
+.effect-adjust:empty{min-height:38px}
 .deck-cards{overflow-anchor:none}
 .card-flight{position:fixed!important;z-index:1000;pointer-events:none!important;margin:0;overflow:hidden;box-shadow:0 12px 24px #0005;transform-origin:center;will-change:transform,opacity}
 .card-flight .card-details{display:none}
-@media(max-width:520px){.deck-cards{grid-template-columns:repeat(auto-fit,minmax(156px,1fr))}}
+
 @media(prefers-reduced-motion:reduce){.card-flight{display:none}}
 
 
 /* The collection is a browsing hand; the equipped deck remains a flat control grid. */
 .fan-help{font-size:13px;line-height:1.65;color:var(--muted);margin:0 0 8px}
-.card-fan{position:relative;display:block;height:310px;padding:0;isolation:isolate;overflow:hidden;overflow:clip}
+.card-fan{position:relative;display:block;height:174px;padding:0;isolation:isolate;overflow:hidden;overflow:clip}
 .card-fan[hidden],.fan-navigation[hidden],.fan-help[hidden]{display:none}
-.card-fan>.effect-tile{position:absolute;left:50%;top:24px;width:176px;height:190px;margin-left:-88px;padding-bottom:8px;z-index:var(--fan-depth);transform-origin:50% 100%;transform:translate(0,48px) rotate(0deg) scale(.85);transition:transform 480ms cubic-bezier(.2,.75,.2,1),opacity 240ms;transition-delay:var(--fan-delay);box-shadow:0 6px 16px #0005;background:#1a1d23;color:#d3dae6}
+.card-fan>.effect-tile{position:absolute;left:50%;top:12px;width:88px;height:100px;margin-left:-44px;padding-bottom:4px;z-index:var(--fan-depth);transform-origin:50% 100%;transform:translate(0,24px) rotate(0deg) scale(.85);transition:transform 480ms cubic-bezier(.2,.75,.2,1),opacity 240ms;transition-delay:var(--fan-delay);box-shadow:0 6px 16px #0005;background:#1a1d23;color:#d3dae6}
 .card-fan.fan-ready>.effect-tile{transform:translate(var(--fan-x),var(--fan-y)) rotate(var(--fan-angle)) scale(var(--fan-scale))}
 .card-fan>.effect-tile.fan-selected{background:#222936;color:#f5f2eb;border-color:#839cbe;box-shadow:0 10px 24px #0007}
 .card-fan>.effect-tile.fan-away{opacity:0;pointer-events:none}
 .card-fan>.effect-tile.is-dragging{opacity:.25}
-.card-fan .card-grip{height:126px}
-.card-fan .card-grip .effect-illustration{padding:14px 18px;opacity:1}
+.card-fan .card-grip{height:52px}
+.card-fan .card-grip .effect-illustration{padding:4px 6px;opacity:1}
 .card-fan .effect-adjust{display:none}
-.card-fan .effect-toggle{min-height:48px}
-.card-fan .effect-name{font-size:14px}
+.card-fan .effect-toggle{min-height:40px}
+.card-fan .effect-name{font-size:11px}
 .card-fan .effect-tile:not(.fan-selected) .effect-toggle,.card-fan .effect-tile:not(.fan-selected) .card-details{pointer-events:none}
 .card-fan .effect-tile:not(.fan-selected) .card-details{visibility:hidden}
-.card-fan .card-details .effect-description{font-size:12px;padding:8px;max-height:178px;overflow:auto}
+.card-fan .card-details .effect-description{font-size:12px;padding:8px;max-height:126px;overflow:auto}
 .fan-navigation{display:flex;align-items:center;justify-content:center;gap:20px;margin-top:0}
 .fan-navigation button{display:grid;place-items:center;width:44px;height:44px;border:1px solid #454951;border-radius:8px;background:transparent;color:var(--ink)}
 .fan-navigation button:hover:not(:disabled){background:#222936}
 .fan-navigation button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5}
 .fan-navigation span{min-width:56px;text-align:center;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .fan-reduced .card-fan>.effect-tile{transition:none}
-@media(max-width:520px){.card-fan{height:278px}.card-fan>.effect-tile{width:168px;margin-left:-84px;height:186px}.card-fan .card-grip{height:122px}}
+
 
 /* Optional explanation follows the same deck values, without replacing the controls. */
 .impact-study{margin:0 0 16px;border-block:1px solid var(--line)}

@@ -104,6 +104,7 @@
     }
     previousY = nextY;
   }, { passive: true });
+  window.addEventListener('penumbra-theme-paint', () => { cancelAnimationFrame(pending); draw(); });
   window.addEventListener('resize', resize, { passive: true });
   motion?.subscribe(value => { enabled = value; previousY = window.scrollY; resetTwinkle(); });
   document.addEventListener('visibilitychange', resetTwinkle);

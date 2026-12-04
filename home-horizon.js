@@ -12,6 +12,7 @@
   let enabled = motion ? motion.enabled : !matchMedia('(prefers-reduced-motion: reduce)').matches;
   let renderer, scene, camera, globe, atmosphere, light, day, observatory, meadow;
   let breezeTimer = 0, windTime = 0, lastWind = 0;
+  let paintTime = 0; // One arrival per page visit; scrolling and theme changes never restart it.
   let pending = 0, failed = false, width = 0, height = 0;
   const clamp = value => Math.max(0, Math.min(1, value));
   const smooth = value => { const t = clamp(value); return t * t * (3 - 2 * t); };
@@ -61,7 +62,7 @@
       // Keep a pale blue distance plane so the curved horizon remains legible in daylight.
       vec3 distantSoil=mix(uSky,vec3(.54,.65,.81),.32);
       soil=mix(distantSoil,soil,smoothstep(.015,.17,groundFacing));
-      gl_FragColor=vec4(mix(lit,soil,uGround),1.);`)
+      gl_FragColor=vec4(mix(lit,soil,uGround),mix(1.,smoothstep(.0,.018,groundFacing),uGround));`)
     .replace('}else{ gl_FragColor=vec4(vec3(max(lum,0.)),1.); }', `}else{
       float grains=noise3(normalize(vP)*120.0);
       float turf=fbm(normalize(vP)*95.0);
@@ -70,7 +71,7 @@
       float closeLight=mix(groundLight,.065,haze);
       lum=mix(lum*.20,closeLight,uGround);
       vec3 groundColor=vec3(max(lum,0.))*mix(vec3(1.),vec3(.997,1.,.996),uGround*.85);
-      gl_FragColor=vec4(groundColor,1.);
+      gl_FragColor=vec4(groundColor,mix(1.,smoothstep(.0,.015,groundFacing),uGround));
     }`);
 
   function buildObservatory() {
@@ -194,7 +195,7 @@
       day = { value:0 };
       globe = new T.Mesh(new T.SphereGeometry(1, window.innerWidth < 700 ? 160 : 256, 160), new T.ShaderMaterial({
         vertexShader:groundVertex, fragmentShader:groundFragment,
-        extensions:{derivatives:true},
+        extensions:{derivatives:true}, transparent:true,
         uniforms:{ uSky:{value:new T.Color('#dce5f3')}, uGround:{value:0}, uHeightScale:{value:1}, uRadius:{value:1}, uTime:{value:32}, uLight:light, uDay:day, uAtmo:{value:1},
           uPen:{value:.06}, uTurb:{value:0}, uBand:{value:1} }
       }));
@@ -207,12 +208,11 @@
       }));
       scene.add(globe, atmosphere);
       observatory = buildObservatory();
-      meadow = window.createPenumbraMeadow?.(T,renderer,scene);
-      landing.classList.add('has-planet-renderer');
+      meadow = window.createPenumbraMeadow?.(T,renderer,scene,observatory);
       return true;
     } catch (_) {
       renderer?.dispose(); renderer = null; failed = true;
-      return false; // The landing's CSS silhouette remains available without WebGL.
+      return false; // Keep the quiet mist placeholder when WebGL is unavailable.
     }
   }
   function draw() {
@@ -223,7 +223,7 @@
     const remaining = Math.max(0, document.documentElement.scrollHeight - window.scrollY - h);
     const distance = Math.max(h, about.offsetHeight + landing.offsetHeight);
     const progress = clamp(1 - remaining / distance);
-    if (!enabled || !progress || failed) { canvas.style.opacity = '0'; lastWind = 0; return; }
+    if (!progress || failed) { canvas.style.opacity = '0'; lastWind = 0; return; }
     if (!renderer && !initialise()) return;
     if (w !== width || h !== height) {
       width = w; height = h;
@@ -251,10 +251,11 @@
     globe.position.set(x, y, 0); atmosphere.position.copy(globe.position);
     const settlement = smooth((approach - .45) / .55);
     observatory.visible = settlement > .01;
-    const buildingScale = Math.min(2, Math.max(1.05, w / 620)) * (.55 + .45 * settlement);
+    // Reveal the station through pigment opacity, without scaling it up on arrival.
+    const buildingScale = Math.min(2, Math.max(1.05, w / 620));
     const baseX = w * .73 - w/2;
     const baseY = h/2 - apex - 42;
-    placeOnGround(observatory,baseX,baseY,buildingScale*settlement,radius,x,y);
+    placeOnGround(observatory,baseX,baseY,buildingScale,radius,x,y);
     // Match the low meadow viewpoint: show less roof and keep the facade level.
     observatory.rotation.x = Math.min(observatory.rotation.x,.09);
     observatory.rotation.z = 0;
@@ -279,22 +280,31 @@
       roof.metalness = isDay ? .12 : .42;
       observatory.userData.windowLight.color.setHex(isDay ? 0x477ab9 : 0xffc47c);
     }
-    atmosphere.visible = true;
+    atmosphere.visible = settlement < .98;
+    atmosphere.material.uniforms.uDens.value = .45 * (1-settlement);
     atmosphere.material.blending = isDay ? T.NormalBlending : T.AdditiveBlending;
     canvas.style.opacity = String(smooth(progress / .2));
     const now = performance.now();
-    windTime += lastWind ? Math.min(.1,(now-lastWind)/1000) : 0;
+    const dt = lastWind ? Math.min(.1,(now-lastWind)/1000) : 0;
+    if (enabled) windTime += dt;
+    const inView = settlement > .25 && apex < h-35;
+    if (!enabled) paintTime = 6;
+    else if (inView) paintTime = Math.min(6,paintTime+dt);
     lastWind = now;
     if (meadow) {
-      meadow.update({w,h,apex,radius,center:x+w/2,reveal:settlement,time:windTime,isDay});
+      meadow.update({w,h,apex,radius,center:x+w/2,reveal:settlement,time:windTime,isDay,paint:paintTime/5});
       meadow.render(camera);
       // A gentle 30 Hz breeze only while the actual meadow is on screen.
-      if (settlement > .05 && apex < h-24) breezeTimer = setTimeout(schedule,33);
+      if (enabled && settlement > .05 && apex < h-24) breezeTimer = setTimeout(schedule,33);
     } else renderer.render(scene,camera);
+    // Replace the placeholder only once the complete scene has rendered.
+    landing.classList.add('has-planet-renderer');
   }
   function schedule() {
     if (!pending && !document.hidden) pending = requestAnimationFrame(draw);
   }
+  // View Transition captures immediately after its update callback, before the next animation frame.
+  window.addEventListener('penumbra-theme-paint', () => { cancelAnimationFrame(pending); draw(); });
   window.addEventListener('scroll', schedule, {passive:true});
   window.addEventListener('resize', schedule, {passive:true});
   document.addEventListener('visibilitychange', () => {
