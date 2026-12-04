@@ -217,8 +217,9 @@
           if(uDay>.5) finalColor/=max(alpha,.001);
           // Dissolve the distant surface and its silhouette into the actual daytime sky.
           float distanceFade=smoothstep(-24.,48.,below);
-          // Retain the mist while letting the distant observatory silhouette read clearly.
-          float skyBlend=(1.-distanceFade)*.7*uDay*uReveal;
+          // Preserve the airy silhouette above the horizon; retain more ground tone below it.
+          float horizonMist=mix(.7,.44,smoothstep(-8.,18.,below));
+          float skyBlend=(1.-distanceFade)*horizonMist*uDay*uReveal;
           finalColor=mix(finalColor,uSky,skyBlend);
           gl_FragColor=vec4(finalColor,alpha*(1.-skyBlend));
         }`});

@@ -58,7 +58,9 @@
     .replace('gl_FragColor=vec4(lit,1.);', `
       float turf=fbm(normalize(vP)*95.0);
       vec3 soil=mix(vec3(.54,.65,.81),vec3(.61,.72,.86),turf);
-      soil=mix(uSky,soil,smoothstep(.015,.17,groundFacing));
+      // Keep a pale blue distance plane so the curved horizon remains legible in daylight.
+      vec3 distantSoil=mix(uSky,vec3(.54,.65,.81),.32);
+      soil=mix(distantSoil,soil,smoothstep(.015,.17,groundFacing));
       gl_FragColor=vec4(mix(lit,soil,uGround),1.);`)
     .replace('}else{ gl_FragColor=vec4(vec3(max(lum,0.)),1.); }', `}else{
       float grains=noise3(normalize(vP)*120.0);
