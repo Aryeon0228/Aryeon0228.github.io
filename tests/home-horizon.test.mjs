@@ -14,7 +14,13 @@ function harness({enabled=true, fail=false, meadow=false}={}) {
     copy(v) { return this.set(v.x,v.y,v.z); }
     normalize() { return this; }
   }
-  const THREE={Vector3,Vector2:Vector3,
+  class Colour {
+    constructor(value) { this.set(value); }
+    set(value) { this.value=value; return this; }
+    setHex(value) { this.value=value; return this; }
+  }
+  const THREE={Vector3,Vector2:Vector3,Color:Colour,
+    AdditiveBlending:'additive', NormalBlending:'normal', BackSide:'back',
     WebGLRenderer:class {
       constructor() { created++; if(fail) throw Error('WebGL unavailable'); }
       setClearColor() {} getPixelRatio(){return ratio;} setPixelRatio(v) { ratio=v; } setSize() {} dispose() {}
@@ -22,14 +28,17 @@ function harness({enabled=true, fail=false, meadow=false}={}) {
     },
     Scene:class { add() {} },
     Group:class { position=new Vector3(); rotation={}; scale={setScalar(v){this.value=v;}}; children=[];
+      userData={}; visible=true;
       constructor(){groups.push(this);} add(...items){this.children.push(...items);}},
     BoxGeometry:class {}, CylinderGeometry:class {}, PlaneGeometry:class {},
-    MeshStandardMaterial:class {constructor(o){Object.assign(this,o);}},
-    MeshBasicMaterial:class {constructor(o){Object.assign(this,o);}},
+    // The station tints itself by day, so colours must behave like THREE.Color.
+    MeshStandardMaterial:class {constructor(o){Object.assign(this,o);this.color=new Colour(o?.color);this.emissive=new Colour(o?.emissive);}},
+    MeshBasicMaterial:class {constructor(o){Object.assign(this,o);this.color=new Colour(o?.color);}},
     HemisphereLight:class {}, DirectionalLight:class {position=new Vector3();},
     OrthographicCamera:class { position=new Vector3(); updateProjectionMatrix() {} },
     SphereGeometry:class {}, ShaderMaterial:class { constructor(o) { Object.assign(this,o); } },
     Mesh:class { position=new Vector3(); rotation={}; scale={setScalar(v){ this.value=v; }};
+      userData={}; visible=true;
       constructor(g,m) { this.material=m; meshes.push(this); }
     }
   };
@@ -47,9 +56,10 @@ function harness({enabled=true, fail=false, meadow=false}={}) {
   Object.assign(document,{hidden:false,body:{},documentElement:{scrollHeight:10000,dataset:{}},
     getElementById:id=>id==='about'?about:canvas,querySelector:()=>landing});
   vm.runInNewContext(source,{window,document,performance:{now:()=>1000},
+    getComputedStyle:()=>({getPropertyValue:()=>''}),
     setTimeout(fn){timers.set(++seq,fn);return seq;},clearTimeout(id){timers.delete(id);},MutationObserver:class {observe(){}},
     requestAnimationFrame(fn){frames.set(++seq,fn);return seq;},cancelAnimationFrame(id){frames.delete(id);}});
-  return {window,document,canvas,frames,timers,meadowFrames,meshes,groups,classes,created:()=>created,draws:()=>draws,ratio:()=>ratio,
+  return {THREE,window,document,canvas,frames,timers,meadowFrames,meshes,groups,classes,created:()=>created,draws:()=>draws,ratio:()=>ratio,
     flush(){for(const [id,fn] of [...frames]){frames.delete(id);fn();}},
     scroll(y){window.scrollY=y;window.dispatchEvent(new Event('scroll'));},
     contact(v){contactBottom=v;},motion(v){change(v);}};
@@ -78,11 +88,15 @@ test('approach enlarges the same sphere and reverses deterministically; its oute
   h.scroll(8400); h.flush(); assert.equal(globe.scale.value,early);
   assert.equal(globe.material.uniforms.uGround.value,earlyDetail);
 });
-test('motion off uses the static landing; hidden tabs do not render and mobile caps resolution',()=>{
-  const h=harness({enabled:false}); h.scroll(9200); h.flush(); assert.equal(h.created(),0);
+// Reduced motion keeps the artwork and drops the animation: the arrival is painted
+// straight to its finished state in one frame, with nothing queued after it.
+test('motion off paints the arrival in one frame; hidden tabs do not render and mobile caps resolution',()=>{
+  const h=harness({enabled:false}); h.scroll(9200); h.flush();
+  assert.equal(h.created(),1); assert.equal(h.draws(),1);
+  assert.ok(h.classes.has('has-planet-renderer'));
+  assert.equal(h.frames.size,0);
   h.window.innerWidth=390; h.motion(true); h.flush(); assert.equal(h.ratio(),1);
-  h.motion(false); h.flush(); assert.equal(h.canvas.style.opacity,'0');
-  h.motion(true); h.document.hidden=true; h.document.dispatchEvent(new Event('visibilitychange'));
+  h.document.hidden=true; h.document.dispatchEvent(new Event('visibilitychange'));
   assert.equal(h.frames.size,0);
   const draws=h.draws(); h.scroll(9000); assert.equal(h.draws(),draws);
   h.document.hidden=false; h.document.dispatchEvent(new Event('visibilitychange')); h.flush();
@@ -119,4 +133,15 @@ test('breeze runs only over the visible meadow and stops offscreen, hidden, or w
   h.motion(true);h.flush();assert.equal(h.timers.size,1);
   h.document.hidden=true;h.document.dispatchEvent(new Event('visibilitychange'));
   assert.equal(h.timers.size,0);assert.equal(h.frames.size,0);
+});
+
+// initialise() catches its own errors so the page can fall back when WebGL is missing.
+// That also hides a stale mock: one absent class reads as "WebGL unavailable" and every
+// assertion about the scene quietly stops testing anything. Name the gap instead.
+test('the fake THREE covers every member the module uses',()=>{
+  const {THREE}=harness();
+  const used=[...new Set(source.match(/\bT\.[A-Z][A-Za-z0-9_]*/g)||[])].map(ref=>ref.slice(2));
+  assert.ok(used.length>10, 'expected to find the module’s THREE usage');
+  const missing=used.filter(name=>!(name in THREE));
+  assert.deepEqual(missing,[], `add these to the THREE mock above: ${missing.join(', ')}`);
 });
