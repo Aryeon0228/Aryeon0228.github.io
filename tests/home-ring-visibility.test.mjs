@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import * as THREE from '../vendor/three/build/three.module.js';
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../home-scene.js', import.meta.url), 'utf8');
 const passSource = html.slice(html.indexOf('  function renderPass(material, dustMat, target, clearHex){'), html.indexOf('  // Where the planet sits on screen'));
 
 function harness() {

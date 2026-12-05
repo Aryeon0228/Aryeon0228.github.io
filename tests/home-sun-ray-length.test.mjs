@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import * as THREE from '../vendor/three/build/three.module.js';
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../home-scene.js', import.meta.url), 'utf8');
 const source = html.slice(html.indexOf('  function sunRayLength('), html.indexOf('  function updateSun(dt)'));
 const state = {THREE};
 vm.createContext(state); vm.runInContext(source, state);
