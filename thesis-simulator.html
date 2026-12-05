@@ -7,7 +7,7 @@
     <link rel="icon" type="image/png" href="assets/penumbra.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap"><link rel="stylesheet" href="fonts-kr.css?v=8440c31b0d41">
     <link rel="stylesheet" href="thesis-simulator.css?v=ba872c72107c">
 </head>
 <body>
@@ -60,6 +60,7 @@
                             <option value="studio">🏢 Studio</option>
                             <option value="outdoor">🌳 Outdoor</option>
                         </select>
+                        <p class="env-status" id="envStatus" role="status" hidden></p>
                     </div>
                 </div>
             </div>
@@ -552,8 +553,8 @@
     <script type="importmap">
     {
         "imports": {
-            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            "three": "./vendor/three/build/three.module.js",
+            "three/addons/": "./vendor/three/examples/jsm/"
         }
     }
     </script>

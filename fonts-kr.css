@@ -1,0 +1,52 @@
+/* IBM Plex Sans KR — 자체 호스팅 서브셋
+ *
+ * 사이트에서 실제로 쓰는 한글 882자만 담았다. 생성은 tools/build-korean-font.sh.
+ * 문구를 추가해 새로운 글자가 생기면 그 스크립트를 다시 돌려야 한다.
+ *
+ * Google Fonts에서 불러올 때는 한글이 유니코드 범위별로 쪼개져 있어
+ * 홈 한 장에 폰트 파일 42개와 @font-face 470블록이 따라왔다.
+ *
+ * unicode-range를 걸지 않은 것은 의도한 것이다. 폰트 스택에서 이 글꼴이
+ * 'IBM Plex Sans'보다 앞에 있어 라틴 문자까지 담당하므로, 범위를 한글로
+ * 좁히면 라틴 자소만 다른 글꼴로 넘어가 렌더링이 달라진다.
+ */
+
+@font-face {
+  font-family: 'IBM Plex Sans KR';
+  font-style: normal;
+  font-weight: 200;
+  font-display: swap;
+  src: url('assets/fonts/ibm-plex-sans-kr-200.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans KR';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('assets/fonts/ibm-plex-sans-kr-300.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans KR';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('assets/fonts/ibm-plex-sans-kr-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans KR';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('assets/fonts/ibm-plex-sans-kr-500.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans KR';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('assets/fonts/ibm-plex-sans-kr-600.woff2') format('woff2');
+}
