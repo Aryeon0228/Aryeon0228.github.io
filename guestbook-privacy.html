@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>방명록 개인정보 처리방침 · Studio Penumbra</title>
+<link rel="stylesheet" href="fonts-kr.css?v=74c389f66734">
+<script>
+try {document.documentElement.dataset.theme=localStorage.getItem('penumbra-theme')} catch {}
+</script>
+<style>
+:root{color-scheme:dark;--ink:#f3f4f7;--text:#c2c6cf;--line:#373940;background:#090a0c;color:var(--ink);font:400 16px/1.8 'IBM Plex Sans KR',sans-serif}
+:root[data-theme=day]{color-scheme:light;--ink:#202d49;--text:#374b6a;--line:#b8c6df;background:#e6edf9}
+body{max-width:43rem;margin:0 auto;padding:0 clamp(20px,5vw,52px) 6rem;word-break:keep-all;overflow-wrap:anywhere}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:1rem 0;border-bottom:1px solid var(--line)}
+a{color:inherit;text-underline-offset:.24em}nav a{display:inline-flex;align-items:center;min-height:44px;font-size:.94rem}
+h1,h2{font-weight:500;line-height:1.35;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(1.75rem,4vw,2.5rem);margin:2.8rem 0 .6rem}h2{font-size:1.22rem;margin:2.2rem 0 .55rem}
+p{margin:.5rem 0;color:var(--text)}strong{color:var(--ink);font-weight:600}
+time{font-size:.9rem;color:var(--text)}header{padding-bottom:1.4rem;border-bottom:1px solid var(--line)}header p{margin-top:1.3rem}
+</style>
+</head>
+<body>
+<nav><a href="./#guestbook" id="back">← 관측소 방명록</a><a href="#en" id="switch" lang="en">English</a></nav>
+<main>
+<article lang="ko">
+<header><h1>방명록 개인정보 처리방침</h1><time datetime="2026-12-06">2026년 12월 6일 시행</time>
+<p>Studio Penumbra는 관측소 방명록을 운영합니다. 글을 남기면 <strong>IP 주소와 글 원본을 작성 시점부터 90일간</strong> 비공개로 보관합니다. 공개 글을 지워도 이 기간은 달라지지 않습니다.</p></header>
+<h2>방명록에 공개되는 정보</h2>
+<p>닉네임, 글, 작성 시각과 선택한 픽셀 그림을 누구나 볼 수 있습니다. 공개 글은 삭제하거나 방명록 운영을 마칠 때까지 남습니다. 연락처나 다른 사람의 개인정보는 적지 마세요.</p>
+<h2>비공개 기록과 파기</h2>
+<p>악성 게시물 신고와 법적 분쟁에 대응하기 위해 글 번호, 닉네임, 글, 그림, 작성 시각, 접속 IP 원문, 동의 내역과 안내문 버전을 암호화합니다. 관리 권한이 있는 운영자만 확인할 수 있습니다. 작성 후 90일이 지나면 매분 실행하는 자동 작업이 만료된 기록을 삭제합니다.</p>
+<p>도배를 막기 위해 IP를 매일 다른 키로 변환한 값과 등록 횟수, 마지막 등록 시각을 별도로 저장합니다. 같은 IP에서 1분에 한 번, 하루 8개까지 쓸 수 있습니다. 날짜가 바뀌고 마지막 등록 후 1분이 지나면 자동으로 지웁니다. 날짜는 세계 표준시(UTC)를 따릅니다.</p>
+<h2>글을 지우는 방법</h2>
+<p>글을 쓴 브라우저에 글마다 삭제 키를 저장하고 서버에는 키의 해시값만 남깁니다. ‘내 글 삭제’를 누르면 공개 글과 해당 키를 지웁니다. 브라우저 데이터를 지우거나 다른 기기를 쓰면 직접 삭제하기 어려울 수 있습니다. 이때는 아래 연락처로 문의해 주세요.</p>
+<h2>국외 이전과 처리 위탁</h2>
+<p><strong>수탁사</strong> Supabase Pte. Ltd. (싱가포르) · <a href="mailto:privacy@supabase.io">privacy@supabase.io</a></p>
+<p>방명록을 읽거나 글을 등록·삭제할 때 HTTPS로 인도 뭄바이 서버에 요청을 보냅니다. 읽을 때도 접속 IP 등 통신 정보가 전달됩니다. 읽기만 하면 위의 90일 보관 기록은 만들지 않습니다.</p>
+<p>글을 남길 때 위의 게시물 정보와 IP, 동의 내역, 삭제 키를 전송합니다. 삭제할 때는 글 번호와 삭제 키를 보냅니다. 수탁사는 방명록 표시, 저장, 삭제, 도배 방지와 분쟁 대응을 위해 각 정보를 위 기간 동안 처리합니다.</p>
+<p>Supabase는 운영 로그를 유럽연합(EU)에 보관하며, 기술 지원이 필요한 경우 미국 Supabase, Inc.가 일부 정보를 처리할 수 있습니다. 서비스 로그와 복구용 백업에는 <a href="https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq" rel="noreferrer">Supabase의 별도 보관 기준</a>이 적용됩니다.</p>
+<h2>동의와 거부</h2>
+<p>만 14세 이상만 글을 남길 수 있습니다. 생년월일은 받지 않습니다. 수집·이용이나 국외 이전에 동의하지 않으면 해당 항목을 선택하지 않고 작성을 취소할 수 있습니다. 글을 남길 수 없지만 읽기는 가능합니다. Supabase로 접속 정보를 보내지 않으려면 방명록 읽기와 등록·삭제를 이용하지 마세요.</p>
+<h2>권리 행사와 문의</h2>
+<p>본인 또는 대리인은 열람, 정정, 삭제, 처리 정지, 동의 철회를 요청할 수 있습니다. 게시물과 요청 권한을 확인한 뒤 처리하고 결과를 알려드립니다. 법적 근거가 있거나 별도 동의를 받은 경우에만 비공개 기록을 수사기관 등 제3자에게 제공합니다.</p>
+<p>개인정보 보호책임자 · Studio Penumbra 김소연<br><a href="mailto:cloudysnowyday@gmail.com">cloudysnowyday@gmail.com</a></p>
+</article>
+<article lang="en" hidden>
+<header><h1>Guestbook privacy policy</h1><time datetime="2026-12-06">Effective December 6, 2026</time>
+<p>Studio Penumbra runs the Observatory guestbook. We keep a private, encrypted copy of <strong>your IP address and original note for 90 days from posting</strong>. Deleting the public note does not change that period.</p></header>
+<h2>What visitors can see</h2>
+<p>Anyone can see your nickname, note, posting time and optional pixel drawing until the post is deleted or the guestbook closes. Please leave out contact details and other people’s personal information.</p>
+<h2>Private records and deletion</h2>
+<p>To handle abuse reports and legal disputes, we encrypt the note ID, nickname, message, drawing, posting time, original IP address, consent choices and notice version. Access is restricted to authorized administrators. A job runs every minute to delete records once they reach 90 days.</p>
+<p>To limit spam, we store a keyed hash of your IP using a different key each day, the latest posting time and a count. Each IP can post once a minute and eight times per UTC day. We clear these records after midnight UTC once a minute has passed since the last post.</p>
+<h2>Removing your note</h2>
+<p>Your browser saves a separate deletion key for each note. The server stores only its hash. “Delete my note” removes the public note and its key. Contact us if you cleared browser data or switched devices and can no longer delete your note.</p>
+<h2>International transfers and hosting</h2>
+<p><strong>Processor</strong> Supabase Pte. Ltd. (Singapore) · <a href="mailto:privacy@supabase.io">privacy@supabase.io</a></p>
+<p>Reading, posting or deleting sends an HTTPS request to Mumbai, India. Reading transmits connection data including your IP, without creating a 90-day record.</p>
+<p>Posting sends the note details, IP, consent choices and deletion key. Deleting sends the note ID and key. Supabase processes these data for the periods above to host, display and remove notes, limit spam and handle disputes.</p>
+<p>Supabase stores operational logs in the EU. Supabase, Inc. in the United States may process data for technical support when needed. Logs and recovery backups follow <a href="https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq" rel="noreferrer">Supabase’s own retention terms</a>.</p>
+<h2>Your choices</h2>
+<p>You must be at least 14 to post. We do not ask for your date of birth. To decline collection or international transfer, leave the relevant box unchecked and cancel. You can still read notes. To avoid sending connection data to Supabase, skip reading, posting and deleting notes.</p>
+<h2>Requests and contact</h2>
+<p>You or your representative may request access, correction, deletion or restriction of processing, or withdraw consent. We check your authority to make the request and let you know the outcome. We share private records with third parties such as investigators only with a legal basis or separate consent.</p>
+<p>Privacy contact · Soyoun Kim, Studio Penumbra<br><a href="mailto:cloudysnowyday@gmail.com">cloudysnowyday@gmail.com</a></p>
+</article>
+</main>
+<script>
+function showPolicy(){
+  const en=location.hash==='#en', lang=en?'en':'ko';
+  document.documentElement.lang=lang;
+  for(const section of document.querySelectorAll('article')) section.hidden=section.lang!==lang;
+  document.title=document.querySelector('article:not([hidden]) h1').textContent+' · Studio Penumbra';
+  const link=document.getElementById('switch');
+  link.lang=en?'ko':'en';link.href='#'+link.lang;link.textContent=en?'한국어':'English';
+  document.getElementById('back').textContent=en?'← Observatory guestbook':'← 관측소 방명록';
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',showPolicy);showPolicy();
+</script>
+</body></html>

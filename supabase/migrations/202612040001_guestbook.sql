@@ -1,14 +1,14 @@
 -- Observatory guestbook. Run once in the selected Supabase project's SQL editor.
 -- Public readers see only the note, never its anonymous account identifier.
 begin;
-create schema if not exists guestbook_private;
+create schema guestbook_private;
 revoke all on schema guestbook_private from public, anon, authenticated;
 
 create table public.guestbook_entries (
   id bigint generated always as identity primary key,
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
-  name text not null check (char_length(btrim(name)) between 1 and 20),
-  message text not null check (char_length(btrim(message)) between 1 and 160),
+  name text not null check (char_length(btrim(name)) between 1 and 20 and name ~ '[^[:space:]]'),
+  message text not null check (char_length(btrim(message)) between 1 and 160 and message ~ '[^[:space:]]'),
   pixels integer[] not null default '{}' check (
     cardinality(pixels) <= 64 and (cardinality(pixels) = 0 or array_ndims(pixels) = 1)
     and 0 <= all(pixels) and 63 >= all(pixels) and array_position(pixels, null) is null
@@ -23,6 +23,8 @@ create table guestbook_private.post_limits (
   count integer not null
 );
 
+alter table guestbook_private.post_limits enable row level security;
+revoke all on guestbook_private.post_limits from public, anon, authenticated;
 alter table public.guestbook_entries enable row level security;
 revoke all on public.guestbook_entries from anon, authenticated;
 grant select(id, name, message, pixels, created_at) on public.guestbook_entries to anon, authenticated;

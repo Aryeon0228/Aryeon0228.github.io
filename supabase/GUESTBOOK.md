@@ -1,20 +1,34 @@
-# 관측소 방명록 연결
+# 관측소 방명록
 
-홈페이지는 기존 GitHub Pages를 그대로 사용합니다. Supabase에 방명록 데이터만 저장합니다.
+GitHub Pages에서 Supabase Data API에 직접 연결합니다. 회원가입, 익명 계정, CAPTCHA를 사용하지 않습니다.
 
-1. 사용할 프로젝트의 SQL Editor에서 `migrations/202612040001_guestbook.sql`을 한 번 실행합니다. 기존 테이블을 지우지 않습니다. 같은 이름의 테이블이 있으면 작업을 멈추고 기존 구조부터 확인합니다.
-2. Authentication 설정에서 익명 로그인을 허용합니다. 방문자에게 회원가입 화면을 띄우지 않고, 작성자만 자기 글을 삭제할 수 있게 합니다.
-3. 공개 운영 전 Authentication의 CAPTCHA 보호를 켜고 Cloudflare Turnstile 키를 연결합니다. 허용 호스트에 실제 홈페이지 도메인을 넣습니다. Turnstile 비밀 키는 Supabase 설정에만 넣습니다.
-4. `guestbook-config.js`에 프로젝트 URL, Publishable key, Turnstile의 공개 site key를 입력합니다. service_role·secret 키는 홈페이지 파일에 넣지 않습니다.
-5. 두 개의 서로 다른 브라우저에서 글 공유를 확인하고, 다른 방문자의 글은 삭제할 수 없는지 확인한 뒤 홈페이지를 배포합니다.
+## 설치와 확인
 
-등록은 한 계정당 60초에 한 번, UTC 기준 하루 8개로 제한됩니다. 익명 계정을 새로 만드는 도배는 CAPTCHA와 Supabase의 인증 요청 제한이 함께 막아야 합니다. 관리자 삭제는 Supabase Table Editor의 `guestbook_entries`에서 할 수 있습니다.
+1. 새 프로젝트에서는 pgcrypto가 extensions 스키마에 있는지 확인합니다. SQL Editor에서 migrations/202612040001_guestbook.sql, migrations/202612060001_guestbook_ip.sql, migrations/202612060002_guestbook_retention.sql을 순서대로 한 번씩 실행합니다. Vault와 pg_cron이 필요합니다. 기존 프로젝트에는 세 파일 모두 적용했습니다. 다시 실행하지 않습니다.
+2. guestbook-config.js에 프로젝트 URL과 공개 키만 넣습니다. enabled가 false이면 로컬에서만 미리보기를 제공합니다. true일 때는 로컬에서도 실제 서버에 연결합니다.
+3. 공용 키로 공개 글만 조회되는지 확인합니다. 비공개 테스트 환경에서 연속 등록 거부와 다른 브라우저의 삭제 거부, 작성 브라우저의 삭제 성공을 확인합니다.
 
-글과 그림만 공개 조회됩니다. 사용자 식별자와 등록 제한 기록은 공개 조회를 차단합니다. 방문자 텍스트는 HTML로 해석하지 않습니다. 자기 글 삭제 권한은 해당 브라우저에 저장한 익명 로그인에 연결됩니다. 브라우저 데이터를 지우면 직접 삭제 권한을 잃을 수 있습니다.
+## 저장과 삭제
 
-URL/공개 키가 비어 있으면 localhost에서만 브라우저 저장 미리보기로 작동합니다. 실제 도메인에서는 작성 버튼을 숨기고 준비 중이라고 표시합니다. 연결 실패를 로컬 저장 성공으로 바꾸지 않습니다.
+방문자는 guestbook_post로 글을 남기고 guestbook_remove로 삭제합니다. 글마다 브라우저가 임의의 256비트 삭제 키를 생성합니다. 서버는 비공개 테이블에 키의 SHA-256 해시만 저장합니다. 브라우저 데이터를 지우면 직접 삭제할 수 없습니다. 관리자는 Table Editor의 guestbook_entries에서 삭제할 수 있습니다.
 
-공식 참고:
-- https://supabase.com/docs/guides/auth/auth-anonymous
-- https://supabase.com/docs/guides/auth/auth-captcha
-- https://supabase.com/docs/guides/database/postgres/row-level-security
+## 도배 방지
+
+Supabase로 들어오는 CF-Connecting-IP를 사용합니다. 헤더가 없으면 등록을 거부합니다. 다른 프록시로 이전하면 신뢰할 수 있는 헤더가 전달되는지 다시 확인합니다. 같은 IP에서 60초에 한 번, UTC 기준 하루 8개까지 허용합니다. 공유망에서는 제한을 함께 쓰며 IP가 바뀌면 별도 집계됩니다.
+
+공개 글에는 IP를 기록하지 않습니다. 비공개 제한 테이블에는 매일 다른 비밀 키로 계산한 HMAC 값과 시간, 날짜, 횟수를 저장합니다. 자정 직후에도 60초 제한이 이어지도록 전날 기록은 제한 시간이 지난 후 다음 정상 등록 시 정리합니다. 예약 작업도 매분 같은 기록을 정리합니다. 인프라 접속 로그는 별도입니다.
+
+## 비공개 기록
+
+게시 시점부터 2,160시간 동안 원본 IP, 게시물과 동의 기록을 암호화합니다. 공개 글을 지워도 만료일은 바뀌지 않습니다. 이후 매분 실행하는 guestbook-private-expiry-v1이 만료된 기록을 지웁니다. 프로젝트 중지나 장애 시 복구 직후 실행 상태와 미처리 기록을 확인합니다. 예약 작업 이력은 Supabase Cron에서 확인합니다.
+
+사건 대응 시 관리자만 SQL Editor에서 아래 123을 해당 글 번호로 바꿔 조회합니다. 결과를 공개 저장소, 일반 로그, 채팅에 올리지 마세요.
+
+```sql
+select extensions.pgp_sym_decrypt(e.ciphertext,
+  (select v.decrypted_secret from vault.decrypted_secrets v where v.name='guestbook_retention_v1'))::jsonb
+from guestbook_private.evidence e
+where e.entry_id = 123 and e.expires_at > now();
+```
+
+보관 기간이나 처리 목적을 바꾸면 처리방침과 작성 안내, 프런트엔드와 SQL의 동의 버전을 함께 갱신합니다. 기존 기록은 소급해 연장하지 않습니다.

@@ -1,5 +1,5 @@
 const LOCAL_KEY = 'penumbra-guestbook-preview-v1';
-const SESSION_KEY = 'penumbra-guestbook-session-v1';
+const NOTICE_VERSION = '2026-12-06';
 export const LIMITS = Object.freeze({ name: 20, message: 160 });
 export function validateEntry(value) {
   const name = String(value.name || '').trim();
@@ -11,16 +11,13 @@ export function validateEntry(value) {
   return { name, message, pixels: [...new Set(pixels)].sort((a,b) => a-b) };
 }
 export function createStore(config, localPreview) {
-  const connected = /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(config.url || '') && Boolean(config.publishableKey);
+  const connected = config.enabled !== false && /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(config.url || '') && Boolean(config.publishableKey);
   const mode = connected ? 'shared' : localPreview ? 'preview' : 'unavailable';
-  let session = null;
-  try { session = JSON.parse(localStorage.getItem(SESSION_KEY)); } catch {}
   const base = (config.url || '').replace(/\/$/, '');
-  async function request(path, options = {}, token) {
+  async function request(path, options = {}) {
     const response = await fetch(base + path, {
       ...options, signal: AbortSignal.timeout(15000),
-      headers: { apikey: config.publishableKey, 'Content-Type': 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}), ...options.headers }
+      headers: { apikey: config.publishableKey, 'Content-Type': 'application/json' }
     });
     if (!response.ok) {
       const body = await response.json().catch(() => ({}));
@@ -30,18 +27,23 @@ export function createStore(config, localPreview) {
     }
     return response.status === 204 ? null : response.json();
   }
-  async function identity(captchaToken) {
-    if (session?.access_token && session.expires_at * 1000 > Date.now() + 60000) return session;
-    if (session?.refresh_token) {
-      try { session = await request('/auth/v1/token?grant_type=refresh_token', {method:'POST', body:JSON.stringify({refresh_token:session.refresh_token})}); }
-      catch (error) { if ([400,401].includes(error.status)) { session=null; try { localStorage.removeItem(SESSION_KEY); } catch {} } throw error; }
-    } else {
-      session = await request('/auth/v1/signup', {method:'POST', body:JSON.stringify({ gotrue_meta_security: {captcha_token:captchaToken} })});
-    }
-    if (!session.access_token || !session.user?.id) throw new Error('network');
-    session.expires_at ||= Math.floor(Date.now()/1000) + session.expires_in;
-    try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch {}
-    return session;
+  // Each note has a separate deletion secret. Never send it when listing notes.
+  const memory = new Map();
+  const tokenKey = id => `penumbra-guestbook-delete-v1:${base}:${id}`;
+  function tokenFor(id) {
+    if (memory.has(id)) return memory.get(id);
+    try {
+      const token = localStorage.getItem(tokenKey(id));
+      if (/^[a-f0-9]{64}$/.test(token)) return token;
+    } catch { /* This browser may block persistent storage. */ }
+  }
+  function publicEntry(row) {
+    const id = String(row.id);
+    if (!/^[1-9][0-9]*$/.test(id)) throw new Error('network');
+    return {...validateEntry(row), id, created_at:String(row.created_at), own:Boolean(tokenFor(id))};
+  }
+  function rpc(name, body) {
+    return request('/rest/v1/rpc/' + name, {method:'POST',body:JSON.stringify(body)});
   }
   function localEntries() {
     try {
@@ -57,16 +59,25 @@ export function createStore(config, localPreview) {
     async list(before) {
       if (mode === 'preview') return { rows:localEntries(), more:false };
       if (mode === 'unavailable') return { rows:[], more:false };
-      const rows = await request('/rest/v1/guestbook_entries?select=id,name,message,pixels,created_at&order=id.desc&limit=20' + (before ? `&id=lt.${encodeURIComponent(before)}` : ''));
-      let owned = [];
-      if (session?.user?.id) {
-        try { const auth = await identity();
-          owned = await request('/rest/v1/rpc/guestbook_owned_ids', {method:'POST',body:'{}'}, auth.access_token);
-        } catch { /* Public reading remains available when an old anonymous session expires. */ }
+      let cursor = before;
+      for (;;) {
+        const batch = await request('/rest/v1/guestbook_entries?select=id,name,message,pixels,created_at&order=id.desc&limit=20' + (cursor ? `&id=lt.${encodeURIComponent(cursor)}` : ''));
+        if (!Array.isArray(batch)) throw new Error('network');
+        const rows = [];
+        let lastId;
+        for (const row of batch) {
+          const id = String(row?.id);
+          if (!/^[1-9][0-9]*$/.test(id) || (cursor && BigInt(id) >= BigInt(cursor))) continue;
+          lastId = id;
+          try { rows.push(publicEntry(row)); } catch { /* Skip just this malformed note. */ }
+        }
+        const more = batch.length === 20 && lastId !== undefined;
+        if (rows.length || !more) return {rows, more};
+        // Even a page of invalid notes has database IDs. Only advance to older IDs.
+        cursor = lastId;
       }
-      return {rows:rows.map(row => ({...validateEntry(row),id:String(row.id),created_at:row.created_at,own:owned.map(String).includes(String(row.id))})),more:rows.length===20};
     },
-    async add(value, captchaToken) {
+    async add(value, consent) {
       const entry = validateEntry(value);
       if (mode === 'unavailable') throw new Error('unavailable');
       if (mode === 'preview') {
@@ -74,11 +85,17 @@ export function createStore(config, localPreview) {
         localStorage.setItem(LOCAL_KEY, JSON.stringify([row,...localEntries()].slice(0,100)));
         return row;
       }
-      const auth = await identity(captchaToken);
-      const rows = await request('/rest/v1/guestbook_entries?select=id,name,message,pixels,created_at', {
-        method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(entry)
-      }, auth.access_token);
-      return {...rows[0], id:String(rows[0].id), own:true};
+      if (consent?.collect !== true || consent.transfer !== true || consent.age !== true) throw new Error('consent');
+      const token = Array.from(crypto.getRandomValues(new Uint8Array(32)), n => n.toString(16).padStart(2,'0')).join('');
+      const rows = await rpc('guestbook_post', {
+        p_name:entry.name, p_message:entry.message, p_pixels:entry.pixels, p_token:token,
+        p_notice:NOTICE_VERSION, p_collect:consent.collect, p_transfer:consent.transfer, p_age:consent.age
+      });
+      if (!Array.isArray(rows) || rows.length !== 1) throw new Error('network');
+      const row = publicEntry(rows[0]);
+      try { localStorage.setItem(tokenKey(row.id), token); }
+      catch { memory.set(row.id, token); }
+      return {...row, own:true, temporary:memory.has(row.id)};
     },
     async remove(id) {
       if (mode === 'preview') {
@@ -86,9 +103,12 @@ export function createStore(config, localPreview) {
         return;
       }
       if (mode !== 'shared') throw new Error('unavailable');
-      const auth = await identity();
-      const removed = await request('/rest/v1/guestbook_entries?select=id&id=eq.' + encodeURIComponent(id), {method:'DELETE',headers:{Prefer:'return=representation'}}, auth.access_token);
-      if (!Array.isArray(removed) || removed.length !== 1) throw new Error('network');
+      const token = tokenFor(String(id));
+      if (!token) throw new Error('unavailable');
+      const removed = await rpc('guestbook_remove', {p_id:String(id),p_token:token});
+      if (removed !== true) throw new Error('network');
+      memory.delete(String(id));
+      try { localStorage.removeItem(tokenKey(id)); } catch { /* Already deleted on the server. */ }
     }
   };
 }
