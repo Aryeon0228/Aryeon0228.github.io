@@ -5,7 +5,7 @@ import vm from 'node:vm';
 const source = readFileSync(new URL('../home-horizon.js', import.meta.url), 'utf8');
 function harness({enabled=true, fail=false, meadow=false, guestbookBottom=null}={}) {
   const window=new EventTarget(), document=new EventTarget(), canvas=new EventTarget();
-  const timers=new Map(), meadowFrames=[];
+  const timers=new Map(), meadowFrames=[], brushes=[];
   const frames=new Map(), meshes=[], groups=[], classes=new Set();
   let seq=0, created=0, draws=0, ratio=0, contactBottom=400, change;
   class Vector3 {
@@ -53,6 +53,7 @@ function harness({enabled=true, fail=false, meadow=false, guestbookBottom=null}=
     penumbraMotion:{enabled,subscribe(fn){change=fn;}}
   });
   if(meadow) window.createPenumbraMeadow=(T,renderer,scene)=>({
+    brush(from,to){brushes.push([from.x,to.x]);},
     update(value){meadowFrames.push(value);},render(camera){renderer.render(scene,camera);}
   });
   Object.assign(document,{hidden:false,body:{},documentElement:{scrollHeight:10000,dataset:{}},
@@ -61,7 +62,7 @@ function harness({enabled=true, fail=false, meadow=false, guestbookBottom=null}=
     getComputedStyle:()=>({getPropertyValue:()=>''}),
     setTimeout(fn){timers.set(++seq,fn);return seq;},clearTimeout(id){timers.delete(id);},MutationObserver:class {observe(){}},
     requestAnimationFrame(fn){frames.set(++seq,fn);return seq;},cancelAnimationFrame(id){frames.delete(id);}});
-  return {THREE,window,document,canvas,frames,timers,meadowFrames,meshes,groups,classes,created:()=>created,draws:()=>draws,ratio:()=>ratio,
+  return {THREE,window,document,canvas,frames,timers,meadowFrames,brushes,meshes,groups,classes,created:()=>created,draws:()=>draws,ratio:()=>ratio,
     flush(){for(const [id,fn] of [...frames]){frames.delete(id);fn();}},
     scroll(y){window.scrollY=y;window.dispatchEvent(new Event('scroll'));},
     contact(v){contactBottom=v;},motion(v){change(v);}};
@@ -146,6 +147,29 @@ test('breeze runs only over the visible meadow and stops offscreen, hidden, or w
   h.motion(true);h.flush();assert.equal(h.timers.size,1);
   h.document.hidden=true;h.document.dispatchEvent(new Event('visibilitychange'));
   assert.equal(h.timers.size,0);assert.equal(h.frames.size,0);
+});
+
+test('brush strokes follow the visible meadow frame, without touch or motion-off input',()=>{
+  const h=harness({meadow:true});
+  function move(x,y,type='mouse'){
+    h.window.dispatchEvent(Object.assign(new Event('pointermove'),{clientX:x,clientY:y,pointerType:type}));
+  }
+  h.scroll(9200); h.flush();
+  move(200,100);move(300,100);
+  move(100,700,'touch');move(500,700,'touch');
+  h.scroll(9200); h.flush();
+  assert.deepEqual(h.brushes,[]);
+  move(220,700);move(240,700);move(360,700);
+  assert.equal(h.frames.size,0,'mouse input reuses the breeze timer');
+  h.scroll(9200);h.flush();
+  assert.deepEqual(h.brushes,[[220,360]]);
+  move(210,700);h.scroll(9200);h.flush();
+  assert.deepEqual(h.brushes.at(-1),[360,210]);
+  h.motion(false);h.flush();move(120,700);move(460,700);
+  h.motion(true);h.flush();move(440,700);h.scroll(9200);h.flush();
+  assert.equal(h.brushes.length,2,'resume starts a fresh stroke');
+  h.scroll(0);h.flush();move(330,700);move(120,700);h.scroll(9200);h.flush();
+  assert.equal(h.brushes.length,2,'no stale stroke after leaving the meadow');
 });
 
 // initialise() catches its own errors so the page can fall back when WebGL is missing.

@@ -66,7 +66,7 @@
       }`;
     const meadowMaterial=new T.ShaderMaterial({uniforms,side:T.DoubleSide,transparent:true,depthWrite:false,depthTest:false,
       vertexShader:`
-        attribute vec4 aRoot,aStyle;
+        attribute vec4 aRoot,aStyle; attribute vec2 aSweep;
         uniform vec2 uSize; uniform float uTime,uPaint,uDay,uApex,uRadius,uCenter,uReveal;
         uniform vec3 uSky;
         varying vec2 vBrush; varying vec3 vColor; varying float vSeed,vGrow,vOpacity,vKind;
@@ -95,6 +95,14 @@
           vec2 local=position.xy*extent;
           local=mat2(cos(angle),-sin(angle),sin(angle),cos(angle))*local;
           vec2 pixel=center+local;
+          // Rotate around the foot of the painted stroke. Flower heads move with their stems.
+          float age=max(0.,uTime-aSweep.y);
+          float bend=aSweep.x*(1.-smoothstep(.045,.78,age))*cos(age*2.75);
+          if(bend!=0.){
+            vec2 foot=center+vec2(sin(angle),cos(angle))*extent.y;
+            if(kind>1.5&&kind<2.5)foot.y+=perspective*.14;
+            pixel=foot+mat2(cos(bend),sin(bend),-sin(bend),cos(bend))*(pixel-foot);
+          }
           float fog=smoothstep(15.,85.,depth);
           vec3 day=mix(vec3(.48,.61,.80),vec3(.65,.75,.89),aRoot.w);
           vec3 night=mix(vec3(.14,.17,.21),vec3(.29,.32,.37),aRoot.w);
@@ -108,6 +116,45 @@
         }`,fragmentShader:brushFragment});
     const grass=new T.Mesh(geometry(marks.flatMap(p=>p.root),marks.flatMap(p=>p.style)),meadowMaterial);
     grass.frustumCulled=false;grass.renderOrder=20;scene.add(grass);
+
+    // One segment per meadow frame keeps fast passes continuous. The GPU handles recovery.
+    const sweep=new T.InstancedBufferAttribute(new Float32Array(marks.length*2),2);
+    grass.geometry.setAttribute('aSweep',sweep);
+    let activeUntil=0;
+    function brush(from,to,time){
+      const dx=to.x-from.x,dy=to.y-from.y,d2=dx*dx+dy*dy;
+      if(d2<1)return;
+      const {x:w,y:h}=uniforms.uSize.value, focal=h*.5/Math.tan(21*Math.PI/180);
+      const reach=Math.min(98,Math.max(56,w*.073)),distance=Math.sqrt(d2);
+      const force=Math.min(1,.24+distance/38);
+      let changed=false;
+      for(let i=0;i<marks.length;i++){
+        const {root,style}=marks[i],depth=root[1],kind=style[0],x=root[0]*w;
+        if(depth>48 || x<Math.min(from.x,to.x)-reach || x>Math.max(from.x,to.x)+reach)continue;
+        const horizon=uniforms.uApex.value+(x-uniforms.uCenter.value)**2/(2*uniforms.uRadius.value);
+        const perspective=Math.min(230,focal/depth);
+        let y=horizon+focal*1.45/depth-perspective*(.09+root[2]*.12)*style[1]*.5;
+        if(kind===2)y=horizon+focal*1.45/depth-perspective*(.16+root[2]*.18);
+        if(kind===3)y=h*(.98+root[3]*.14-root[2]*.05);
+        const t=Math.max(0,Math.min(1,((x-from.x)*dx+(y-from.y)*dy)/d2));
+        const sx=x-from.x-t*dx, sy=y-from.y-t*dy;
+        const weight=1-(sx*sx+sy*sy*1.5)/(reach*reach);
+        if(weight<=0)continue;
+        // Vertical passes part the grass to either side. Distant strokes barely move.
+        const direction=(dx+Math.abs(dy)*Math.tanh(sx/22))/distance;
+        const strength=kind===0?1.14:kind===2?.72:.38;
+        const bend=direction*strength*force*weight*weight*(1-depth/52);
+        const old=sweep.getX(i),age=time-sweep.getY(i);
+        if(Math.abs(bend)<.015 || (age<.16 && old*bend>0 && Math.abs(old)>Math.abs(bend)))continue;
+        sweep.setXY(i,bend,time);
+        changed=true;
+      }
+      if(changed){sweep.needsUpdate=true;activeUntil=time+.8;}
+    }
+    function resetBrush(){
+      if(activeUntil>uniforms.uTime.value){sweep.array.fill(0);sweep.needsUpdate=true;}
+      activeUntil=0;
+    }
 
     // Sample the actual observatory triangles once. Each dab follows the building transform.
     const samples=[],a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),ab=new T.Vector3(),ac=new T.Vector3(),normal=new T.Vector3();
@@ -222,6 +269,7 @@
     screen.add(new T.Mesh(new T.PlaneGeometry(2,2),finish));
     let width=0,height=0;
     return {
+      brush,resetBrush,
       update({w,h,apex,radius,center,reveal,time,isDay=false,paint=1}){
         uniforms.uDay.value=isDay?1:0;
         uniforms.uSky.value.set(getComputedStyle(document.documentElement).getPropertyValue('--k0').trim()||'#dce5f3');

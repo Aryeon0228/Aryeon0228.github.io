@@ -215,6 +215,23 @@
       return false; // Keep the quiet mist placeholder when WebGL is unavailable.
     }
   }
+  // The canvas sits behind the page. Listen passively so scrolling and footer links still work.
+  let brushTop=Infinity,from=null,to=null;
+  function resetBrush(){
+    brushTop=Infinity;
+    from=to=null;
+    meadow?.resetBrush?.();
+  }
+  function onPointer(event){
+    if(brushTop===Infinity || event.pointerType==='touch' || event.isPrimary===false)return;
+    if(event.clientY<brushTop){from=to=null;return;}
+    const point={x:event.clientX,y:event.clientY,at:event.timeStamp};
+    if(!to || point.at-to.at>160)from=point;
+    to=point;
+  }
+  window.addEventListener('pointermove',onPointer,{passive:true});
+  window.addEventListener('blur',()=>{from=to=null;});
+  document.addEventListener('pointerleave',()=>{from=to=null;});
   function draw() {
     pending = 0;
     clearTimeout(breezeTimer); breezeTimer = 0;
@@ -223,7 +240,7 @@
     const remaining = Math.max(0, document.documentElement.scrollHeight - window.scrollY - h);
     const distance = Math.max(h, about.offsetHeight + landing.offsetHeight);
     const progress = clamp(1 - remaining / distance);
-    if (!progress || failed) { canvas.style.opacity = '0'; lastWind = 0; return; }
+    if (!progress || failed) { resetBrush(); canvas.style.opacity = '0'; lastWind = 0; return; }
     if (!renderer && !initialise()) return;
     if (w !== width || h !== height) {
       width = w; height = h;
@@ -293,6 +310,11 @@
     lastWind = now;
     if (meadow) {
       meadow.update({w,h,apex,radius,center:x+w/2,reveal:settlement,time:windTime,isDay,paint:paintTime/5});
+      if(enabled && inView){
+        brushTop=apex+8;
+        if(from && to && from!==to)meadow.brush?.(from,to,windTime);
+        from=to;
+      }else resetBrush();
       meadow.render(camera);
       // A gentle 30 Hz breeze only while the actual meadow is on screen.
       if (enabled && settlement > .05 && apex < h-24) breezeTimer = setTimeout(schedule,33);
@@ -306,9 +328,9 @@
   // View Transition captures immediately after its update callback, before the next animation frame.
   window.addEventListener('penumbra-theme-paint', () => { cancelAnimationFrame(pending); draw(); });
   window.addEventListener('scroll', schedule, {passive:true});
-  window.addEventListener('resize', schedule, {passive:true});
+  window.addEventListener('resize', () => {resetBrush();schedule();}, {passive:true});
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { cancelAnimationFrame(pending); pending = 0; clearTimeout(breezeTimer); breezeTimer = 0; lastWind = 0; }
+    if (document.hidden) { resetBrush(); cancelAnimationFrame(pending); pending = 0; clearTimeout(breezeTimer); breezeTimer = 0; lastWind = 0; }
     else schedule();
   });
   motion?.subscribe(value => { enabled = value; clearTimeout(breezeTimer); breezeTimer = 0; lastWind = 0; schedule(); });
