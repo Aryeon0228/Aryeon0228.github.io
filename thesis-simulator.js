@@ -78,11 +78,15 @@ const compareView = {
 let envMap = null;
 
 // ===== HDR Environment Maps =====
+// 저장소에 받아 둔 것이 있으면 그것을 쓰고, 없을 때만 폴리헤이븐에서 받는다.
+// assets/environments/ 에 같은 이름으로 파일을 넣으면 그때부터 로컬에서 나간다.
+const ENV_LOCAL = 'assets/environments/';
+const ENV_REMOTE = 'https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/';
 const environmentMaps = {
-    indoor: 'https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/abandoned_hall_01_1k.hdr',
-    sunset: 'https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/kloppenheim_06_1k.hdr',
-    studio: 'https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_09_1k.hdr',
-    outdoor: 'https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/forest_slope_1k.hdr'
+    indoor: 'abandoned_hall_01_1k.hdr',
+    sunset: 'kloppenheim_06_1k.hdr',
+    studio: 'studio_small_09_1k.hdr',
+    outdoor: 'forest_slope_1k.hdr'
 };
 
 // ===== Initialize =====
@@ -103,19 +107,29 @@ function init() {
 }
 
 // ===== Load Environment Map =====
-function loadEnvironment(envName) {
-    const loader = new RGBELoader();
-    const url = environmentMaps[envName] || environmentMaps.indoor;
+function setEnvStatus(message) {
+    const el = document.getElementById('envStatus');
+    if (!el) return;
+    el.textContent = message;
+    el.hidden = !message;
+}
 
-    loader.load(url, (texture) => {
+function loadEnvironment(envName) {
+    const file = environmentMaps[envName] || environmentMaps.indoor;
+    setEnvStatus('');
+
+    const apply = (texture) => {
         texture.mapping = THREE.EquirectangularReflectionMapping;
         envMap = texture;
-
-        // Update all scenes
         updateAllEnvironments();
-        console.log(`Loaded environment: ${envName}`);
-    }, undefined, (error) => {
-        console.error('Error loading HDR environment:', error);
+    };
+
+    // 로컬에 없으면 그때 원격으로. 실패는 조용히 넘기지 않고 화면에 알린다.
+    new RGBELoader().load(ENV_LOCAL + file, apply, undefined, () => {
+        new RGBELoader().load(ENV_REMOTE + file, apply, undefined, (error) => {
+            console.error('Error loading HDR environment:', error);
+            setEnvStatus('환경 맵을 불러오지 못했어요. 연결을 확인하고 다시 선택해 주세요.');
+        });
     });
 }
 
