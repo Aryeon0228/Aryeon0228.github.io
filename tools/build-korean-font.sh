@@ -67,7 +67,7 @@ for pair in ExtraLight:200 Light:300 Regular:400 Medium:500 SemiBold:600; do
     --output-file="$OUT/ibm-plex-sans-kr-$weight.woff2"
   printf '  %s  %6.1f KB\n' \
     "ibm-plex-sans-kr-$weight.woff2" \
-    "$(stat -c%s "$OUT/ibm-plex-sans-kr-$weight.woff2" | awk '{print $1/1024}')"
+    "$(wc -c < "$OUT/ibm-plex-sans-kr-$weight.woff2" | awk '{print $1/1024}')"
 done
 
 echo "완료 — assets/fonts/"

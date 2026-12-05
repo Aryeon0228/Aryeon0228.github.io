@@ -33,6 +33,7 @@ export const english = {
   "회사 경력": "Industry experience",
   "강의 경력": "Teaching experience",
   "멘토링": "Mentoring",
+  "시수는 학교·학기별 주당 담당 시수이며, 누적 강의시간과 구분합니다.": "Teaching loads are weekly contact hours for each institution and semester, separate from cumulative teaching hours.",
   "제작 분야": "Production areas",
   "게임 모델링": "Game modeling",
   "텍스처링 · 재질 제작": "Texturing · Materials",

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 const source = readFileSync(new URL('../home-horizon.js', import.meta.url), 'utf8');
-function harness({enabled=true, fail=false, meadow=false}={}) {
+function harness({enabled=true, fail=false, meadow=false, guestbookBottom=null}={}) {
   const window=new EventTarget(), document=new EventTarget(), canvas=new EventTarget();
   const timers=new Map(), meadowFrames=[];
   const frames=new Map(), meshes=[], groups=[], classes=new Set();
@@ -44,7 +44,9 @@ function harness({enabled=true, fail=false, meadow=false}={}) {
   };
   canvas.style={};
   const contact={getBoundingClientRect:()=>({bottom:contactBottom})};
-  const about={offsetHeight:800,querySelector:()=>contact};
+  const guestbook=guestbookBottom===null ? null : {getBoundingClientRect:()=>({bottom:guestbookBottom})};
+  const about={offsetHeight:800,querySelector:selector=>selector==='.contact-links'?contact:null};
+  const elements=new Map([['about',about],['planet-horizon',canvas],['guestbook',guestbook]]);
   const landing={offsetHeight:300,classList:{add:v=>classes.add(v),remove:v=>classes.delete(v)}};
   Object.assign(window,{THREE,innerWidth:1200,innerHeight:800,devicePixelRatio:3,scrollY:0,
     penumbraPlanetShaders:{bodyVertex:'',bodyFragment:'max(lum,0.)',atmosphereVertex:'',atmosphereFragment:''},
@@ -54,7 +56,7 @@ function harness({enabled=true, fail=false, meadow=false}={}) {
     update(value){meadowFrames.push(value);},render(camera){renderer.render(scene,camera);}
   });
   Object.assign(document,{hidden:false,body:{},documentElement:{scrollHeight:10000,dataset:{}},
-    getElementById:id=>id==='about'?about:canvas,querySelector:()=>landing});
+    getElementById:id=>elements.get(id)??null,querySelector:()=>landing});
   vm.runInNewContext(source,{window,document,performance:{now:()=>1000},
     getComputedStyle:()=>({getPropertyValue:()=>''}),
     setTimeout(fn){timers.set(++seq,fn);return seq;},clearTimeout(id){timers.delete(id);},MutationObserver:class {observe(){}},
@@ -87,6 +89,17 @@ test('approach enlarges the same sphere and reverses deterministically; its oute
   assert.equal(globe.material.uniforms.uGround.value,1);
   h.scroll(8400); h.flush(); assert.equal(globe.scale.value,early);
   assert.equal(globe.material.uniforms.uGround.value,earlyDetail);
+});
+test('the horizon and observatory clear the guestbook below the contact links',()=>{
+  const guestbookBottom=680;
+  const h=harness({guestbookBottom});
+  h.contact(240); h.scroll(9200); h.flush();
+  const [globe,atmosphere]=h.meshes, [station]=h.groups;
+  const middle=h.window.innerHeight/2;
+  const rimTop=middle-globe.position.y-atmosphere.material.uniforms.uRs.value;
+  assert.ok(rimTop>=guestbookBottom+48-.001);
+  assert.ok(station.visible);
+  assert.ok(middle-station.position.y-26*station.scale.value>guestbookBottom+48);
 });
 // Reduced motion keeps the artwork and drops the animation: the arrival is painted
 // straight to its finished state in one frame, with nothing queued after it.

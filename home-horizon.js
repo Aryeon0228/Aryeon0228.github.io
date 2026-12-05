@@ -4,7 +4,7 @@
   const canvas = document.getElementById('planet-horizon');
   const about = document.getElementById('about');
   const landing = document.querySelector('.planet-landing');
-  const contact = about?.querySelector('.contact-links');
+  const contact = document.getElementById('guestbook') || about?.querySelector('.contact-links');
   const shaders = window.penumbraPlanetShaders;
   const T = window.THREE;
   if (!canvas || !about || !landing || !contact || !shaders || !T) return;

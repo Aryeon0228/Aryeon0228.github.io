@@ -1,4 +1,4 @@
-import { english } from './home-translations.mjs?v=af1680ddb0d5';
+import { english } from './home-translations.mjs?v=82f20de1cba7';
 
 const root = document.documentElement;
 const key = 'penumbra-language';
@@ -23,13 +23,13 @@ function translated(node, field, current) {
 }
 function visit(node) {
   if (node.nodeType === Node.TEXT_NODE) {
-    if (node.parentElement?.closest('script,style,noscript,code,pre,.hero-name,.language-switch')) return;
+    if (node.parentElement?.closest('script,style,noscript,code,pre,.hero-name,.language-switch,[data-no-translate]')) return;
     const value = translated(node, 'text', node.data);
     if (node.data !== value) node.data = value;
     return;
   }
   if (node.nodeType !== Node.ELEMENT_NODE && node.nodeType !== Node.DOCUMENT_NODE) return;
-  if (node.matches?.('script,style,noscript,code,pre,.hero-name')) return;
+  if (node.matches?.('script,style,noscript,code,pre,.hero-name,[data-no-translate]')) return;
   for (const attr of attributes) {
     if (!node.hasAttribute?.(attr)) continue;
     const value = translated(node, attr, node.getAttribute(attr));

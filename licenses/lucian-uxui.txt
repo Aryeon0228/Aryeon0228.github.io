@@ -1,5 +1,5 @@
 Interaction references: https://github.com/Seokwoooo/lucian-uxui-prompt
-Patterns 007, 008, 258, 275, 370; adapted for Studio Penumbra.
+Patterns 007, 008, 113, 258, 275, 370, 388, 469; adapted for Studio Penumbra.
 
 MIT License
 
