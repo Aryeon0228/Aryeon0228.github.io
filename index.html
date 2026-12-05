@@ -499,7 +499,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ee
       <div><span class="lbl">Rotation</span><b id="t-rot">0.0°</b></div>
       <div><span class="lbl">Incidence</span><b id="t-inc">0.0°</b></div>
       <div><span class="lbl">Render</span><b id="t-fps">60 fps</b></div>
-      <div><span class="lbl">Renderer</span><b id="t-eng">THREE r128</b></div>
+      <div><span class="lbl">Renderer</span><b id="t-eng">THREE</b></div>
     </div>
   </div>
 </header>
@@ -907,7 +907,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ee
 <div class="planet-landing" aria-hidden="true"><div class="planet-landing-fallback"></div></div>
 <footer class="portfolio-footer"><div class="wrap"><span>© 2026 Studio Penumbra · 김소연</span><a href="#home">Back to top ↑</a></div></footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="vendor/three/three.home.min.js?v=83a29a2a8c5a"></script>
 <script>
 /* Accessible disclosure menu and section location indicator. */
 (function(){
@@ -1100,6 +1100,12 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ee
   var renderer, sceneReady=false;
   try{
     renderer = new THREE.WebGLRenderer({ canvas:canvas, antialias:true, alpha:false });
+    // 이 장면은 r128에서 선형 출력을 전제로 색을 맞춰 두었다. r152부터
+    // 출력 색공간 기본값이 sRGB로 바뀌었으므로 명시적으로 되돌린다.
+    renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+    // 판에 박아 두면 번들을 올릴 때마다 어긋난다. 실제 값을 읽어 쓴다.
+    var engLabel = document.getElementById('t-eng');
+    if(engLabel) engLabel.textContent = 'THREE r' + THREE.REVISION;
   }catch(e){ showSceneFallback('3D 화면을 표시할 수 없어 기본 이미지를 보여드려요. 브라우저의 그래픽 가속 설정을 확인해 주세요.'); return; }
   var isDay=document.documentElement.dataset.theme==='day';
   var uDay={value:isDay ? 1 : 0};
