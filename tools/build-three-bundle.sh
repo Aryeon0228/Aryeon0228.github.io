@@ -20,16 +20,24 @@ OUT="vendor/three/three.home.min.js"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
-# index.html이 실제로 참조하는 심볼. 아래 명령으로 다시 뽑을 수 있다.
-#   grep -o 'THREE\.[A-Za-z0-9_]*' index.html | sort -u
+# 홈이 실제로 참조하는 심볼. 아래 명령으로 다시 뽑는다.
+#
+#   grep -oh '\b\(T\|THREE\)\.[A-Z][A-Za-z0-9_]*' index.html home-*.js \
+#     | sed 's/^T\.//;s/^THREE\.//' | sort -u
+#
+# index.html만 보거나 'THREE.'만 찾으면 안 된다. home-horizon.js와 home-meadow.js는
+# THREE를 인수 T로 받아 T.Matrix4 처럼 쓰므로 그렇게 뽑으면 통째로 빠진다.
+# 실제로 그 탓에 잔디밭과 관측소가 화면에서 사라진 적이 있다.
 SYMBOLS="
-AdditiveBlending BackSide BufferAttribute BufferGeometry CanvasTexture Color
-DoubleSide Float32BufferAttribute Group LineBasicMaterial LineSegments
-LinearFilter LinearSRGBColorSpace MathUtils Mesh MeshBasicMaterial
-NormalBlending OrthographicCamera PerspectiveCamera PlaneGeometry Points
-Quaternion REVISION RGBAFormat Ray Raycaster RingGeometry Scene ShaderMaterial
-Sphere SphereGeometry Sprite SpriteMaterial Vector2 Vector3 Vector4
-WebGLRenderTarget WebGLRenderer
+AdditiveBlending BackSide BoxGeometry BufferAttribute BufferGeometry
+CanvasTexture Color CylinderGeometry DirectionalLight DoubleSide
+Float32BufferAttribute Group HemisphereLight InstancedBufferAttribute
+InstancedBufferGeometry LineBasicMaterial LineSegments LinearFilter
+LinearSRGBColorSpace MathUtils Matrix4 Mesh MeshBasicMaterial
+MeshStandardMaterial NormalBlending OrthographicCamera PerspectiveCamera
+PlaneGeometry Points Quaternion REVISION RGBAFormat Ray Raycaster RingGeometry
+Scene ShaderMaterial Sphere SphereGeometry Sprite SpriteMaterial Vector2
+Vector3 Vector4 WebGLRenderTarget WebGLRenderer
 "
 
 {

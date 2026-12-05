@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import * as THREE from '../vendor/three/build/three.module.js';
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../home-scene.js', import.meta.url), 'utf8');
 const brushSource = html.slice(html.indexOf('  var ringHoverMedia='), html.indexOf("  document.querySelector('.hero').addEventListener('pointerdown'"));
 const hitSource = html.slice(html.indexOf('  var ringHitSlop='), html.indexOf('  // A held brush eases'));
 

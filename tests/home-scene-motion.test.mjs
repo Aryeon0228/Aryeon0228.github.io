@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../home-scene.js', import.meta.url), 'utf8');
 const preferenceSource = readFileSync(new URL('../home-motion.js', import.meta.url), 'utf8');
 function between(start, end) {
   const from = html.indexOf(start), to = html.indexOf(end, from);

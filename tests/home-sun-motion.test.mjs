@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../home-scene.js', import.meta.url), 'utf8');
 const source = html.slice(html.indexOf('  var sunDrift ='), html.indexOf('  // Day and eclipse lighting'));
 function harness() {
   const state = {reduce:false, P:{sun:.74}, planetBaseline:{sun:.74},
