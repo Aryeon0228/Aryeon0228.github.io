@@ -136,6 +136,20 @@
       }
       mesh.visible=false;
     });
+    // Three cypresses share the station's brush pass and stay rooted in its local space.
+    // Curved, upward strokes follow each crown, with a few loose tips along the edges.
+    for(const [x,height,width,lean] of [[-47,34,4.7,1.7],[36,44,5.8,-1.3],[49,30,4.3,1]]){
+      for(let i=0;i<192;i++){
+        const t=(i+random())/192, side=i%4===0 ? (random()-.5)*.52 : random()*2-1;
+        const bend=lean*t*t + .68*Math.sin(t*9+x)*t;
+        const radius=width*Math.pow(1-t, .52)*(.65+.55*Math.sin(t*Math.PI))*(1+.12*Math.sin(18*t+x));
+        const stroke=.65+random()*.65;
+        const tilt=-side*.28+.12*Math.cos(t*9+x)+(random()-.5)*.24;
+        const light=.48-.32*side+.18*t+(random()-.5)*.49;
+        samples.push({root:[x+bend+side*radius,t*height,-3+random(),random()],
+          style:[4,stroke,tilt,random()],normal:[light,t,1]});
+      }
+    }
     // Paint back faces first; fronts, window recesses and mullions stay readable.
     samples.sort((a,b)=>a.root[2]-b.root[2]);
     const stationMaterial=new T.ShaderMaterial({uniforms,transparent:true,depthWrite:false,depthTest:false,
@@ -156,6 +170,10 @@
           if(kind>2.5)extent*=.65;
           float angle=(aStyle.z-.5)*.45;
           if(kind>.5&&kind<1.5)angle+=atan(n.x,max(.1,n.y))*.35;
+          if(kind>3.5){
+            extent=vec2(1.65,4.6)*scale*aStyle.y*(1.-.56*aNormal.y);
+            angle=aStyle.z;
+          }
           vec2 local=position.xy*extent;
           local=mat2(cos(angle),-sin(angle),sin(angle),cos(angle))*local;
           clip.xy+=local/uSize*2.*clip.w;
@@ -164,6 +182,12 @@
           if(kind>.5&&kind<1.5){day=vec3(.40,.58,.82);night=vec3(.32,.36,.41);}
           if(kind>1.5&&kind<2.5){day=vec3(.42,.58,.78);night=vec3(.15,.18,.22);}
           if(kind>2.5){day=vec3(.38,.53,.73);night=vec3(.94,.73,.40);light=1.;}
+          if(kind>3.5){
+            float tint=clamp(aNormal.x,0.,1.);
+            day=mix(vec3(.21,.36,.61),vec3(.57,.74,.95),tint);
+            night=mix(vec3(.055,.08,.12),vec3(.24,.30,.37),tint);
+            light=1.;
+          }
           vec3 color=mix(night,day,uDay)*light*mix(.96,1.04,aStyle.y);
           color=mix(color,mix(vec3(.12,.14,.18),uSky,uDay),.12);
           vColor=color;vOpacity=appear*uReveal*.68*smoothstep(-.03,.10,n.z);
