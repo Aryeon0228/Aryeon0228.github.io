@@ -28,15 +28,18 @@ export function setupDrawing(canvas, colorInput, eraserButton) {
   colorInput.addEventListener('click', () => setEraser(false));
   colorInput.addEventListener('input', () => setEraser(false));
 
+  // Outline the active cell without painting over the artwork.
+  const grid = canvas.parentElement;
+  function target(point) {
+    grid.classList.toggle('has-target', !!point);
+    if (!point) return;
+    grid.style.setProperty('--cell-x', (point.x * 100 / SIZE) + '%');
+    grid.style.setProperty('--cell-y', (point.y * 100 / SIZE) + '%');
+  }
+
   function draw(showCursor = false) {
     context.putImageData(image, 0, 0);
-    if (!showCursor) return;
-    // Keep the keyboard marker out of the saved drawing.
-    context.fillStyle = '#000';
-    context.fillRect(cursor.x - 2, cursor.y - 2, 5, 5);
-    context.fillStyle = '#fff';
-    context.fillRect(cursor.x - 1, cursor.y - 1, 3, 3);
-    context.putImageData(image, 0, 0, cursor.x, cursor.y, 1, 1);
+    if (showCursor) target(cursor);
   }
 
   function paint(point) {
@@ -57,12 +60,13 @@ export function setupDrawing(canvas, colorInput, eraserButton) {
     }
   }
 
-  function stroke(event) {
+  function track(event) {
     const rect = canvas.getBoundingClientRect();
     const x = Math.floor((event.clientX - rect.left) * SIZE / rect.width);
     const y = Math.floor((event.clientY - rect.top) * SIZE / rect.height);
     const inside = x === clamp(x) && y === clamp(y);
-    if (!inside && !previous) return;
+    target(inside && event.pointerType !== 'touch' ? { x, y } : null);
+    if (event.pointerId !== pointer || (!inside && !previous)) return;
     cursor = { x: clamp(x), y: clamp(y) };
     paint(cursor);
     previous = inside ? cursor : null;
@@ -73,14 +77,13 @@ export function setupDrawing(canvas, colorInput, eraserButton) {
     if (event.button !== 0 || pointer !== null) return;
     pointer = event.pointerId;
     canvas.setPointerCapture(pointer);
-    stroke(event);
+    track(event);
   });
-  canvas.addEventListener('pointermove', event => {
-    if (event.pointerId === pointer) stroke(event);
-  });
+  canvas.addEventListener('pointermove', track);
+  canvas.addEventListener('pointerleave', () => target(null));
   function endStroke(event) {
     if (pointer !== event.pointerId) return;
-    if (event.type === 'pointerup') stroke(event);
+    if (event.type === 'pointerup') track(event);
     pointer = null;
     previous = null;
   }
@@ -89,7 +92,7 @@ export function setupDrawing(canvas, colorInput, eraserButton) {
   }
 
   canvas.addEventListener('focus', () => draw(canvas.matches(':focus-visible') && pointer === null));
-  canvas.addEventListener('blur', () => draw());
+  canvas.addEventListener('blur', () => target(null));
   canvas.addEventListener('keydown', event => {
     if (pointer !== null || event.ctrlKey || event.altKey || event.metaKey) return;
     if (Object.hasOwn(arrows, event.key)) {
@@ -109,6 +112,7 @@ export function setupDrawing(canvas, colorInput, eraserButton) {
     previous = null;
     cursor = { x: 0, y: 0 };
     setEraser(false);
+    target(null);
     image.data.fill(0);
     draw();
   }

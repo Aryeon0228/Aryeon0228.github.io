@@ -136,8 +136,14 @@ html[data-theme="day"] .gb-cover {
 }
 #gb-info-panel p + p { margin-top:8px; }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
-  html:not([data-motion="off"]) .gb-cover { transition:transform .3s ease; }
-  html:not([data-motion="off"]) .gb-cover:hover { transform:rotateY(-6deg); }
+  html:not([data-motion="off"]) .is-closed:hover:not(:has(.gb-info:hover)) .gb-cover {
+    animation:gb-peek 440ms ease-out;
+  }
+  @keyframes gb-peek {
+    0%,100% { transform:none; }
+    35% { transform:translateY(-4px) rotate(-1.2deg) rotateY(-11deg); }
+    68% { transform:translateY(1px) rotate(.3deg) rotateY(-3deg); }
+  }
 }
 .is-closed #gb-info-panel {
   right:auto;
@@ -153,6 +159,35 @@ html[data-theme="day"] .gb-cover {
 .gb-page{position:relative;height:100%;min-width:0;overflow:hidden;padding:40px 18px 12px;background:var(--gb-paper);color:var(--gb-ink);border-radius:4px;display:flex;flex-direction:column}
 .gb-page:nth-child(odd){background-image:linear-gradient(270deg,#00000015,transparent 11%)}
 .gb-page:nth-child(even){background-image:linear-gradient(90deg,#0000001a,transparent 11%)}
+/* Keep the fold and bookmark under turning leaves, away from the text. */
+@media not all and (max-width:640px) {
+  .gb-pages::before,.gb-pages::after {
+    content:"";
+    position:absolute;
+    pointer-events:none;
+    z-index:1;
+    top:0;
+    left:50%;
+  }
+  .gb-pages::before {
+    bottom:0;
+    width:32px;
+    transform:translateX(-50%);
+    background:linear-gradient(90deg,transparent,#0002 37%,#0006 49%,#0005 51%,#0001 68%,transparent);
+  }
+  .gb-pages::after {
+    width:8px;
+    bottom:-15px;
+    margin-left:-4px;
+    transform-origin:top center;
+    transform:rotate(-1.6deg);
+    clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 4px),0 100%);
+    background:
+      linear-gradient(90deg,#0003,transparent 22%,#fff3 78%,#0002),
+      linear-gradient(#0004,transparent 14%,transparent 91%,#0002 93%,transparent 96%),
+      var(--gb-muted);
+  }
+}
 .gb-page .gb-art {
   width:64px;
   height:64px;
@@ -255,13 +290,29 @@ html[data-theme="day"] .gb-cover {
 .gb-form-bottom { text-align:right; margin:4px 0 12px; font-size:12px; color:var(--g2); }
 .gb-draw-label,.gb-draw-tools { display:flex; align-items:center; justify-content:space-between; }
 .gb-draw-label span:last-child { color:var(--g2); font:12px var(--f-mono); }
+.gb-grid-wrap { position:relative; }
+.gb-grid-wrap.has-target::after {
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  left:var(--cell-x);
+  top:var(--cell-y);
+  width:3.125%;
+  height:3.125%;
+  box-sizing:border-box;
+  border:1px solid white;
+  outline:1px solid #171717;
+}
+.gb-drawing:has(.gb-eraser[aria-pressed="true"]) .gb-grid {
+  cursor:url("assets/icons/guestbook-eraser.svg") 2 22, auto;
+}
 .gb-grid {
   display:block;
   width:100%;
   aspect-ratio:1;
   image-rendering:pixelated;
   touch-action:none;
-  cursor:crosshair;
+  cursor:url("assets/icons/guestbook-pencil.svg") 2 22, auto;
   outline:1px solid var(--gb-line);
   background-color:var(--gb-cell);
   --minor-grid:color-mix(in srgb, var(--gb-ink) 5%, transparent);

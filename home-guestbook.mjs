@@ -1,6 +1,6 @@
 /* Lucian UX/UI Prompt #113, #388, #469 · MIT (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/ */
 import { createStore, LIMITS } from './guestbook-store.mjs?v=1664cf207a16';
-import { setupDrawing, SIZE as drawingSize } from './guestbook-drawing.mjs?v=e653aa4ff855';
+import { setupDrawing, SIZE as drawingSize } from './guestbook-drawing.mjs?v=fc8e4d984f39';
 const root = document.getElementById('guestbook');
 if (root) init(root);
 function init(root) {
@@ -104,7 +104,9 @@ function init(root) {
       </div>
       <div class="gb-drawing">
         <div class="gb-draw-label"><span id="gb-draw-label" data-copy="picture"></span><span>${drawingSize} × ${drawingSize}</span></div>
-        <canvas class="gb-grid" width="${drawingSize}" height="${drawingSize}" tabindex="0" aria-labelledby="gb-draw-label" aria-describedby="gb-draw-help"></canvas>
+        <div class="gb-grid-wrap">
+          <canvas class="gb-grid" width="${drawingSize}" height="${drawingSize}" tabindex="0" aria-labelledby="gb-draw-label" aria-describedby="gb-draw-help"></canvas>
+        </div>
         <span id="gb-draw-help" hidden data-copy="drawHelp"></span>
         <div class="gb-draw-tools">
           <label class="gb-color">
