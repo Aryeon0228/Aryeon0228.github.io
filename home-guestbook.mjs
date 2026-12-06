@@ -30,7 +30,8 @@ function init(root) {
     retention:['도배를 막고 게시물 신고와 분쟁에 대응하기 위해 원본 IP 주소, 게시물, 작성 시각, 동의 기록을 작성일부터 90일간 비공개로 암호화해 보관합니다. IP에서 만든 HMAC 값으로 등록 횟수를 제한합니다. 1분에 한 번, 하루 8개까지 남길 수 있습니다(UTC 기준).','To address abuse and legal claims, we privately store the original IP address, post, timestamp and consent in encrypted form for 90 days from posting. We use a keyed hash (HMAC) of your IP to limit posts to one per minute and eight per UTC day.'],
     overseas:['글을 남기는 즉시 위 정보를 HTTPS로 Supabase Pte. Ltd.의 인도 뭄바이 서버로 전송합니다. 방명록 운영과 보관을 위해 위 기간 동안 처리하며, 운영 로그는 EU에 저장합니다. 자세한 내용은 개인정보 처리방침을 확인해 주세요.','When you post, we send this information over HTTPS to Supabase Pte. Ltd. in Mumbai, India, to host the guestbook for the periods above. We store operational logs in the EU. See the privacy policy for details.'],
     read:['방명록 읽기','Read notes'],
-    readHint:['읽기를 누르면 Supabase에 연결해 글을 불러와요. 이때 IP 주소가 전송돼요.','Reading notes connects to Supabase and sends your IP address.'],
+    open:['방명록 열기','Open guestbook'],
+    readHint:['방명록을 읽을 때 Supabase에 IP 주소가 전송돼요.','Reading notes connects to Supabase and sends your IP address.'],
     policy:['개인정보 처리방침','Privacy policy'], contact:['문의','Contact'],
     refusal:['동의하지 않아도 글을 읽을 수 있어요. 글을 남기려면 아래 세 항목을 확인해 주세요.','You can read without agreeing. To post, check all three boxes below.'],
     collect:['개인정보 수집·이용에 동의합니다.','I agree to the collection and use of my personal data.'],
@@ -49,12 +50,29 @@ function init(root) {
   const motion = () => !reduced.matches && document.documentElement.dataset.motion !== 'off';
   const node = (tag, cls, text) => { const el=document.createElement(tag); if(cls)el.className=cls; if(text!==undefined)el.textContent=text; return el; };
   root.insertAdjacentHTML('beforeend', `
-    <p class="gb-notice"></p><div class="gb-book-wrap"><div class="gb-book" role="group" aria-labelledby="guestbook-title"><div class="gb-pages"></div><button type="button" class="gb-edge prev" data-label="previous" tabindex="-1"></button><button type="button" class="gb-edge next" data-label="next" tabindex="-1"></button>
+    <p class="gb-notice"></p><div class="gb-book-wrap"><div class="gb-book" role="group" aria-labelledby="guestbook-title"><button type="button" class="gb-cover" hidden>
+        <svg class="gb-emblem" viewBox="0 0 160 132" fill="none" stroke="currentColor" aria-hidden="true">
+          <g transform="rotate(-26 80 66)">
+            <path d="M48 59C-1 62-1 75 80 75S161 62 112 59"/>
+            <circle cx="80" cy="66" r="32"/>
+            <path d="M49 62C50 46 65 34 80 34" stroke-width="2"/>
+            <path d="M51 79C7 77 3 69 14 66M109 79C149 77 156 70 147 66" opacity=".5"/>
+          </g>
+          <g fill="currentColor" stroke="none">
+            <path d="M38 22q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9M124 84q1 6 6 7-5 1-6 7-1-6-6-7 5-1 6-7"/>
+            <circle cx="51" cy="18" r="1.2"/><circle cx="27" cy="54" r="1"/>
+            <circle cx="95" cy="110" r="1.4"/><circle cx="138" cy="78" r="1"/>
+          </g>
+        </svg>
+        <span class="gb-cover-label"><span data-copy="open"></span><span aria-hidden="true">→</span></span>
+      </button>
+      <div class="gb-pages"></div><button type="button" class="gb-edge prev" data-label="previous" tabindex="-1"></button><button type="button" class="gb-edge next" data-label="next" tabindex="-1"></button>
       <div class="gb-info" hidden>
         <button type="button" class="gb-info-toggle" data-label="info" aria-expanded="false" aria-controls="gb-info-panel">
           <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="10" cy="10" r="8" stroke-width="1.4"/><path d="M10 9v5" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="6" r="1" fill="currentColor" stroke="none"/></svg>
         </button>
         <div id="gb-info-panel" hidden>
+          <p data-copy="readHint"></p>
           <p data-copy="brief"></p>
           <a class="gb-read-policy" data-copy="moreInfo" target="_blank" rel="noopener"></a>
         </div>
@@ -126,12 +144,6 @@ function init(root) {
     if(!entry){
       el.classList.add('empty');
       if(!entries.length && !mobile.matches && index===0){const emblem=art(star);emblem.style.width='88px';emblem.style.height='88px';emblem.style.margin='0';el.append(emblem);}
-      else if(!loaded && !entries.length) {
-        const read=node('button','gb-button gb-read',t('read'));
-        read.type='button'; read.disabled=loading;
-        read.addEventListener('click',openBook);
-        el.append(art(star),read,node('small','',t('readHint')));
-      }
       else if(store.mode==='unavailable') el.append(art(star),node('p','gb-message',t('unavailable')));
       else {el.append(art(star),node('p','gb-message',t(entries.length?'end':'first')));if(!entries.length)el.append(node('small','',t('emptyHint')));}
       return el;
@@ -150,7 +162,14 @@ function init(root) {
   }
   function render(reveal=true) {
     page=Math.max(0,Math.min(page,Math.max(0,Math.ceil(entries.length/step())-1)));
-    const offset=page*step();$('.gb-pages').replaceChildren(leaf(offset,reveal),...(mobile.matches?[]:[leaf(offset+1,reveal)]));
+    const offset = page * step();
+    const closed = !loaded && !entries.length;
+    $('.gb-book-wrap').classList.toggle('is-closed', closed);
+    $('.gb-cover').hidden = !closed;
+    $('.gb-pages').hidden = closed;
+    if (!closed) {
+      $('.gb-pages').replaceChildren(leaf(offset, reveal), ...(mobile.matches ? [] : [leaf(offset + 1, reveal)]));
+    }
     $('.gb-controls').hidden=!loaded || store.mode==='unavailable';
     $('.gb-read-more').hidden=loaded || !entries.length;
     $('.gb-position').textContent=`${page+1} / ${Math.max(1,Math.ceil(entries.length/step()))}${more?' +':''}`;
@@ -165,17 +184,28 @@ function init(root) {
   function status(key){$('.gb-status').textContent=key?t(key):'';}
   async function openBook() {
     if (busy || loading) return;
+    showInfo(false);
+    const fromCover = !$('.gb-cover').hidden;
     if (await load()) {
+      if (fromCover && motion()) {
+        $('.gb-book').animate([
+          { clipPath: 'inset(0 100% 0 0)', opacity: 0.4 },
+          { clipPath: 'inset(-12px -12px -12px -12px)', opacity: 1 }
+        ], { duration: 380, easing: 'ease-out' });
+      }
       $('.gb-book').tabIndex=-1;
       $('.gb-book').focus({preventScroll:true});
     } else $('.gb-retry').focus({preventScroll:true});
   }
+  $('.gb-cover').addEventListener('click', openBook);
   $('.gb-read-more').addEventListener('click',openBook);
   async function load(append=false) {
-    if(loading||busy)return false;loading=true;$('.gb-submit').disabled=true;$('.gb-retry').hidden=true;status('loading');
+    if (loading || busy) return false;
+    $('.gb-cover').setAttribute('aria-busy', 'true');
+    loading=true;$('.gb-submit').disabled=true;$('.gb-retry').hidden=true;status('loading');
     try {const result=await store.list(append?entries.at(-1)?.id:undefined);loaded=true;entries=append?[...entries,...result.rows]:result.rows;more=result.more;status('');return true;}
     catch {status('network');$('.gb-retry').hidden=false;return false;}
-    finally{loading=false;$('.gb-submit').disabled=false;render(false);}
+    finally{$('.gb-cover').removeAttribute('aria-busy');loading=false;$('.gb-submit').disabled=false;render(false);}
   }
   function stopTurn(){if(!turning)return;cancelAnimationFrame(turning.raf);turning.el.remove();turning=null;pointer=null;render(false);}
   function setupTurn(direction){
@@ -264,7 +294,7 @@ function init(root) {
     if(busy||!deleteId)return;busy=true;$('.gb-delete').disabled=true;
     try{await store.remove(deleteId);entries=entries.filter(e=>e.id!==deleteId);deleteId=null;$('.gb-confirm').hidden=true;stopTurn();render();status('deleted');$('#gb-write').focus();}catch{status('deleteError');}finally{busy=false;$('.gb-delete').disabled=false;}
   });
-  $('.gb-retry').addEventListener('click',()=>load());
+  $('.gb-retry').addEventListener('click', openBook);
   mobile.addEventListener('change',()=>{const first=page*(mobile.matches?2:1);stopTurn();page=Math.floor(first/step());render(false);});
   window.addEventListener('resize',()=>{if(turning)stopTurn();});
   window.addEventListener('penumbra-language-change',()=>{stopTurn();translate();});
