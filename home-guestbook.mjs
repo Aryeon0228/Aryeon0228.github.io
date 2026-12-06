@@ -1,4 +1,4 @@
-/* Lucian UX/UI Prompt #113, #388, #469 · MIT (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/ */
+/* Lucian UX/UI Prompt #113, #388, #467, #469 · MIT (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/ */
 import { createStore, LIMITS } from './guestbook-store.mjs?v=1664cf207a16';
 import { setupDrawing, SIZE as drawingSize } from './guestbook-drawing.mjs?v=fc8e4d984f39';
 const root = document.getElementById('guestbook');
@@ -12,6 +12,7 @@ function init(root) {
     write:['방명록 쓰기','Write a note'], close:['접기','Close'],
     preview:['미리보기 · 이 브라우저에만 저장됩니다.','Preview · Notes are saved only in this browser.'],
     unavailable:['방명록을 준비하고 있어요.','The guestbook is coming soon.'], name:['작성자 이름 또는 닉네임','Name or nickname'], message:['방명록 내용','Your message'],
+    remaining:['{n}자 남음','{n} left'], excess:['{n}자 초과','{n} over the limit'],
     picture:['픽셀 그림 · 선택','Pixel art · Optional'],
     color:['색상 선택','Pick a color'], eraser:['지우개','Eraser'],
     drawHelp:['방향키로 이동하고 스페이스바로 그려요.','Use the arrow keys to move and Space to draw.'], clear:['모두 지우기','Clear all'],
@@ -96,10 +97,22 @@ function init(root) {
     <form class="gb-editor" id="gb-editor" hidden>
       <div class="gb-fields">
         <label for="gb-message" data-copy="message"></label>
-        <textarea id="gb-message" name="message" required maxlength="160" rows="4" aria-describedby="gb-count"></textarea>
-        <div class="gb-form-bottom"><span id="gb-count">0 / 160</span></div>
+        <div class="gb-message-box">
+          <textarea id="gb-message" name="message" required rows="4" aria-describedby="gb-count"></textarea>
+          <div class="gb-highlight" aria-hidden="true"></div>
+        </div>
+        <div class="gb-form-bottom">
+          <span id="gb-count" aria-live="off" aria-atomic="true"></span>
+          <span class="gb-ring" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 30 30">
+              <circle cx="15" cy="15" r="12"/>
+              <circle class="gb-progress" cx="15" cy="15" r="12" pathLength="${LIMITS.message}"/>
+            </svg>
+            <b></b>
+          </span>
+        </div>
         <label for="gb-name" data-copy="name"></label>
-        <input id="gb-name" name="name" required maxlength="20" autocomplete="nickname">
+        <input id="gb-name" name="name" required maxlength="${LIMITS.name}" autocomplete="nickname">
         <div class="gb-trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
       </div>
       <div class="gb-drawing">
@@ -169,6 +182,7 @@ function init(root) {
       if (el.closest('.gb-draw-tools')) el.title = label;
     });
     updatePen();
+    updateCount();
     $('.gb-notice').textContent=store.mode==='shared'?'':t(store.mode);
     $('.gb-notice').hidden=store.mode!=='preview';
     $('.gb-privacy').disabled=$('.gb-privacy').hidden=store.mode!=='shared';
@@ -293,7 +307,7 @@ function init(root) {
       loading = false;
       $('.gb-status').classList.remove('gb-sr-only');
       $('.gb-book').removeAttribute('aria-busy');
-      $('.gb-submit').disabled = false;
+      updateCount();
       render(false);
     }
   }
@@ -371,16 +385,55 @@ function init(root) {
     }
   }
   $('#gb-write').addEventListener('click',()=>editor($('#gb-editor').hidden));$('.gb-cancel').addEventListener('click',()=>editor(false));
-  $('#gb-message').addEventListener('input',()=>$('#gb-count').textContent=`${[...$('#gb-message').value].length} / ${LIMITS.message}`);
+  const messageInput = $('#gb-message');
+  const highlight = $('.gb-highlight');
+  const messageFields = $('.gb-fields');
+  function syncHighlight() {
+    if (messageFields.dataset.limit !== 'over') return;
+    highlight.style.width = messageInput.clientWidth + 'px';
+    highlight.scrollTop = messageInput.scrollTop;
+  }
+  function updateCount() {
+    const chars = Array.from(messageInput.value);
+    const max = LIMITS.message;
+    const left = max - chars.length;
+    const over = left < 0;
+    const state = over ? 'over' : left <= 8 ? 'warn' : 'ok';
+    const changed = messageFields.dataset.limit !== state;
+    messageFields.dataset.limit = state;
+    messageInput.setAttribute('aria-invalid', String(over));
+    $('.gb-submit').disabled = loading || busy || over;
+    const progress = $('.gb-progress');
+    progress.style.strokeDasharray = Math.min(chars.length, max) + ' ' + max;
+    progress.style.visibility = chars.length ? 'visible' : 'hidden';
+    $('#gb-count').setAttribute('aria-live', state === 'ok' ? 'off' : 'polite');
+    $('.gb-ring b').textContent = left <= 8 && left >= -99 ? String(left) : '';
+    $('#gb-count').textContent = state === 'ok' ? chars.length + ' / ' + max
+      : t(over ? 'excess' : 'remaining').replace('{n}', Math.abs(left));
+    highlight.replaceChildren();
+    if (over) {
+      highlight.append(chars.slice(0, max).join(''), node('mark', '', chars.slice(max).join('')), '\u200b');
+      syncHighlight();
+      if (changed && motion()) {
+        $('.gb-message-box').animate([0,-6,5,-3,2,0].map(x => ({
+          transform: `translateX(${x}px)`
+        })), { duration:420, easing:'cubic-bezier(.36,.07,.19,.97)' });
+      }
+    }
+    return !over;
+  }
+  messageInput.addEventListener('input', updateCount);
+  messageInput.addEventListener('scroll', syncHighlight);
+  new ResizeObserver(syncHighlight).observe(messageInput);
   $('#gb-editor').addEventListener('submit',async e=>{
-    e.preventDefault();if(busy||loading)return;if($('#gb-editor').elements.website.value)return;
+    e.preventDefault();if(busy||loading||!updateCount())return;if($('#gb-editor').elements.website.value)return;
     const name=$('#gb-name').value.trim(),message=$('#gb-message').value.trim();if(!name||!message){status('required');return;}
     busy=true;$('.gb-submit').disabled=true;$('.gb-submit').textContent=t('saving');
     const fields=e.currentTarget.elements;
     const consent={collect:fields.collect.checked,transfer:fields.transfer.checked,age:fields.age.checked};
-    try{const entry=await store.add({name,message,pixels:drawing.pixels()},consent);stopTurn();entries.unshift(entry);page=0;render();$('#gb-message').value='';$('#gb-count').textContent='0 / 160';drawing.clear();busy=false;editor(false);status(store.mode==='preview'?'localSaved':entry.temporary?'temporary':'saved');}
+    try{const entry=await store.add({name,message,pixels:drawing.pixels()},consent);stopTurn();entries.unshift(entry);page=0;render();messageInput.value='';drawing.clear();busy=false;editor(false);status(store.mode==='preview'?'localSaved':entry.temporary?'temporary':'saved');}
     catch(err){status(err.message==='rate'?'rate':'saveError');}
-    finally{busy=false;$('.gb-submit').disabled=false;$('.gb-submit').textContent=t('submit');}
+    finally{busy=false;updateCount();$('.gb-submit').textContent=t('submit');}
   });
   $('.gb-keep').addEventListener('click',()=>{deleteId=null;$('.gb-confirm').hidden=true;$('.gb-owner-actions button')?.focus();});
   $('.gb-delete').addEventListener('click',async()=>{

@@ -1,4 +1,4 @@
-/* Lucian UX/UI Prompt #113, #388, #469 · MIT (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/ */
+/* Lucian UX/UI Prompt #113, #388, #467, #469 · MIT (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/ */
 /* Move space from below the book to above it without lengthening the walk to the meadow. */
 .pn-guestbook {
   --gb-paper: #191919;
@@ -275,7 +275,7 @@ html[data-theme="day"] .gb-cover {
   margin:0 0 8px;
   font-weight:500;
 }
-#gb-name, #gb-message {
+#gb-name, #gb-message, .gb-highlight {
   display:block;
   width:100%;
   background:var(--gb-paper);
@@ -287,7 +287,47 @@ html[data-theme="day"] .gb-cover {
   line-height:1.5;
 }
 #gb-message { resize:vertical; min-height:158px; }
-.gb-form-bottom { text-align:right; margin:4px 0 12px; font-size:12px; color:var(--g2); }
+.gb-message-box { position:relative; }
+#gb-message,.gb-highlight {
+  margin:0;
+  font-family:inherit;
+  font-weight:inherit;
+  letter-spacing:inherit;
+  white-space:pre-wrap;
+  word-break:normal;
+  overflow-wrap:anywhere;
+}
+.gb-highlight {
+  position:absolute;
+  top:1px; left:1px; bottom:1px;
+  border:0;
+  pointer-events:none;
+  overflow:hidden;
+  background:transparent;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+}
+.gb-highlight:empty { display:none; }
+.gb-highlight mark { color:transparent; background:color-mix(in srgb,var(--count-color) 30%,transparent); }
+.gb-fields { --count-color:var(--gb-pixel); --warn:#ffb26b; --danger:#ff7d8c; }
+html[data-theme="day"] .gb-fields { --warn:#98500c; --danger:#b31d3b; }
+.gb-fields[data-limit="warn"] { --count-color:var(--warn); }
+.gb-fields[data-limit="over"] { --count-color:var(--danger); }
+#gb-message[aria-invalid="true"] { border-color:var(--danger); outline-color:var(--danger); }
+.gb-form-bottom {
+  display:flex; justify-content:flex-end; align-items:center; gap:8px;
+  margin:9px 0 3px; font-size:12px; color:var(--count-color);
+  font-variant-numeric:tabular-nums;
+}
+.gb-ring { width:30px; height:30px; position:relative; display:grid; place-items:center; }
+.gb-fields[data-limit="ok"] .gb-ring { transform:scale(.74); }
+.gb-ring svg { position:absolute; inset:0; transform:rotate(-90deg); fill:none; stroke:var(--ln); stroke-width:3; }
+.gb-progress { stroke:currentColor; stroke-linecap:round; }
+.gb-ring b { font-size:10.5px; }
+@media (prefers-reduced-motion:no-preference) {
+  html:not([data-motion="off"]) .gb-ring { transition:transform .45s cubic-bezier(.34,1.7,.5,1); }
+  html:not([data-motion="off"]) .gb-progress { transition:stroke-dasharray .25s ease,stroke .25s ease; }
+}
 .gb-draw-label,.gb-draw-tools { display:flex; align-items:center; justify-content:space-between; }
 .gb-draw-label span:last-child { color:var(--g2); font:12px var(--f-mono); }
 .gb-grid-wrap { position:relative; }
