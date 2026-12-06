@@ -1,5 +1,6 @@
 /* Lucian UX/UI Prompt #113, #388, #469 · MIT (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/ */
-import { createStore, LIMITS } from './guestbook-store.mjs?v=35198b9e4a03';
+import { createStore, LIMITS } from './guestbook-store.mjs?v=1664cf207a16';
+import { setupDrawing, SIZE as drawingSize } from './guestbook-drawing.mjs?v=e653aa4ff855';
 const root = document.getElementById('guestbook');
 if (root) init(root);
 function init(root) {
@@ -8,10 +9,12 @@ function init(root) {
   const mobile = matchMedia('(max-width:640px)');
   const reduced = matchMedia('(prefers-reduced-motion:reduce)');
   const copy = {
-    write:['한마디 남기기','Leave a note'], close:['접기','Close'],
+    write:['방명록 쓰기','Write a note'], close:['접기','Close'],
     preview:['미리보기 · 이 브라우저에만 저장됩니다.','Preview · Notes are saved only in this browser.'],
-    unavailable:['방명록을 준비하고 있어요.','The guestbook is coming soon.'], name:['닉네임','Name'], message:['한마디','Your note'],
-    picture:['픽셀 그림 · 선택','Pixel drawing · Optional'], drawHelp:['누르거나 끌어서 그리기','Tap or drag to draw'], clear:['모두 지우기','Clear'],
+    unavailable:['방명록을 준비하고 있어요.','The guestbook is coming soon.'], name:['작성자 이름 또는 닉네임','Name or nickname'], message:['방명록 내용','Your message'],
+    picture:['픽셀 그림 · 선택','Pixel art · Optional'],
+    color:['색상 선택','Pick a color'], eraser:['지우개','Eraser'],
+    drawHelp:['방향키로 이동하고 스페이스바로 그려요.','Use the arrow keys to move and Space to draw.'], clear:['모두 지우기','Clear all'],
     submit:['남기기','Leave note'], saving:['저장 중…','Saving…'], cancel:['취소','Cancel'], first:['첫 발자국을 남겨주세요.','Leave the first footprint.'],
     emptyHint:['작은 그림 하나, 짧은 한마디.','A little drawing. A little note.'], end:['다음 이야기를 기다립니다.','Waiting for the next story.'],
     previous:['이전 쪽','Previous page'], next:['다음 쪽','Next page'], saved:['한마디를 남겼어요.','Your note has been saved.'],
@@ -42,7 +45,7 @@ function init(root) {
   };
   const t = key => copy[key]?.[document.documentElement.lang === 'en' ? 1 : 0] || key;
   const $ = s => root.querySelector(s);
-  let entries = [], page = 0, more = false, loading = false, busy = false, drawing = false, paintOn = true, pixels = new Set();
+  let entries = [], page = 0, more = false, loading = false, busy = false;
   let loaded = store.mode !== 'shared';
   const policyURL = () => 'guestbook-privacy.html#'+(document.documentElement.lang==='en'?'en':'ko');
   let turning = null, pointer = null, deleteId = null;
@@ -66,7 +69,9 @@ function init(root) {
         </svg>
         <span class="gb-cover-label"><span data-copy="open"></span><span aria-hidden="true">→</span></span>
       </button>
-      <div class="gb-pages"></div><button type="button" class="gb-edge prev" data-label="previous" tabindex="-1"></button><button type="button" class="gb-edge next" data-label="next" tabindex="-1"></button>
+      <div class="gb-pages"></div>
+      <div class="gb-riffle" aria-hidden="true" hidden><i></i><i></i><i></i><i></i></div>
+      <button type="button" class="gb-edge prev" data-label="previous" tabindex="-1"></button><button type="button" class="gb-edge next" data-label="next" tabindex="-1"></button>
       <div class="gb-info" hidden>
         <button type="button" class="gb-info-toggle" data-label="info" aria-expanded="false" aria-controls="gb-info-panel">
           <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="10" cy="10" r="8" stroke-width="1.4"/><path d="M10 9v5" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="6" r="1" fill="currentColor" stroke="none"/></svg>
@@ -79,11 +84,44 @@ function init(root) {
       </div>
     </div></div>
     <button type="button" class="gb-button gb-read-more" data-copy="read" hidden></button>
-    <div class="gb-controls"><button type="button" data-go="-1" data-label="previous">←</button><span class="gb-position" aria-hidden="true"></span><button type="button" data-go="1" data-label="next">→</button></div>
+    <div class="gb-controls"><button type="button" data-go="-1" data-label="previous">←</button><span class="gb-position" aria-hidden="true"></span><button type="button" data-go="1" data-label="next">→</button>
+      <button type="button" id="gb-write" aria-expanded="false" aria-controls="gb-editor">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <path d="m4 15 12-12a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3L9 20l-6 1 1-6Zm10-10 5 5M4 15l5 5"/>
+        </svg>
+      </button>
+    </div>
     <div class="gb-owner-actions"></div><div class="gb-confirm" hidden><p data-copy="confirm"></p><div><button type="button" class="gb-button gb-keep" data-copy="cancel"></button><button type="button" class="gb-button primary gb-delete" data-copy="delete"></button></div></div>
     <p class="gb-status" role="status" aria-live="polite"></p><button type="button" class="gb-button gb-retry" data-copy="retry" hidden></button>
-    <form class="gb-editor" id="gb-editor" hidden><div class="gb-drawing"><p class="gb-draw-label" id="gb-draw-label" data-copy="picture"></p><div class="gb-grid" role="group" aria-labelledby="gb-draw-label"></div><div class="gb-draw-tools"><span data-copy="drawHelp"></span><button type="button" class="gb-clear" data-copy="clear"></button></div></div>
-    <div><label for="gb-name" data-copy="name"></label><input id="gb-name" name="name" required maxlength="20" autocomplete="nickname"><label for="gb-message" data-copy="message"></label><textarea id="gb-message" name="message" required maxlength="160" rows="3" aria-describedby="gb-count"></textarea><div class="gb-form-bottom"><span id="gb-count">0 / 160</span></div><div class="gb-trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div></div>
+    <form class="gb-editor" id="gb-editor" hidden>
+      <div class="gb-fields">
+        <label for="gb-message" data-copy="message"></label>
+        <textarea id="gb-message" name="message" required maxlength="160" rows="4" aria-describedby="gb-count"></textarea>
+        <div class="gb-form-bottom"><span id="gb-count">0 / 160</span></div>
+        <label for="gb-name" data-copy="name"></label>
+        <input id="gb-name" name="name" required maxlength="20" autocomplete="nickname">
+        <div class="gb-trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      </div>
+      <div class="gb-drawing">
+        <div class="gb-draw-label"><span id="gb-draw-label" data-copy="picture"></span><span>${drawingSize} × ${drawingSize}</span></div>
+        <canvas class="gb-grid" width="${drawingSize}" height="${drawingSize}" tabindex="0" aria-labelledby="gb-draw-label" aria-describedby="gb-draw-help"></canvas>
+        <span id="gb-draw-help" hidden data-copy="drawHelp"></span>
+        <div class="gb-draw-tools">
+          <label class="gb-color">
+            <input type="color" value="#888888" data-label="color">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 22a10 10 0 1 1 10-10c0 2.4-1.8 4-4 4h-3a2 2 0 0 0-1.7 3c.9 1.6.4 3-1.3 3Z"/>
+              <g fill="currentColor" stroke="none"><circle cx="6.5" cy="11" r="1.4"/><circle cx="10" cy="6.8" r="1.4"/><circle cx="15.5" cy="7.5" r="1.4"/></g>
+            </svg>
+          </label>
+          <button type="button" class="gb-eraser" aria-pressed="false" data-label="eraser">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 20-5-5a2 2 0 0 1 0-2.8l9.4-9.4a2 2 0 0 1 2.8 0l5 5a2 2 0 0 1 0 2.8L10.8 20H8Zm-1.5-11.3 7.8 7.8M10 20h11"/></svg>
+          </button>
+          <button type="button" class="gb-clear" data-label="clear">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5.5 6l1 14a1.5 1.5 0 0 0 1.5 1.4h8a1.5 1.5 0 0 0 1.5-1.4l1-14M10 10v7m4-7v7"/></svg>
+          </button>
+        </div>
+      </div>
     <fieldset class="gb-privacy" hidden disabled>
       <legend data-copy="privacy"></legend>
       <div class="gb-policy-links">
@@ -123,16 +161,44 @@ function init(root) {
   });
   function translate() {
     root.querySelectorAll('[data-copy]').forEach(el => el.textContent=t(el.dataset.copy));
-    root.querySelectorAll('[data-label]').forEach(el => el.setAttribute('aria-label',t(el.dataset.label)));
-    $('#gb-write').textContent=t($('#gb-editor').hidden ? 'write':'close');
+    root.querySelectorAll('[data-label]').forEach(el => {
+      const label = t(el.dataset.label);
+      el.setAttribute('aria-label',label);
+      if (el.closest('.gb-draw-tools')) el.title = label;
+    });
+    updatePen();
     $('.gb-notice').textContent=store.mode==='shared'?'':t(store.mode);
     $('.gb-notice').hidden=store.mode!=='preview';
     $('.gb-privacy').disabled=$('.gb-privacy').hidden=store.mode!=='shared';
     $('.gb-read-policy').href=$('.gb-policy').href=policyURL();
-    cells.forEach((cell,i)=>cell.setAttribute('aria-label',document.documentElement.lang==='en'?`Row ${Math.floor(i/8)+1}, column ${i%8+1}`:`${Math.floor(i/8)+1}행 ${i%8+1}열`));
     if (!turning) render(false);
   }
+  // Use an image so the cloned strips of a turning page retain the bitmap.
+  const drawings = new WeakMap();
   function art(points) {
+    if (points[0] === -1) {
+      if (!drawings.has(points)) {
+        const canvas = document.createElement('canvas');
+        const size = Math.sqrt(points.length - 1);
+        canvas.width = canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const bitmap = ctx.createImageData(size, size);
+        for (let i = 0; i < size * size; i++) {
+          const rgb = points[i + 1] - 1;
+          if (rgb < 0) continue;
+          bitmap.data[i * 4] = rgb >> 16;
+          bitmap.data[i * 4 + 1] = (rgb >> 8) & 255;
+          bitmap.data[i * 4 + 2] = rgb & 255;
+          bitmap.data[i * 4 + 3] = 255;
+        }
+        ctx.putImageData(bitmap, 0, 0);
+        drawings.set(points, canvas.toDataURL());
+      }
+      const img = node('img', 'gb-art');
+      img.alt = '';
+      img.src = drawings.get(points);
+      return img;
+    }
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'); svg.setAttribute('viewBox','0 0 8 8'); svg.setAttribute('aria-hidden','true'); svg.classList.add('gb-art');
     svg.setAttribute('shape-rendering','crispEdges');
     for(const i of points){const r=document.createElementNS(svg.namespaceURI,'rect');r.setAttribute('x',i%8);r.setAttribute('y',Math.floor(i/8));r.setAttribute('width','1');r.setAttribute('height','1');r.setAttribute('fill','currentColor');svg.append(r);}
@@ -143,12 +209,13 @@ function init(root) {
     const entry=entries[index], el=node('article','gb-page');
     if(!entry){
       el.classList.add('empty');
-      if(!entries.length && !mobile.matches && index===0){const emblem=art(star);emblem.style.width='88px';emblem.style.height='88px';emblem.style.margin='0';el.append(emblem);}
+      if(!entries.length && !mobile.matches && index===0){el.append(art(star));}
       else if(store.mode==='unavailable') el.append(art(star),node('p','gb-message',t('unavailable')));
       else {el.append(art(star),node('p','gb-message',t(entries.length?'end':'first')));if(!entries.length)el.append(node('small','',t('emptyHint')));}
       return el;
     }
-    el.append(art(entry.pixels));
+    const body = node('div', 'gb-note');
+    if (entry.pixels.length) body.append(art(entry.pixels));
     const message=node('p','gb-message');
     if(reveal && motion()) {
       let word=0;
@@ -156,18 +223,21 @@ function init(root) {
         if(/\S/.test(part)){const s=node('span','gb-word',part);s.style.setProperty('--word-delay',`${Math.min(word++*25,180)}ms`);message.append(s);}else message.append(document.createTextNode(part));
       }
     } else message.textContent=entry.message;
-    const signature=node('div','gb-signature');signature.append(node('b','',entry.name));
-    const date=node('time','',new Date(entry.created_at).toLocaleDateString(document.documentElement.lang==='en'?'en-GB':'ko-KR',{year:'numeric',month:'short',day:'numeric'}));date.dateTime=entry.created_at;signature.append(date);
-    el.append(message,signature,node('span','gb-page-number',String(index+1)));return el;
+    const signature = node('div', 'gb-signature', '— ' + entry.name);
+    const date=node('time','',new Date(entry.created_at).toLocaleDateString(document.documentElement.lang==='en'?'en-GB':'ko-KR',{year:'numeric',month:'short',day:'numeric'}));date.dateTime=entry.created_at;
+    body.append(message);
+    el.append(date, body, signature, node('span', 'gb-page-number', String(index + 1)));
+    return el;
   }
   function render(reveal=true) {
     page=Math.max(0,Math.min(page,Math.max(0,Math.ceil(entries.length/step())-1)));
     const offset = page * step();
-    const closed = !loaded && !entries.length;
+    const closed = !loading && !loaded && !entries.length;
+    $('.gb-riffle').hidden = !loading;
     $('.gb-book-wrap').classList.toggle('is-closed', closed);
     $('.gb-cover').hidden = !closed;
-    $('.gb-pages').hidden = closed;
-    if (!closed) {
+    $('.gb-pages').hidden = closed || loading;
+    if (!closed && !loading) {
       $('.gb-pages').replaceChildren(leaf(offset, reveal), ...(mobile.matches ? [] : [leaf(offset + 1, reveal)]));
     }
     $('.gb-controls').hidden=!loaded || store.mode==='unavailable';
@@ -185,14 +255,7 @@ function init(root) {
   async function openBook() {
     if (busy || loading) return;
     showInfo(false);
-    const fromCover = !$('.gb-cover').hidden;
     if (await load()) {
-      if (fromCover && motion()) {
-        $('.gb-book').animate([
-          { clipPath: 'inset(0 100% 0 0)', opacity: 0.4 },
-          { clipPath: 'inset(-12px -12px -12px -12px)', opacity: 1 }
-        ], { duration: 380, easing: 'ease-out' });
-      }
       $('.gb-book').tabIndex=-1;
       $('.gb-book').focus({preventScroll:true});
     } else $('.gb-retry').focus({preventScroll:true});
@@ -201,11 +264,36 @@ function init(root) {
   $('.gb-read-more').addEventListener('click',openBook);
   async function load(append=false) {
     if (loading || busy) return false;
-    $('.gb-cover').setAttribute('aria-busy', 'true');
-    loading=true;$('.gb-submit').disabled=true;$('.gb-retry').hidden=true;status('loading');
-    try {const result=await store.list(append?entries.at(-1)?.id:undefined);loaded=true;entries=append?[...entries,...result.rows]:result.rows;more=result.more;status('');return true;}
-    catch {status('network');$('.gb-retry').hidden=false;return false;}
-    finally{$('.gb-cover').removeAttribute('aria-busy');loading=false;$('.gb-submit').disabled=false;render(false);}
+    const opening = !loaded && !entries.length;
+    loading = true;
+    $('.gb-book').setAttribute('aria-busy', 'true');
+    $('.gb-submit').disabled = true;
+    $('.gb-retry').hidden = true;
+    $('.gb-status').classList.add('gb-sr-only');
+    status('loading');
+    render(false);
+    try {
+      // Run the opening flourish alongside the request, even on a cache hit.
+      const [result] = await Promise.all([
+        store.list(append ? entries.at(-1)?.id : undefined),
+        opening && motion() ? new Promise(resolve => setTimeout(resolve, 560)) : null
+      ]);
+      loaded = true;
+      entries = append ? [...entries, ...result.rows] : result.rows;
+      more = result.more;
+      status('');
+      return true;
+    } catch {
+      status('network');
+      $('.gb-retry').hidden = false;
+      return false;
+    } finally {
+      loading = false;
+      $('.gb-status').classList.remove('gb-sr-only');
+      $('.gb-book').removeAttribute('aria-busy');
+      $('.gb-submit').disabled = false;
+      render(false);
+    }
   }
   function stopTurn(){if(!turning)return;cancelAnimationFrame(turning.raf);turning.el.remove();turning=null;pointer=null;render(false);}
   function setupTurn(direction){
@@ -260,18 +348,21 @@ function init(root) {
   }
   // Arrow keys turn pages only while focus is in the reader, never while writing.
   $('.gb-controls').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();go(e.key==='ArrowRight'?1:-1);}});
-  const cells=Array.from({length:64},(_,i)=>{
-    const b=node('button');b.type='button';b.dataset.pixel=i;b.tabIndex=i? -1:0;b.setAttribute('aria-pressed','false');$('.gb-grid').append(b);return b;
-  });
-  function paint(i){if(!Number.isInteger(i)||i<0||i>63)return;paintOn?pixels.add(i):pixels.delete(i);cells[i].setAttribute('aria-pressed',String(pixels.has(i)));}
-  function clear(){pixels.clear();cells.forEach(c=>c.setAttribute('aria-pressed','false'));}
-  $('.gb-grid').addEventListener('pointerdown',e=>{const cell=e.target.closest('[data-pixel]');if(e.button!==0||!cell)return;drawing=true;paintOn=!pixels.has(+cell.dataset.pixel);cell.setPointerCapture(e.pointerId);paint(+cell.dataset.pixel);});
-  $('.gb-grid').addEventListener('pointermove',e=>{if(!drawing)return;const cell=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-pixel]');if(cell&&root.contains(cell))paint(+cell.dataset.pixel);});
-  for(const event of ['pointerup','pointercancel','lostpointercapture'])$('.gb-grid').addEventListener(event,()=>drawing=false);
-  $('.gb-grid').addEventListener('click',e=>{if(e.detail!==0)return;const cell=e.target.closest('[data-pixel]');if(cell){paintOn=!pixels.has(+cell.dataset.pixel);paint(+cell.dataset.pixel);}});
-  $('.gb-grid').addEventListener('keydown',e=>{const i=Number(e.target.dataset.pixel),delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-8,ArrowDown:8}[e.key];if(delta){e.preventDefault();const next=Math.max(0,Math.min(63,i+delta));cells.forEach(c=>c.tabIndex=-1);cells[next].tabIndex=0;cells[next].focus();}});
-  $('.gb-clear').addEventListener('click',clear);
-  function editor(open){if(busy)return;$('#gb-editor').hidden=!open;$('#gb-write').setAttribute('aria-expanded',String(open));$('#gb-write').textContent=t(open?'close':'write');if(open)$('#gb-name').focus();else {
+  const drawing = setupDrawing($('.gb-grid'), $('.gb-color input'), $('.gb-eraser'));
+  $('.gb-clear').addEventListener('click', () => drawing.clear());
+  function updatePen() {
+    const pen = $('#gb-write');
+    const open = !$('#gb-editor').hidden;
+    pen.title = t(open ? 'close' : 'write');
+    pen.setAttribute('aria-label', pen.title);
+    pen.setAttribute('aria-expanded', String(open));
+  }
+  function editor(open) {
+    if (busy) return;
+    $('#gb-editor').hidden = !open;
+    updatePen();
+    if (open) $('#gb-message').focus();
+    else {
       root.querySelectorAll('.gb-consents input').forEach(input=>input.checked=false);
       $('.gb-privacy details').open=false;
       $('#gb-write').focus();
@@ -285,7 +376,7 @@ function init(root) {
     busy=true;$('.gb-submit').disabled=true;$('.gb-submit').textContent=t('saving');
     const fields=e.currentTarget.elements;
     const consent={collect:fields.collect.checked,transfer:fields.transfer.checked,age:fields.age.checked};
-    try{const entry=await store.add({name,message,pixels:[...pixels]},consent);stopTurn();entries.unshift(entry);page=0;render();$('#gb-message').value='';$('#gb-count').textContent='0 / 160';clear();busy=false;editor(false);status(store.mode==='preview'?'localSaved':entry.temporary?'temporary':'saved');}
+    try{const entry=await store.add({name,message,pixels:drawing.pixels()},consent);stopTurn();entries.unshift(entry);page=0;render();$('#gb-message').value='';$('#gb-count').textContent='0 / 160';drawing.clear();busy=false;editor(false);status(store.mode==='preview'?'localSaved':entry.temporary?'temporary':'saved');}
     catch(err){status(err.message==='rate'?'rate':'saveError');}
     finally{busy=false;$('.gb-submit').disabled=false;$('.gb-submit').textContent=t('submit');}
   });
@@ -301,7 +392,6 @@ function init(root) {
   reduced.addEventListener('change',()=>{stopTurn();render(false);});
   window.penumbraMotion?.subscribe(()=>{stopTurn();render(false);});
   window.addEventListener('storage',e=>{if(store.mode==='preview'&&e.key==='penumbra-guestbook-preview-v1')load();});
-  $('#gb-write').hidden = store.mode === 'unavailable';
   if(store.mode==='unavailable') {
     $('.gb-controls').hidden=true;
     $('.gb-status').hidden=true;

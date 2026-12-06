@@ -1,14 +1,31 @@
 const LOCAL_KEY = 'penumbra-guestbook-preview-v1';
 const NOTICE_VERSION = '2026-12-06';
 export const LIMITS = Object.freeze({ name: 20, message: 160 });
+// Original notes store a list of 8×8 cell indices. RGB notes store a marker
+// followed by 32×32 or 64×64 cells in row order. Zero is transparent, black is 1.
+function validatePixels(pixels) {
+  if (!Array.isArray(pixels)) throw new Error('pixels');
+  if (pixels[0] === -1) {
+    if (pixels.length !== 1 + 32 * 32 && pixels.length !== 1 + 64 * 64) throw new Error('pixels');
+    for (let i = 1; i < pixels.length; i++) {
+      const color = pixels[i];
+      if (!Number.isInteger(color) || color < 0 || color > 0x1000000) throw new Error('pixels');
+    }
+    return pixels.slice();
+  }
+  if (pixels.length > 64) throw new Error('pixels');
+  for (const index of pixels) {
+    if (!Number.isInteger(index) || index < 0 || index > 63) throw new Error('pixels');
+  }
+  return [...new Set(pixels)].sort((a, b) => a - b);
+}
+
 export function validateEntry(value) {
   const name = String(value.name || '').trim();
   const message = String(value.message || '').trim();
-  const pixels = value.pixels;
   if (!name || [...name].length > LIMITS.name) throw new Error('name');
   if (!message || [...message].length > LIMITS.message) throw new Error('message');
-  if (!Array.isArray(pixels) || pixels.length > 64 || pixels.some(n => !Number.isInteger(n) || n < 0 || n > 63)) throw new Error('pixels');
-  return { name, message, pixels: [...new Set(pixels)].sort((a,b) => a-b) };
+  return { name, message, pixels: validatePixels(value.pixels) };
 }
 export function createStore(config, localPreview) {
   const connected = config.enabled !== false && /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(config.url || '') && Boolean(config.publishableKey);

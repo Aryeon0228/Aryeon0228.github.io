@@ -4,13 +4,15 @@ GitHub Pages에서 Supabase Data API에 직접 연결합니다. 회원가입, �
 
 ## 설치와 확인
 
-1. 새 프로젝트에서는 pgcrypto가 extensions 스키마에 있는지 확인합니다. SQL Editor에서 migrations/202612040001_guestbook.sql, migrations/202612060001_guestbook_ip.sql, migrations/202612060002_guestbook_retention.sql을 순서대로 한 번씩 실행합니다. Vault와 pg_cron이 필요합니다. 기존 프로젝트에는 세 파일 모두 적용했습니다. 다시 실행하지 않습니다.
+1. 새 프로젝트에서는 pgcrypto가 extensions 스키마에 있는지 확인합니다. SQL Editor에서 migrations/202612040001_guestbook.sql, migrations/202612060001_guestbook_ip.sql, migrations/202612060002_guestbook_retention.sql, migrations/202612060003_guestbook_rgb.sql, migrations/202612060004_guestbook_32.sql을 순서대로 한 번씩 실행합니다. Vault와 pg_cron이 필요합니다. 이미 적용한 변경은 다시 실행하지 않습니다.
 2. guestbook-config.js에 프로젝트 URL과 공개 키만 넣습니다. enabled가 false이면 로컬에서만 미리보기를 제공합니다. true일 때는 로컬에서도 실제 서버에 연결합니다.
 3. 공용 키로 공개 글만 조회되는지 확인합니다. 비공개 테스트 환경에서 연속 등록 거부와 다른 브라우저의 삭제 거부, 작성 브라우저의 삭제 성공을 확인합니다.
 
 ## 저장과 삭제
 
 방문자는 guestbook_post로 글을 남기고 guestbook_remove로 삭제합니다. 글마다 브라우저가 임의의 256비트 삭제 키를 생성합니다. 서버는 비공개 테이블에 키의 SHA-256 해시만 저장합니다. 브라우저 데이터를 지우면 직접 삭제할 수 없습니다. 관리자는 Table Editor의 guestbook_entries에서 삭제할 수 있습니다.
+
+기존 8×8 그림은 칠한 칸의 번호를 그대로 보관합니다. 32×32 및 64×64 그림은 `pixels` 배열의 첫 값에 `-1`을 넣고 왼쪽 위부터 가로로 각각 1,024칸과 4,096칸의 색을 저장합니다. 투명한 칸은 0, 색을 칠한 칸은 RGB 정수에 1을 더한 값입니다. 그림이 없는 글은 빈 배열을 사용합니다.
 
 ## 도배 방지
 

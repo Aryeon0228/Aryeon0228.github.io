@@ -124,3 +124,50 @@ test('an API repeating the same invalid page cannot cause an infinite loop',asyn
   assert.deepEqual(await createStore(config,false).list(),{rows:[],more:false});
   assert.equal(send.mock.callCount(),2);
 });
+
+function rgbDrawing(size = 32) {
+  const pixels = [-1, ...Array(size * size).fill(0)];
+  pixels[1] = 1;
+  pixels[2] = 0x1000000;
+  pixels[size * size] = 0x91a8d0 + 1;
+  return pixels;
+}
+
+test('32×32 and 64×64 art preserves pixel order, transparency, repeats, black and white', async () => {
+  storage();
+  const store = createStore({}, true);
+  const pixels = rgbDrawing();
+  await store.add(entry);
+  await store.add({...entry, pixels:rgbDrawing(64)});
+  await store.add({...entry, pixels});
+  const {rows} = await createStore({}, true).list();
+  assert.deepEqual(rows[0].pixels, pixels);
+  assert.deepEqual(rows[1].pixels, rgbDrawing(64));
+  assert.deepEqual(rows[2].pixels, [19, 20]);
+  assert.deepEqual(validateEntry({...entry, pixels:[]}).pixels, []);
+});
+
+test('rejects unmarked, truncated, oversized and invalid RGB pixels', () => {
+  const image = rgbDrawing();
+  for (const pixels of [image.slice(1), image.slice(0, -1), [...image, 0],
+    ...[-1, 0x1000001, 0.25, '1', null].map(value => image.with(-1, value))]) {
+    assert.throws(() => validateEntry({...entry, pixels}), /pixels/);
+  }
+});
+
+test('shared notes preserve RGB values through posting and reading next to legacy art', async t => {
+  storage();
+  const pixels = rgbDrawing();
+  const store = createStore(config, false);
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    const posted = {...publicRow, id:2, pixels};
+    if (url.endsWith('/guestbook_post')) {
+      assert.deepEqual(JSON.parse(options.body).p_pixels, pixels);
+      return Response.json([posted]);
+    }
+    return Response.json([posted, publicRow]);
+  });
+  assert.deepEqual((await store.add({...entry, pixels}, consent)).pixels, pixels);
+  const {rows} = await store.list();
+  assert.deepEqual(rows.map(row => row.pixels), [pixels, [19, 20]]);
+});
