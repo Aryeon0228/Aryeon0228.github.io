@@ -8,7 +8,7 @@ function init(root) {
   const mobile = matchMedia('(max-width:640px)');
   const reduced = matchMedia('(prefers-reduced-motion:reduce)');
   const copy = {
-    title:['관측소 방명록','Observatory guestbook'], write:['한마디 남기기','Leave a note'], close:['접기','Close'],
+    write:['한마디 남기기','Leave a note'], close:['접기','Close'],
     preview:['미리보기 · 이 브라우저에만 저장됩니다.','Preview · Notes are saved only in this browser.'],
     unavailable:['방명록을 준비하고 있어요.','The guestbook is coming soon.'], name:['닉네임','Name'], message:['한마디','Your note'],
     picture:['픽셀 그림 · 선택','Pixel drawing · Optional'], drawHelp:['누르거나 끌어서 그리기','Tap or drag to draw'], clear:['모두 지우기','Clear'],
@@ -48,7 +48,7 @@ function init(root) {
   const step = () => mobile.matches ? 1 : 2;
   const motion = () => !reduced.matches && document.documentElement.dataset.motion !== 'off';
   const node = (tag, cls, text) => { const el=document.createElement(tag); if(cls)el.className=cls; if(text!==undefined)el.textContent=text; return el; };
-  root.innerHTML = `<div class="gb-heading"><h3 id="guestbook-title" data-copy="title"></h3><button type="button" class="gb-button" id="gb-write" aria-expanded="false" aria-controls="gb-editor" data-copy="write"></button></div>
+  root.insertAdjacentHTML('beforeend', `
     <p class="gb-notice"></p><div class="gb-book-wrap"><div class="gb-book" role="group" aria-labelledby="guestbook-title"><div class="gb-pages"></div><button type="button" class="gb-edge prev" data-label="previous" tabindex="-1"></button><button type="button" class="gb-edge next" data-label="next" tabindex="-1"></button>
       <div class="gb-info" hidden>
         <button type="button" class="gb-info-toggle" data-label="info" aria-expanded="false" aria-controls="gb-info-panel">
@@ -79,7 +79,7 @@ function init(root) {
       <p data-copy="refusal"></p>
       <div class="gb-consents">${['collect','transfer','age'].map(key=>`<label><input type="checkbox" name="${key}" autocomplete="off" required><span data-copy="${key}"></span></label>`).join('')}</div>
     </fieldset>
-    <div class="gb-submit-row"><button type="button" class="gb-button gb-cancel" data-copy="cancel"></button><button type="submit" class="gb-button primary gb-submit" data-copy="submit"></button></div></form>`;
+    <div class="gb-submit-row"><button type="button" class="gb-button gb-cancel" data-copy="cancel"></button><button type="submit" class="gb-button primary gb-submit" data-copy="submit"></button></div></form>`);
   const info=$('.gb-info'), toggle=$('.gb-info-toggle'), panel=$('#gb-info-panel');
   info.hidden=store.mode!=='shared';
   function showInfo(open){
@@ -271,8 +271,8 @@ function init(root) {
   reduced.addEventListener('change',()=>{stopTurn();render(false);});
   window.penumbraMotion?.subscribe(()=>{stopTurn();render(false);});
   window.addEventListener('storage',e=>{if(store.mode==='preview'&&e.key==='penumbra-guestbook-preview-v1')load();});
+  $('#gb-write').hidden = store.mode === 'unavailable';
   if(store.mode==='unavailable') {
-    $('#gb-write').hidden=true;
     $('.gb-controls').hidden=true;
     $('.gb-status').hidden=true;
   }

@@ -1,6 +1,14 @@
 /* Lucian UX/UI Prompt #113, #388, #469 · MIT (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/ */
 /* Move space from below the book to above it without lengthening the walk to the meadow. */
-.pn-guestbook{--gb-paper:#20252c;--gb-ink:#eeeef0;--gb-muted:#b2b7c2;--gb-cover:#454b58;--gb-line:#4d5461;--gb-pixel:#bfcddd;--gb-cell:#2c333d;position:relative;max-width:800px;margin:116px 0 -32px auto;padding:0 0 12px;color:var(--w);font-family:var(--f-ko);scroll-margin-top:100px}
+.pn-guestbook {
+  --gb-paper: #191919;
+  --gb-ink: #f2f2f2;
+  --gb-muted: #b5b5b5;
+  --gb-cover: #383838;
+  --gb-line: #525252;
+  --gb-pixel: #dedede;
+  --gb-cell: #292929;
+  position:relative;max-width:800px;margin:116px auto -32px 0;padding:0 0 12px;color:var(--w);font-family:var(--f-ko);scroll-margin-top:100px}
 html[data-theme="day"] .pn-guestbook{--gb-paper:#eef3fb;--gb-ink:#30486b;--gb-muted:#596e8b;--gb-cover:#8ca5cc;--gb-line:#bac9df;--gb-pixel:#637fac;--gb-cell:#dde6f3}
 .pn-guestbook *{box-sizing:border-box}
 .pn-guestbook [hidden]{display:none!important}
@@ -8,8 +16,13 @@ html[data-theme="day"] .pn-guestbook{--gb-paper:#eef3fb;--gb-ink:#30486b;--gb-mu
 .pn-guestbook button{cursor:pointer}
 .pn-guestbook button:disabled{cursor:default;opacity:.38}
 .pn-guestbook :focus-visible{outline:2px solid var(--gb-pixel);outline-offset:4px}
-.gb-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}
-.gb-heading h3{font-size:clamp(22px,3vw,28px);font-weight:500;line-height:1.4;margin:0}
+.gb-heading {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
 .gb-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border:1px solid var(--gb-line);border-radius:8px;background:transparent;white-space:nowrap;font-size:14px!important}
 .gb-button:hover{background:var(--ln)}
 .gb-button.primary{background:var(--gb-pixel);color:var(--gb-paper);border-color:transparent}
@@ -84,7 +97,10 @@ html[data-theme="day"] .pn-guestbook{--gb-paper:#eef3fb;--gb-ink:#30486b;--gb-mu
 .gb-confirm{padding:18px;border:1px solid var(--gb-line);border-radius:8px;max-width:440px;margin:12px auto;background:var(--gb-paper);color:var(--gb-ink)}
 .gb-confirm p{margin:0 0 14px;font-size:16px;line-height:1.6}.gb-confirm div{display:flex;justify-content:flex-end;gap:8px}
 @media(max-width:640px){
- .pn-guestbook{margin-block:80px -16px}.gb-heading{gap:12px;align-items:flex-start}.gb-heading h3{font-size:21px}.gb-heading .gb-button{padding:8px 12px}
+ .pn-guestbook{margin-block:80px -16px}
+ .gb-heading{gap:8px}
+ .gb-heading .gb-button{padding:8px clamp(6px, 5vw - 10px, 12px)}
+ .gb-book-wrap{padding-inline:0}
  .gb-book{height:360px;overflow:hidden}.gb-page{height:360px;padding:28px 30px 24px}.gb-pages{grid-template-columns:1fr}.gb-pages>.gb-page:nth-child(2){display:none}.gb-page:nth-child(odd){background-image:none}
  .gb-leaf{left:0;width:100%}.gb-editor{grid-template-columns:1fr;gap:24px}.gb-drawing{width:224px;max-width:100%;margin:0 auto}.gb-message{font-size:16px}
 }
