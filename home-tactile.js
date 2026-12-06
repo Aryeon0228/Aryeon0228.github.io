@@ -38,7 +38,7 @@ for (const card of document.querySelectorAll('#lab-experiments .work-card')) {
   });
 }
 
-for (const link of document.querySelectorAll('#main-content .content-actions a, #main-content .cv-link, .site-links .nav-cv')) {
+for (const link of document.querySelectorAll('#main-content .content-actions a, #main-content .cv-link')) {
   if (!link.querySelector(':scope > span[aria-hidden="true"]')) continue;
   link.dataset.tactileLink = '';
   const state = { link, pointer: null };

@@ -20,7 +20,6 @@ html[data-theme="night"] { color-scheme:dark; }
 .site-nav { gap:16px; }
 .wordmark { order:0; }
 .site-links { order:1; margin-left:auto; gap:clamp(14px,1.5vw,22px); }
-.theme-switch { order:2; display:flex; flex-shrink:0; gap:2px; padding:2px; border:1px solid var(--ln2); }
 .menu-toggle { order:3; margin-left:auto; }
 html[data-theme="day"] .site-header { background:rgb(220 229 243 / .94); }
 html[data-theme="day"] .wordmark small,
@@ -37,7 +36,6 @@ html[data-theme="day"] .nav-korean,
 html[data-theme="day"] .content-fold summary>span { color:var(--g2); }
 html[data-theme="day"] .site-links>a:hover,
 html[data-theme="day"] .site-links>a[aria-current],
-html[data-theme="day"] .site-links>.nav-cv,
 html[data-theme="day"] .menu-toggle,
 html[data-theme="day"] .award-row h3,
 html[data-theme="day"] .education-row h3,
@@ -79,7 +77,6 @@ html[data-theme="day"] .game-preview-hint { color:#304568;background:rgb(220 229
 }
 @media(max-width:1199px) {
   .site-links { margin-left:0; }
-  .theme-switch { margin-left:auto; }
   html[data-theme="day"] .site-links { background:#f5f7fc;border-bottom-color:var(--ln); }
 }
 @media(max-width:1040px) { html[data-theme="day"] .hero-veil { background:linear-gradient(90deg,rgb(220 229 243 / .85),transparent 64%); } }
@@ -92,16 +89,12 @@ html[data-theme="day"] .game-preview-hint { color:#304568;background:rgb(220 229
 }
 @media(max-width:359px) { .menu-toggle-label { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%); } }
 
-/* Keep the mode choice beside the menu without crowding the mobile header. */
-.site-header .theme-switch { order:3; margin-left:0; }
 .site-header .menu-toggle { order:4; }
 @media(max-width:640px) {
   .site-header .nav-shortcuts { display:none; }
-  .site-header .theme-switch { margin-left:auto; }
 }
 
-/* Language and appearance are separate, persistent choices. */
-/* Quiet text choices sit apart from the sky switch; retain 44px-high targets. */
+/* Keep language choices beside the navigation at every width. */
 .language-switch { position:relative; order:3; display:flex; flex-shrink:0; width:72px; height:44px; margin-left:12px; gap:0; padding:0; border:0; }
 .language-switch button { position:relative; isolation:isolate; display:inline-flex; align-items:center; justify-content:center; width:36px; min-width:36px; height:44px; min-height:44px; padding:0; border:0; background:transparent; color:var(--g2); font:400 11px/1 var(--f-lat); cursor:pointer; }
 .language-switch button::before { content:""; position:absolute; height:1px; left:11px; right:11px; bottom:8px; background:transparent; }
@@ -133,7 +126,7 @@ html[data-theme="day"] .career-entry .career-star::after {
 }
 @media(max-width:640px) {
   .site-nav { gap:8px; }
-  .language-switch { margin-left:8px; }
+  .language-switch { margin-left:auto; }
 }
 @media(max-width:480px) {
   .wordmark>span:last-child { display:none; }

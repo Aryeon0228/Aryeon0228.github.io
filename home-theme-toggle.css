@@ -1,10 +1,10 @@
 /* Lucian UX/UI Prompt #447 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#447 */
 
 .pn-sky{--ux-ease:cubic-bezier(.2,.8,.2,1);--ux-spring:cubic-bezier(.22,.8,.3,1);--ux-accent:var(--w)}
-.theme-switch.pn-sky{padding:0;border:0;align-items:center}
-/* A slim 72 × 28 sky inside a 44px-high touch target. */
-.pn-sky-b{position:relative;width:72px;min-width:72px;height:44px;min-height:44px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;transition:transform .2s var(--ux-ease)}
-.pn-sky-window{width:72px;height:28px;left:0;top:8px;overflow:hidden;isolation:isolate;border:1px solid var(--ln2);box-sizing:border-box;background:#91a8d0}
+.theme-switch.pn-sky{display:flex;flex:none;align-items:center;margin-block:-4px}
+/* A slim 72 × 36 sky inside a 44px-high touch target. */
+.pn-sky-b{cursor:pointer;position:relative;width:72px;min-width:72px;height:44px;min-height:44px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;transition:transform .2s var(--ux-ease)}
+.pn-sky-window{width:72px;height:36px;left:0;top:4px;overflow:hidden;isolation:isolate;border:1px solid var(--ln2);box-sizing:border-box;background:#91a8d0}
 .pn-sky-window>*{position:absolute;pointer-events:none}
 .pn-sky-b:active{transform:scale(.97)}
 .pn-sky .pn-sky-b:focus-visible{outline:2px solid var(--ux-accent);outline-offset:4px}

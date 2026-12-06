@@ -1,4 +1,4 @@
-/* Playback controls are the only controls in the hero console. */
+/* Animation, music and theme share the hero console. */
 .hero-playback {
   display:flex; flex-wrap:wrap; align-items:center; gap:8px;
   min-width:0; padding:0;
