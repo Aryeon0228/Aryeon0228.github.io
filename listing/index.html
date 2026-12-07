@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>매물 한 장 · 부동산 SNS 실습</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#1d3934;font:18px/1.6 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}main{max-width:1140px;margin:auto;padding:0 32px 42px}header,aside,.bar,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:20px 0;border-bottom:1px solid #ced6cb}header strong{font-size:23px;letter-spacing:-1px}small,footer{font-size:16px;color:#51655d}aside{padding:28px 0}h1,h2,p{margin:0}h1{font-size:clamp(28px,3.2vw,41px);line-height:1.3;letter-spacing:-1.6px;margin:0 0 9px}aside svg{width:225px;flex:none}.grid{display:grid;grid-template-columns:1fr 1.14fr;gap:20px}section{background:white;border:1px solid #d6dbd2;border-radius:20px;padding:26px;min-width:0}h2{font-size:23px;letter-spacing:-.6px}h2 b{color:#267660;margin-right:10px}button,input,textarea{font:inherit;color:inherit;border-radius:10px;border:1px solid #a6b7ae;background:white}button{min-height:48px;padding:9px 14px;font-weight:700;cursor:pointer}button:hover{border-color:#116853;background:#edf7f2}button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #cb6929;outline-offset:3px}button[aria-pressed=true],.primary{background:#155844;color:white;border-color:#155844}.primary:hover,button[aria-pressed=true]:hover{background:#0e4536}.row button{flex:1}.row{gap:8px}input,textarea{display:block;width:100%;padding:10px 13px;min-width:0}label,.label{font-weight:700;display:block;margin:14px 0 5px}.link{font-size:16px;background:transparent;border:none;text-decoration:underline;text-underline-offset:4px;padding:4px;color:#296451}#right{display:flex;flex-direction:column}#right .row{margin:19px 0 15px}#right .row button{padding-inline:4px}#copytext{background:#f0f5f0;border:0;white-space:pre-wrap;min-height:228px;flex:1;line-height:1.8;padding:19px;font-size:19px;resize:vertical;field-sizing:content}#copy{width:100%;margin-top:14px}#status{min-height:30px;margin-top:6px;font-size:16px;color:#365b4e}details{border-top:1px solid #d6dbd2;margin-top:10px;padding-top:12px}summary{font-weight:700;cursor:pointer}details p{margin:12px 0;font-size:16px}#prompt{font-size:16px;min-height:150px;margin-bottom:10px}footer{padding:20px 0}.badge{font-size:15px;color:#78502c;background:#f7e6ca;padding:5px 12px;border-radius:8px}button:disabled{opacity:.55;cursor:default}
+.jump{display:none}@media(max-width:850px){.jump{display:block;margin-top:16px;color:#155844;font-weight:bold}.grid{grid-template-columns:1fr}aside svg{display:none}main{padding:0 16px 24px}aside{padding:22px 0}section{padding:19px}header strong{font-size:21px}h2{font-size:21px}.row button{font-size:17px;padding:9px 4px}.bar{gap:4px}#copytext{font-size:18px}header{padding:14px 0}}
+</style>
+<main>
+<header><strong>⌂ &nbsp;매물 한 장</strong><span class="badge">수업용 · 가상 매물</span></header>
+<aside><div><h1>같은 집도, 궁금한 점은 달라요</h1><p>‘집 안 구조’를 눌러 보세요. 소개 글의 첫 문장이 바뀌어요.</p></div>
+<svg aria-hidden="true" viewBox="0 0 240 115" fill="none"><circle cx="181" cy="33" r="26" fill="#f3b66e"/><path d="M2 103Q38 77 91 90T234 102" fill="#c6d8ba"/><path fill="#83a58e" d="M38 78L95 27H167L217 78Z"/><path fill="#f6dbad" d="M93 73H211V103H93Z"/><path d="M41 103V72L94 26L144 72V103Z" fill="#fffaf0" stroke="#245849" stroke-width="2"/><path stroke="#185843" stroke-width="6" stroke-linecap="round" d="M33 78L94 24L151 77"/><path fill="#20614d" d="M83 103V75Q94 57 105 75V103M160 79H175V93H160ZM185 79H200V93H185Z"/><circle cx="94" cy="51" r="6" fill="#d5864e"/><path d="M8 104H231" stroke="#205d4a" stroke-width="2"/><ellipse cx="27" cy="78" rx="14" ry="21" fill="#81a488"/><path d="M27 76V104" stroke="#285748" stroke-width="2"/></svg></aside>
+<div class="grid">
+<section><div class="bar"><h2><b>1</b>매물 정보</h2><button id="reset" class="link">예시로 되돌리기</button></div>
+<div class="label" id="who">고객이 가장 궁금한 건?</div>
+<div class="row" role="group" aria-labelledby="who"><button aria-pressed="true" data-topic="0">출퇴근 교통</button><button aria-pressed="false" data-topic="1">집 안 구조</button></div>
+<label for="name">지역과 매물 종류</label><input id="name" maxlength="65" value="솔빛동 방 두 개 아파트" autocomplete="off">
+<label for="price">거래 조건과 가격</label><input id="price" maxlength="60" value="전세 2억 5천만 원" autocomplete="off">
+<label for="traffic">교통 정보</label><input id="traffic" maxlength="130" value="단지 정문 앞에 버스 정류장이 있어요." autocomplete="off">
+<label for="space">공간 특징</label><input id="space" maxlength="130" value="주방에서 거실과 베란다가 한눈에 보여요." autocomplete="off">
+<a class="jump" href="#right">소개 글 확인하기 ↓</a></section>
+<section id="right"><h2><b>2</b>소개 글 미리보기</h2>
+<div class="row" role="group" aria-label="게시할 곳"><button data-out="0" aria-pressed="true">블로그</button><button data-out="1" aria-pressed="false">인스타그램</button><button data-out="2" aria-pressed="false">숏츠 대본</button></div>
+<textarea id="copytext" readonly aria-label="자동으로 작성된 초안"></textarea>
+<button class="primary" id="copy">블로그 글 복사하기</button>
+<p id="status" role="status">교통 정보를 첫 문장에 넣었어요.</p>
+<details><summary>다음 실습 · AI로 문장 다듬기</summary><p>아래 요청문을 복사해서 사용하는 AI에 붙여 넣으세요. 답변에서 가격과 매물 특징이 바뀌지 않았는지 확인하세요.</p><textarea id="prompt" aria-label="AI에 보낼 요청문" readonly></textarea><button id="ask">AI 요청문 복사하기</button><p id="msg" role="status"></p></details>
+</section></div>
+<footer>이 예제는 정해진 문장 틀로 초안을 만들어요. 입력값을 외부에 보내거나 게시하지 않아요. 새로 고치면 예시로 돌아가요. 실습에는 가상 정보만 사용하세요.</footer>
+</main>
+<script>
+const get=id=>document.getElementById(id), fields=['name','price','traffic','space'].map(get), channels=['블로그 글','인스타그램 글','숏츠 대본'];
+let topic=0,out=0;
+function draw(){
+const [name,price,t,s]=fields.map(i=>i.value.trim()), [a,b]=topic?[s,t]:[t,s], ok=!!(name&&price&&t&&s);
+const heading=topic?'집 안 구조':'출퇴근 교통';
+const drafts=[a+'\n\n'+name+' · '+price+'\n\n'+b+'\n\n'+(topic?'방과 거실이 어떻게 이어지는지 궁금하시면 평면도를 요청해 주세요.':'자주 가는 목적지를 알려 주시면 이동 경로를 함께 살펴볼게요.'),a+'\n'+b+'\n\n⌂ '+name+'\n'+price+'\n\n#매물소개 '+(topic?'#공간소개 #집구조':'#출퇴근 #대중교통'),'[첫 장면 · '+(topic?'실내':'단지 앞')+']\n'+a+'\n\n[두 번째 장면 · '+(topic?'단지 앞':'실내')+']\n'+b+'\n\n[마지막 화면 · 매물 정보]\n'+name+'\n'+price];
+get('copytext').value=ok?drafts[out]:'매물 정보를 모두 채우면 여기에 초안이 나와요.';
+get('copy').textContent=channels[out]+' 복사하기';
+get('status').textContent=ok?(topic?'공간 특징을':'교통 정보를')+' 첫 문장에 넣었어요.':'비어 있는 항목을 채워 주세요.';
+get('prompt').value=ok?'다음은 수업용 가상 매물 초안이야. '+heading+'에 관심 있는 고객을 위한 '+channels[out]+'로 자연스럽게 다듬어 줘. 첫 문장은 고객 관심사에 맞춰 줘. 거래 조건과 금액은 원문 그대로 유지하고, 확인되지 않은 거리·시간·시설이나 투자 전망을 추가하지 마. '+['두 문단으로 써 줘.','짧은 본문과 해시태그 3개로 써 줘.','30초 이내로 장면과 내레이션을 구분해 줘.'][out]+'\n\n'+drafts[out]:'';
+get('copy').disabled=get('ask').disabled=!ok;get('msg').textContent='';
+document.querySelectorAll('[data-topic]').forEach(e=>e.setAttribute('aria-pressed',String(+e.dataset.topic===topic)));
+document.querySelectorAll('[data-out]').forEach(e=>e.setAttribute('aria-pressed',String(+e.dataset.out===out)));
+}
+fields.forEach(e=>e.oninput=draw);
+document.querySelectorAll('[data-topic]').forEach(e=>e.onclick=()=>{topic=+e.dataset.topic;draw()});
+document.querySelectorAll('[data-out]').forEach(e=>e.onclick=()=>{out=+e.dataset.out;draw()});
+get('reset').onclick=()=>{fields.forEach(e=>e.value=e.defaultValue);topic=out=0;draw()};
+async function copy(id,info){const e=get(id);try{if(!document.hasFocus())throw Error();await navigator.clipboard.writeText(e.value)}catch{e.focus();e.select();let done=false;try{done=document.execCommand('copy')}catch{}if(!done){get(info).textContent='선택한 글을 길게 누르거나 Ctrl+C 또는 ⌘C로 복사하세요.';return}}get(info).textContent='복사했어요. 원하는 곳에 붙여 넣으세요.'}
+get('copy').onclick=()=>copy('copytext','status');get('ask').onclick=()=>copy('prompt','msg');draw();
+</script></html>
