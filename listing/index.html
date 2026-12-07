@@ -1,31 +1,100 @@
 <!doctype html>
-<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>매물 한 장 · 부동산 SNS 실습</title>
+<meta name="description" content="가상 매물로 고객 관심사에 따른 소개 글과 숏츠 대본 비교, 채널별 AI 요청문 작성 실습">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#1d3934;font:18px/1.6 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}main{max-width:1140px;margin:auto;padding:0 32px 42px}header,aside,.bar,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:20px 0;border-bottom:1px solid #ced6cb}header strong{font-size:23px;letter-spacing:-1px}small,footer{font-size:16px;color:#51655d}aside{padding:28px 0}h1,h2,p{margin:0}h1{font-size:clamp(28px,3.2vw,41px);line-height:1.3;letter-spacing:-1.6px;margin:0 0 9px}aside svg{width:225px;flex:none}.grid{display:grid;grid-template-columns:1fr 1.14fr;gap:20px}section{background:white;border:1px solid #d6dbd2;border-radius:20px;padding:26px;min-width:0}h2{font-size:23px;letter-spacing:-.6px}h2 b{color:#267660;margin-right:10px}button,input,textarea{font:inherit;color:inherit;border-radius:10px;border:1px solid #a6b7ae;background:white}button{min-height:48px;padding:9px 14px;font-weight:700;cursor:pointer}button:hover{border-color:#116853;background:#edf7f2}button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #cb6929;outline-offset:3px}button[aria-pressed=true],.primary{background:#155844;color:white;border-color:#155844}.primary:hover,button[aria-pressed=true]:hover{background:#0e4536}.row button{flex:1}.row{gap:8px}input,textarea{display:block;width:100%;padding:10px 13px;min-width:0}label,.label{font-weight:700;display:block;margin:14px 0 5px}.link{font-size:16px;background:transparent;border:none;text-decoration:underline;text-underline-offset:4px;padding:4px;color:#296451}#right{display:flex;flex-direction:column}#right .row{margin:19px 0 15px}#right .row button{padding-inline:4px}#copytext{background:#f0f5f0;border:0;white-space:pre-wrap;min-height:228px;flex:1;line-height:1.8;padding:19px;font-size:19px;resize:vertical;field-sizing:content}#copy{width:100%;margin-top:14px}#status{min-height:30px;margin-top:6px;font-size:16px;color:#365b4e}details{border-top:1px solid #d6dbd2;margin-top:10px;padding-top:12px}summary{font-weight:700;cursor:pointer}details p{margin:12px 0;font-size:16px}#prompt{font-size:16px;min-height:150px;margin-bottom:10px}footer{padding:20px 0}.badge{font-size:15px;color:#78502c;background:#f7e6ca;padding:5px 12px;border-radius:8px}button:disabled{opacity:.55;cursor:default}
-.jump{display:none}@media(max-width:850px){.jump{display:block;margin-top:16px;color:#155844;font-weight:bold}.grid{grid-template-columns:1fr}aside svg{display:none}main{padding:0 16px 24px}aside{padding:22px 0}section{padding:19px}header strong{font-size:21px}h2{font-size:21px}.row button{font-size:17px;padding:9px 4px}.bar{gap:4px}#copytext{font-size:18px}header{padding:14px 0}}
-</style>
-<main>
-<header><strong>⌂ &nbsp;매물 한 장</strong><span class="badge">수업용 · 가상 매물</span></header>
-<aside><div><h1>같은 집도, 궁금한 점은 달라요</h1><p>‘집 안 구조’를 눌러 보세요. 소개 글의 첫 문장이 바뀌어요.</p></div>
-<svg aria-hidden="true" viewBox="0 0 240 115" fill="none"><circle cx="181" cy="33" r="26" fill="#f3b66e"/><path d="M2 103Q38 77 91 90T234 102" fill="#c6d8ba"/><path fill="#83a58e" d="M38 78L95 27H167L217 78Z"/><path fill="#f6dbad" d="M93 73H211V103H93Z"/><path d="M41 103V72L94 26L144 72V103Z" fill="#fffaf0" stroke="#245849" stroke-width="2"/><path stroke="#185843" stroke-width="6" stroke-linecap="round" d="M33 78L94 24L151 77"/><path fill="#20614d" d="M83 103V75Q94 57 105 75V103M160 79H175V93H160ZM185 79H200V93H185Z"/><circle cx="94" cy="51" r="6" fill="#d5864e"/><path d="M8 104H231" stroke="#205d4a" stroke-width="2"/><ellipse cx="27" cy="78" rx="14" ry="21" fill="#81a488"/><path d="M27 76V104" stroke="#285748" stroke-width="2"/></svg></aside>
+:root{color-scheme:light dark;--bg:#fff;--ink:#172e30;--secondary:#455b60;--muted:#53676b;--line:#d6e0df;--edge:#7b8e90;--tone:#eff5f4;--accent:#006c60;--soft:#def4ec;--hover:#d1ebe6;--on:#fff;--deep:#005044;--error:#b33124;--focus:#a34c09}
+@media(prefers-color-scheme:dark){:root{--bg:#142123;--ink:#edf6f5;--secondary:#c0d3d2;--muted:#a8bfbd;--tone:#1e3134;--line:#385059;--edge:#869e9e;--accent:#8ddec6;--soft:#223e3b;--hover:#335451;--on:#102c28;--deep:#b6f3df;--error:#ffb5a6;--focus:#ffc283}}
+*{box-sizing:border-box}body{margin:0;font:400 1rem/1.6 'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;color:var(--ink);background:var(--bg);word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+main{width:min(1120px,100% - 64px);margin:auto}h1,h2,p{margin:0}
+header,.bar,h1,h2,.row,button,summary,footer,.note,.jump{display:flex;align-items:center;gap:8px}
+header,.bar,footer{justify-content:space-between}header{padding:24px 0;border-bottom:2px solid var(--ink);flex-wrap:wrap}
+h1,h2,button,summary,strong,.lead{font-weight:600}h1{font-size:1.875rem;line-height:1.2;letter-spacing:-.04em}h1 svg{width:36px;height:36px}
+h2{font-size:1.25rem;line-height:1.25}h2 svg,h1 svg,.note svg,summary svg:first-child{color:var(--accent)}
+svg{display:block;flex-shrink:0}.icon{width:20px;height:20px;fill:currentColor}
+header p,footer,.note,.link,#status,#msg,.hint,details p{font-size:.875rem;color:var(--muted)}
+.grid{display:grid;grid-template-columns:44% 56%}section{min-width:0;padding:24px 0 32px}section:first-child{padding-right:48px;border-right:1px solid var(--line)}#right{padding-left:48px}
+.bar{min-height:44px;margin-bottom:16px;flex-wrap:wrap}
+button,input,textarea{font:inherit;color:inherit;border-radius:8px;border:1px solid var(--edge);background:var(--bg);min-width:0}
+button,summary,.jump{cursor:pointer;min-height:44px;justify-content:center;font-weight:600;padding:8px 12px;line-height:1.4}
+button:hover,summary:hover,.jump:hover{background:var(--hover)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.link{border:0;color:var(--accent);background:transparent}
+label,.label{display:block;font-weight:600;margin:16px 0 4px;color:var(--secondary)}.label{margin:0 0 8px}
+input,textarea{width:100%;display:block;min-height:44px;line-height:1.5;padding:8px 12px}textarea{resize:vertical;field-sizing:content;min-height:64px}input:hover,textarea:hover{border-color:var(--accent)}
+[aria-invalid=true]{border-color:var(--error)}.problem{color:var(--error);font-size:.875rem}
+.row button{flex:1;padding-inline:4px}
+[data-topic][aria-pressed=true]{background:var(--soft);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent)}
+[data-topic][aria-pressed=true]:hover{background:var(--hover)}
+.tabs{gap:0;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tabs button{border:0;border-radius:0;min-height:48px;color:var(--secondary)}
+.tabs button[aria-pressed=true]{color:var(--accent);box-shadow:inset 0 -3px var(--accent)}
+.art{width:100%;height:auto;border-radius:8px}
+#preview{padding:16px 0;white-space:pre-wrap;min-height:180px}
+.lead{display:block;font-size:1.25rem;line-height:1.5;margin-bottom:12px;letter-spacing:-.02em}
+#bodytext{color:var(--secondary);line-height:1.6}
+.action{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding:16px 0}
+.primary{color:var(--on);background:var(--accent);border:0;padding-inline:24px}.primary:hover{background:var(--deep)}
+summary{justify-content:flex-start;list-style:none;padding:8px 12px}summary::-webkit-details-marker{display:none}summary svg:last-child{margin-left:auto}details[open] summary svg:last-child{transform:rotate(180deg)}
+details{background:var(--tone);border-radius:8px;overflow:visible}summary{border-radius:8px}details div{padding:8px 12px 16px}details p{margin:0 0 8px}#prompt{min-height:180px;margin-bottom:12px}#msg:not(:empty){display:block;margin-top:8px}
+footer{border-top:1px solid var(--line);padding:16px 0 24px;flex-wrap:wrap}.jump{display:none;color:var(--accent)}.note{align-items:flex-start}.hint{margin-top:8px}.note svg{margin-top:1px}
+@media(max-width:1023px){main{width:min(100% - 48px,704px)}.grid{display:block}section:first-child{border-right:0;padding-right:0;border-bottom:1px solid var(--line)}#right{padding-left:0}.jump{display:flex;margin-top:12px}section{padding:16px 0}.bar{margin-bottom:8px}}
+@media(max-width:639px){main{width:calc(100% - 32px)}header{padding:16px 0}h1{font-size:1.5rem}h1 svg{width:28px;height:28px}.row button{gap:4px}.primary{width:100%}.action{gap:12px}.link{padding-inline:4px}.tabs button{font-size:1rem}footer{display:grid}.note{display:block}.note svg{display:none}.art{min-height:96px;object-fit:cover}}
+@media(max-width:370px){.row button{padding-inline:0}.row .icon{display:none}.tabs button{font-size:.875rem}}
+.sample{display:none} [data-topic][aria-pressed=true]{font-weight:700} [data-topic][aria-pressed=false]{font-weight:400}
+@media(max-width:1023px){.sample{display:block;margin-top:8px;color:var(--accent);font-weight:600}.hint.intro{display:none}}
+</style></head>
+<body><main>
+<header><h1><svg aria-hidden="true" viewBox="0 0 36 36"><path fill="currentColor" d="M1 15 18 2l17 13v18H22V19h-8v14H1z"/><path fill="var(--bg)" d="M22 3h6v8l-6-4z"/></svg>매물 한 장</h1><p>부동산 SNS 실습 · 가상 매물</p></header>
 <div class="grid">
-<section><div class="bar"><h2><b>1</b>매물 정보</h2><button id="reset" class="link">예시로 되돌리기</button></div>
-<div class="label" id="who">고객이 가장 궁금한 건?</div>
-<div class="row" role="group" aria-labelledby="who"><button aria-pressed="true" data-topic="0">출퇴근 교통</button><button aria-pressed="false" data-topic="1">집 안 구조</button></div>
-<label for="name">지역과 매물 종류</label><input id="name" maxlength="65" value="솔빛동 방 두 개 아파트" autocomplete="off">
-<label for="price">거래 조건과 가격</label><input id="price" maxlength="60" value="전세 2억 5천만 원" autocomplete="off">
-<label for="traffic">교통 정보</label><input id="traffic" maxlength="130" value="단지 정문 앞에 버스 정류장이 있어요." autocomplete="off">
-<label for="space">공간 특징</label><input id="space" maxlength="130" value="주방에서 거실과 베란다가 한눈에 보여요." autocomplete="off">
-<a class="jump" href="#right">소개 글 확인하기 ↓</a></section>
-<section id="right"><h2><b>2</b>소개 글 미리보기</h2>
-<div class="row" role="group" aria-label="게시할 곳"><button data-out="0" aria-pressed="true">블로그</button><button data-out="1" aria-pressed="false">인스타그램</button><button data-out="2" aria-pressed="false">숏츠 대본</button></div>
-<textarea id="copytext" readonly aria-label="자동으로 작성된 초안"></textarea>
-<button class="primary" id="copy">블로그 글 복사하기</button>
-<p id="status" role="status">교통 정보를 첫 문장에 넣었어요.</p>
-<details><summary>다음 실습 · AI로 문장 다듬기</summary><p>아래 요청문을 복사해서 사용하는 AI에 붙여 넣으세요. 답변에서 가격과 매물 특징이 바뀌지 않았는지 확인하세요.</p><textarea id="prompt" aria-label="AI에 보낼 요청문" readonly></textarea><button id="ask">AI 요청문 복사하기</button><p id="msg" role="status"></p></details>
+<section aria-labelledby="in">
+<div class="bar"><h2 id="in"><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M160-400v-80h280v80H160Zm0-160v-80h440v80H160Zm0-160v-80h440v80H160Zm360 560v-123l221-220q9-9 20-13t22-4q12 0 23 4.5t20 13.5l37 37q8 9 12.5 20t4.5 22q0 11-4 22.5T863-380L643-160H520Zm300-263-37-37 37 37ZM580-220h38l121-122-18-19-19-18-122 121v38Zm141-141-19-18 37 37-18-19Z"/></svg> 매물 정보</h2><button id="reset" class="link" title="처음 예시로 복원"><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M440-122q-121-15-200.5-105.5T160-440q0-66 26-126.5T260-672l57 57q-38 34-57.5 79T240-440q0 88 56 155.5T440-202v80Zm80 0v-80q87-16 143.5-83T720-440q0-100-70-170t-170-70h-3l44 44-56 56-140-140 140-140 56 56-44 44h3q134 0 227 93t93 227q0 121-79.5 211.5T520-122Z"/></svg> 예시 복원</button></div>
+<div class="label" id="who">고객 관심사</div>
+<div class="row" role="group" aria-labelledby="who"><button data-topic="0" aria-pressed="true"><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M240-120q-17 0-28.5-11.5T200-160v-82q-18-20-29-44.5T160-340v-380q0-83 77-121.5T480-880q172 0 246 37t74 123v380q0 29-11 53.5T760-242v82q0 17-11.5 28.5T720-120h-40q-17 0-28.5-11.5T640-160v-40H320v40q0 17-11.5 28.5T280-120h-40Zm242-640h224-448 224Zm158 280H240h480-80Zm-400-80h480v-120H240v120Zm142.5 222.5Q400-355 400-380t-17.5-42.5Q365-440 340-440t-42.5 17.5Q280-405 280-380t17.5 42.5Q315-320 340-320t42.5-17.5Zm280 0Q680-355 680-380t-17.5-42.5Q645-440 620-440t-42.5 17.5Q560-405 560-380t17.5 42.5Q595-320 620-320t42.5-17.5ZM258-760h448q-15-17-64.5-28.5T482-800q-107 0-156.5 12.5T258-760Zm62 480h320q33 0 56.5-23.5T720-360v-120H240v120q0 33 23.5 56.5T320-280Z"/></svg> 출퇴근 교통</button><button data-topic="1" aria-pressed="false"><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M240-200h120v-240h240v240h120v-360L480-740 240-560v360Zm-80 80v-480l320-240 320 240v480H520v-240h-80v240H160Zm320-350Z"/></svg> 집 안 구조</button></div>
+<p class="hint intro">관심사 선택에 따라 첫 문장과 숏츠 장면 순서 변경</p><p class="sample" id="sample" aria-live="polite"></p>
+<label for="name">지역과 매물 종류</label><input id="name" maxlength="65" value="솔빛동 방 두 개 아파트" required>
+<label for="price">거래 조건과 가격</label><input id="price" maxlength="60" value="전세 2억 5천만 원" required>
+<label for="traffic">교통 정보</label><textarea rows="2" id="traffic" maxlength="130" required>단지 정문 앞에 버스 정류장이 있어요.</textarea>
+<label for="space">공간 특징</label><textarea rows="2" id="space" maxlength="130" required>주방에서 거실과 베란다가 한눈에 보여요.</textarea>
+<a class="jump" href="#right">초안 확인 <svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z"/></svg></a>
+</section>
+<section id="right" tabindex="-1" aria-labelledby="out">
+<div class="bar"><h2 id="out"><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M280-280h280v-80H280v80Zm0-160h400v-80H280v80Zm0-160h400v-80H280v80Zm-80 480q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560H200v560Zm0-560v560-560Z"/></svg> 채널별 초안</h2><span class="hint">문장 틀 기반</span></div>
+<div class="row tabs" role="group" aria-label="채널 선택"><button data-out="0" aria-pressed="true">블로그</button><button data-out="1" aria-pressed="false">인스타그램</button><button data-out="2" aria-pressed="false">숏츠 대본</button></div>
+<svg class="art" aria-hidden="true" viewBox="0 0 560 132" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern id="windows" width="28" height="22" patternUnits="userSpaceOnUse"><rect width="17" height="11" fill="#71949a"/><rect x="8" width="1" height="11" fill="#f7efdc"/></pattern>
+<g id="tree"><circle cy="-24" r="21" fill="#438977"/><path d="M0 0v-32m0 16 9-9" stroke="#224c48" stroke-width="3"/></g>
+</defs>
+<rect width="560" height="132" fill="#d1e9ec"/>
+<g id="street">
+<circle cx="426" cy="35" r="24" fill="#ffcf76"/><path fill="#f7fcf8" d="M280 29q4-9 14-8 9-20 25-4 15-4 20 12zm183 21q4-10 16-9 11-18 28-2 12-3 19 11z"/>
+<path fill="#a3c9ba" d="M0 97Q54 34 145 66T328 55T472 66Q512 39 560 55V120H0"/>
+<path fill="#7eb09b" d="M213 105Q358 50 401 71T560 62V120H0Z"/>
+<path fill="#f8e8ca" d="M-4 21h98v84H-4zM117 5h87v100h-87zM212 35h51v73h-51z"/><path fill="#dfac82" d="M94 21h18v84H94zM204 5h18v100h-18zM263 35h18v70h-18z"/>
+<path fill="url(#windows)" d="M-4 27h80v70H-4zM130 13h66v85h-66zM230 42h25v50h-25z"/>
+<rect y="98" width="560" height="14" fill="#e4dbbe"/><rect y="112" width="560" height="20" fill="#59747a"/><path fill="none" stroke="#e3e4cf" stroke-width="2" stroke-dasharray="26 24" d="M0 125h560"/>
+<use href="#tree" x="10" y="103"/><use href="#tree" x="50" y="104"/><use href="#tree" x="185" y="106"/><use href="#tree" x="291" y="104"/><use href="#tree" x="524" y="103"/><use href="#tree" x="560" y="105"/>
+<path fill="#285454" d="M70 51h99v6H70zM78 57h4v52h-4zm76 0h4v52h-4zM90 93h54v5H90z"/><path fill="#96c4bf" d="M82 57h72v34H82z"/><path fill="none" stroke="#faf2df" stroke-width="3" d="M115 57v34"/>
+<path d="M222 109V62" stroke="#244a47" stroke-width="4"/><circle cx="222" cy="57" r="14" fill="#fbf7e7" stroke="#18574c" stroke-width="4"/><path fill="#18574c" d="M215 51h14v10h-14z"/><path fill="#e4f0e9" d="M217 53h10v4h-10z"/>
+<rect x="315" y="57" width="151" height="55" rx="9" fill="#f6b34f"/><path fill="#fff4d5" d="M315 84h151v12H315z"/><path fill="#24494d" d="M322 64h125v20H322zm124 0h14v45h-14z"/><path fill="none" stroke="#f8db9d" stroke-width="3" d="M346 64v20m25-20v20m25-20v20m25-20v20"/><path fill="none" stroke="#fff4d5" stroke-width="4" d="M460 99h6"/><g fill="#233e43" stroke="#233e43" stroke-width="6"><circle cx="340" cy="110" r="7" fill="#dae2d8"/><circle cx="435" cy="110" r="7" fill="#dae2d8"/></g>
+</g>
+<g id="room" style="display:none">
+<rect width="560" height="132" fill="#f5e6cc"/><path fill="#d4aa82" d="M0 105h560v27H0z"/><rect x="188" width="265" height="102" fill="#c2e2e5"/><circle cx="375" cy="31" r="20" fill="#ffe1a1"/><path fill="#89ba9e" d="M188 66Q243 15 313 57T453 41V102H188Z"/><path fill="#649b83" d="M188 75Q277 39 322 70T453 61V102H188Z"/><path fill="none" stroke="#fff9ec" stroke-width="6" d="M190 0v103h262V0M270 0v102M361 0v102"/><path fill="#fdf7e9" d="M160 0h62l-22 105h-40zm264 0h52v105h-38z"/>
+<path fill="#b37553" d="M0 0h139v44H0zm0 71h148v34H0z"/><path fill="#774e38" d="M0 68h155v6H0z"/><path fill="none" stroke="#f6ce9f" d="M48 0v44m48-44v44M48 74v31m48-31v31"/><path fill="#426e63" d="M85 68q-16-20 4-20h16q18 0 4 20z"/>
+<rect x="247" y="66" width="143" height="43" rx="9" fill="#28756a"/><rect x="234" y="84" width="171" height="29" rx="6" fill="#18564e"/><rect x="251" y="86" width="137" height="14" rx="4" fill="#529c8a"/><path fill="#f5b25b" d="m266 64 21 5-4 18-22-3zm83 5 21-5 5 19-23 4z"/><ellipse cx="317" cy="119" rx="116" ry="8" fill="#e8cfaa"/>
+<path fill="none" stroke="#6f523f" stroke-width="4" d="M303 106v15m38-15v15"/><rect x="290" y="102" width="64" height="7" rx="3" fill="#94593d"/>
+<path d="M177 0v32" stroke="#37524e" stroke-width="2"/><path d="M154 44q23-36 46 0z" fill="#da773d"/><path d="M0 92h189v40H0z" fill="#669789"/><path fill="#fff9e9" d="M0 88h196v7H0z"/><path fill="#bb6845" d="M478 79h42l-7 33h-29z"/><path fill="#38785d" d="M498 79q-48-2-38-35 24-3 38 35-29-51 2-63 15 16 1 58 12-48 38-36 8 31-41 41"/>
+</g></svg>
+
+<div id="preview"><span class="lead" id="lead"></span><div id="bodytext"></div></div>
+<div class="action"><span id="status" role="status"></span><button id="copy" class="primary" title="선택한 채널의 초안 복사"><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z"/></svg> <span id="copylabel">초안 복사</span></button></div>
+<details><summary><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M423.5-103.5Q400-127 400-160h160q0 33-23.5 56.5T480-80q-33 0-56.5-23.5ZM320-200v-80h320v80H320Zm10-120q-69-41-109.5-110T180-580q0-125 87.5-212.5T480-880q125 0 212.5 87.5T780-580q0 81-40.5 150T630-320H330Zm24-80h252q45-32 69.5-79T700-580q0-92-64-156t-156-64q-92 0-156 64t-64 156q0 54 24.5 101t69.5 79Zm126 0Z"/></svg> AI 요청문 <svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z"/></svg></summary><div>
+<p>요청문 복사 후 AI 대화창에 붙여넣기<br>원본과 대조할 항목 · 가격, 거래 조건, 매물 특징</p>
+<textarea id="prompt" aria-label="채널별 AI 요청문" readonly></textarea><button id="ask" title="초안을 포함한 AI 요청문 복사"><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-560h80v560h440v80H200Zm160-240v-480 480Z"/></svg> 요청문 복사</button><span id="msg" role="status"></span></div></details>
 </section></div>
-<footer>이 예제는 정해진 문장 틀로 초안을 만들어요. 입력값을 외부에 보내거나 게시하지 않아요. 새로 고치면 예시로 돌아가요. 실습에는 가상 정보만 사용하세요.</footer>
+<footer><span class="note"><svg class="icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M440-280h80v-240h-80v240Zm68.5-331.5Q520-623 520-640t-11.5-28.5Q497-680 480-680t-28.5 11.5Q440-657 440-640t11.5 28.5Q463-600 480-600t28.5-11.5ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"/></svg> 가상 매물만 사용 · 새로 고침 시 입력 내용 초기화</span><span>이 페이지에서 외부 전송·게시 없음</span></footer>
 </main>
 <script>
 const get=id=>document.getElementById(id), fields=['name','price','traffic','space'].map(get), channels=['블로그 글','인스타그램 글','숏츠 대본'];
@@ -33,11 +102,21 @@ let topic=0,out=0;
 function draw(){
 const [name,price,t,s]=fields.map(i=>i.value.trim()), [a,b]=topic?[s,t]:[t,s], ok=!!(name&&price&&t&&s);
 const heading=topic?'집 안 구조':'출퇴근 교통';
-const drafts=[a+'\n\n'+name+' · '+price+'\n\n'+b+'\n\n'+(topic?'방과 거실이 어떻게 이어지는지 궁금하시면 평면도를 요청해 주세요.':'자주 가는 목적지를 알려 주시면 이동 경로를 함께 살펴볼게요.'),a+'\n'+b+'\n\n⌂ '+name+'\n'+price+'\n\n#매물소개 '+(topic?'#공간소개 #집구조':'#출퇴근 #대중교통'),'[첫 장면 · '+(topic?'실내':'단지 앞')+']\n'+a+'\n\n[두 번째 장면 · '+(topic?'단지 앞':'실내')+']\n'+b+'\n\n[마지막 화면 · 매물 정보]\n'+name+'\n'+price];
-get('copytext').value=ok?drafts[out]:'매물 정보를 모두 채우면 여기에 초안이 나와요.';
-get('copy').textContent=channels[out]+' 복사하기';
-get('status').textContent=ok?(topic?'공간 특징을':'교통 정보를')+' 첫 문장에 넣었어요.':'비어 있는 항목을 채워 주세요.';
-get('prompt').value=ok?'다음은 수업용 가상 매물 초안이야. '+heading+'에 관심 있는 고객을 위한 '+channels[out]+'로 자연스럽게 다듬어 줘. 첫 문장은 고객 관심사에 맞춰 줘. 거래 조건과 금액은 원문 그대로 유지하고, 확인되지 않은 거리·시간·시설이나 투자 전망을 추가하지 마. '+['두 문단으로 써 줘.','짧은 본문과 해시태그 3개로 써 줘.','30초 이내로 장면과 내레이션을 구분해 줘.'][out]+'\n\n'+drafts[out]:'';
+const drafts=[a+'\n\n'+name+' · '+price+'\n\n'+b+'\n\n'+(topic?'방과 거실이 어떻게 이어지는지 궁금하시면 평면도를 요청해 주세요.':'자주 가는 목적지를 알려 주시면 이동 경로를 함께 살펴볼게요.'),a+'\n'+b+'\n\n'+name+'\n'+price+'\n\n#매물소개 '+(topic?'#공간소개 #집구조':'#출퇴근 #대중교통'),'[첫 장면 · '+(topic?'실내':'단지 앞')+']\n'+a+'\n\n[두 번째 장면 · '+(topic?'단지 앞':'실내')+']\n'+b+'\n\n[마지막 화면 · 매물 정보]\n'+name+'\n'+price];
+
+const missing=fields.filter(e=>!e.value.trim());
+fields.forEach(e=>e.setAttribute('aria-invalid',String(missing.includes(e))));
+const [first,...rest]=ok?drafts[out].split('\n'):['입력 대기'];
+get('lead').textContent=first;
+get('sample').textContent=ok?'첫 문장 · '+a:'매물 정보 입력 필요';
+get('bodytext').textContent=ok?rest.join('\n').trim():missing.map(e=>e.labels[0].textContent).join(', ')+' 항목을 채워 주세요.';
+get('street').style.display=topic?'none':'';
+get('room').style.display=topic?'':'none';
+get('copylabel').textContent=channels[out]+' 복사';
+get('status').textContent=ok?(topic?'공간 특징':'교통 정보')+' 우선 표시':'필수 항목 입력 필요';
+get('status').style.color=ok?'':'var(--error)';
+get('copy').dataset.text=ok?drafts[out]:'';
+get('prompt').value=ok?'다음은 수업용 가상 매물 초안이야. '+heading+'에 관심 있는 고객을 위한 '+channels[out]+'로 자연스럽게 다듬어 줘. 고객이 궁금해할 내용을 먼저 써 줘. 짧고 자연스러운 한국어로 쓰고, 같은 어미를 반복하지 마. 거래 조건과 금액은 원문 그대로 유지하고, 확인되지 않은 거리·시간·시설이나 투자 전망을 추가하지 마. '+['두 문단으로 써 줘.','짧은 본문과 해시태그 3개로 써 줘.','30초 이내로 장면과 내레이션을 구분해 줘.'][out]+'\n\n'+drafts[out]:'';
 get('copy').disabled=get('ask').disabled=!ok;get('msg').textContent='';
 document.querySelectorAll('[data-topic]').forEach(e=>e.setAttribute('aria-pressed',String(+e.dataset.topic===topic)));
 document.querySelectorAll('[data-out]').forEach(e=>e.setAttribute('aria-pressed',String(+e.dataset.out===out)));
@@ -46,6 +125,224 @@ fields.forEach(e=>e.oninput=draw);
 document.querySelectorAll('[data-topic]').forEach(e=>e.onclick=()=>{topic=+e.dataset.topic;draw()});
 document.querySelectorAll('[data-out]').forEach(e=>e.onclick=()=>{out=+e.dataset.out;draw()});
 get('reset').onclick=()=>{fields.forEach(e=>e.value=e.defaultValue);topic=out=0;draw()};
-async function copy(id,info){const e=get(id);try{if(!document.hasFocus())throw Error();await navigator.clipboard.writeText(e.value)}catch{e.focus();e.select();let done=false;try{done=document.execCommand('copy')}catch{}if(!done){get(info).textContent='선택한 글을 길게 누르거나 Ctrl+C 또는 ⌘C로 복사하세요.';return}}get(info).textContent='복사했어요. 원하는 곳에 붙여 넣으세요.'}
-get('copy').onclick=()=>copy('copytext','status');get('ask').onclick=()=>copy('prompt','msg');draw();
-</script></html>
+
+async function copy(kind){
+ const ai=kind==='ask', status=get(ai?'msg':'status'), text=ai?get('prompt').value:get('copy').dataset.text;
+ if(!text)return;
+ try{await navigator.clipboard.writeText(text)}
+ catch{
+  const temp=document.createElement('textarea');temp.style.position='fixed';temp.style.top='0';temp.style.opacity='0';temp.value=text;document.body.append(temp);temp.select();
+  let success=false;try{success=document.execCommand('copy')}catch{}temp.remove();get(kind).focus();
+  if(success){status.textContent=ai?'AI 요청문 복사 완료':'초안 복사 완료';return}
+  const r=document.createRange();if(ai){get('prompt').focus();get('prompt').select()}else{r.selectNodeContents(get('preview'));window.getSelection().removeAllRanges();window.getSelection().addRange(r)}
+  if(!success){status.textContent='선택한 글을 길게 누르거나 Ctrl+C 또는 ⌘C로 복사해 주세요.';return}
+ }
+ status.textContent=ai?'AI 요청문 복사 완료':'초안 복사 완료';
+}
+get('copy').onclick=()=>copy('copy');get('ask').onclick=()=>copy('ask');
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('details').open){document.querySelector('details').open=false;document.querySelector('summary').focus()}});
+draw();
+</script></body></html>
+<!-- Google Material Symbols, Apache License 2.0. Inline presentation attributes adapted.
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.-->
