@@ -28,19 +28,19 @@ function init(root) {
     info:['개인정보 안내','Privacy information'],
     moreInfo:['자세히 보기','Learn more'],
     brief:['글을 남기면 IP 주소와 작성 기록을 90일간 보관해요.','We keep your IP address and post details for 90 days.'],
-    privacy:['게시물 신고와 분쟁에 대응하기 위해 IP 주소와 글, 작성 시각, 동의 내역을 암호화해 90일간 보관해요. 글을 지워도 보관 기간은 같아요.','To handle reports and disputes, we keep an encrypted copy of your IP address, note, posting time and consent for 90 days after posting, even if you delete the note.'],
-    details:['공개 범위와 국외 이전 안내','What we share and where we store it'],
+    privacy:['IP 주소와 작성 기록은 90일간 암호화해 보관해요.','We encrypt and keep your IP address and posting records for 90 days.'],
+    details:['자세히 보기','Details'],
     visibility:['Studio Penumbra는 닉네임, 글, 그림(선택), 작성 시각을 글이 삭제되거나 서비스가 종료될 때까지 방명록에 공개합니다. 글은 작성한 브라우저에서 삭제할 수 있습니다.','Studio Penumbra displays your nickname, note, optional drawing and posting time until you remove the note or the service ends. Use this browser to delete your note.'],
-    retention:['도배를 막고 게시물 신고와 분쟁에 대응하기 위해 원본 IP 주소, 게시물, 작성 시각, 동의 기록을 작성일부터 90일간 비공개로 암호화해 보관합니다. IP에서 만든 HMAC 값으로 등록 횟수를 제한합니다. 1분에 한 번, 하루 8개까지 남길 수 있습니다(UTC 기준).','To address abuse and legal claims, we privately store the original IP address, post, timestamp and consent in encrypted form for 90 days from posting. We use a keyed hash (HMAC) of your IP to limit posts to one per minute and eight per UTC day.'],
+    retention:['도배를 막고 게시물 신고와 분쟁에 대응하기 위해 원본 IP 주소, 게시물, 작성 시각, 동의 기록을 작성일부터 90일간 비공개로 암호화해 보관합니다. 글을 삭제해도 보관 기간은 같습니다. IP에서 만든 HMAC 값으로 등록 횟수를 제한합니다. 1분에 한 번, 하루 8개까지 남길 수 있습니다(UTC 기준).','To address abuse and legal claims, we privately store the original IP address, post, timestamp and consent in encrypted form for 90 days from posting, even if you delete the note. We use a keyed hash (HMAC) of your IP to limit posts to one per minute and eight per UTC day.'],
     overseas:['글을 남기는 즉시 위 정보를 HTTPS로 Supabase Pte. Ltd.의 인도 뭄바이 서버로 전송합니다. 방명록 운영과 보관을 위해 위 기간 동안 처리하며, 운영 로그는 EU에 저장합니다. 자세한 내용은 개인정보 처리방침을 확인해 주세요.','When you post, we send this information over HTTPS to Supabase Pte. Ltd. in Mumbai, India, to host the guestbook for the periods above. We store operational logs in the EU. See the privacy policy for details.'],
     read:['방명록 읽기','Read notes'],
     open:['방명록 열기','Open guestbook'],
     readHint:['방명록을 읽을 때 Supabase에 IP 주소가 전송돼요.','Reading notes connects to Supabase and sends your IP address.'],
     policy:['개인정보 처리방침','Privacy policy'], contact:['문의','Contact'],
-    refusal:['동의하지 않아도 글을 읽을 수 있어요. 글을 남기려면 아래 세 항목을 확인해 주세요.','You can read without agreeing. To post, check all three boxes below.'],
-    collect:['개인정보 수집·이용에 동의합니다.','I agree to the collection and use of my personal data.'],
-    transfer:['개인정보 국외 이전에 동의합니다.','I agree to the overseas transfer of my personal data.'],
-    age:['만 14세 이상입니다.','I am at least 14 years old.'],
+    refusal:['동의하지 않아도 읽을 수 있어요. 글을 남기려면 세 항목 모두 확인해 주세요.','You can read without agreeing. To post, check all three boxes.'],
+    collect:['개인정보 수집·이용 동의','Data collection and use consent'],
+    transfer:['국외 이전 동의 (Supabase)','Overseas transfer consent (Supabase)'],
+    age:['만 14세 이상','I’m 14+'],
     temporary:['글을 남겼어요. 브라우저 저장이 꺼져 있어 이 페이지를 닫거나 새로고침하면 삭제할 수 없어요.','Note saved. Browser storage is blocked, so you can only delete it before you reload or close this page.'],
     loading:['방명록을 불러오는 중…','Loading guestbook…']
   };
@@ -137,20 +137,22 @@ function init(root) {
           </button>
         </div>
       </div>
+    <div class="gb-footer">
     <fieldset class="gb-privacy" hidden disabled>
-      <legend data-copy="privacy"></legend>
-      <div class="gb-policy-links">
-        <details><summary data-copy="details"></summary>
-          <p data-copy="visibility"></p><p data-copy="retention"></p><p data-copy="overseas"></p>
-          <p>Supabase Pte. Ltd. · <a href="mailto:privacy@supabase.io">privacy@supabase.io</a></p>
-          <p><span data-copy="contact"></span> <a href="mailto:cloudysnowyday@gmail.com">cloudysnowyday@gmail.com</a></p>
-        </details>
+      <legend data-copy="info"></legend>
+      <details class="gb-policy-links">
+        <summary><span data-copy="privacy"></span><span data-copy="details"></span></summary>
+        <p data-copy="visibility"></p>
+        <p data-copy="retention"></p>
+        <p data-copy="overseas"></p>
+        <p data-copy="refusal"></p>
+        <p>Supabase Pte. Ltd. · <a href="mailto:privacy@supabase.io">privacy@supabase.io</a></p>
+        <p><span data-copy="contact"></span> <a href="mailto:cloudysnowyday@gmail.com">cloudysnowyday@gmail.com</a></p>
         <a class="gb-policy" data-copy="policy" target="_blank" rel="noopener"></a>
-      </div>
-      <p data-copy="refusal"></p>
+      </details>
       <div class="gb-consents">${['collect','transfer','age'].map(key=>`<label><input type="checkbox" name="${key}" autocomplete="off" required><span data-copy="${key}"></span></label>`).join('')}</div>
     </fieldset>
-    <div class="gb-submit-row"><button type="button" class="gb-button gb-cancel" data-copy="cancel"></button><button type="submit" class="gb-button primary gb-submit" data-copy="submit"></button></div></form>`);
+    <div class="gb-submit-row"><button type="button" class="gb-button gb-cancel" data-copy="cancel"></button><button type="submit" class="gb-button primary gb-submit" data-copy="submit"></button></div></div></form>`);
   const info=$('.gb-info'), toggle=$('.gb-info-toggle'), panel=$('#gb-info-panel');
   info.hidden=store.mode!=='shared';
   function showInfo(open){
