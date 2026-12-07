@@ -155,6 +155,45 @@ html[data-theme="day"] .gb-cover {
 .gb-book-wrap{padding:8px 8px 0}
 .gb-book{height:184px;position:relative;isolation:isolate;border-radius:5px;background:var(--gb-cover);box-shadow:0 5px 0 var(--gb-cover),0 14px 24px -19px #0008}
 .gb-book::before{content:"";position:absolute;inset:-6px -7px -8px;border-radius:9px;background:var(--gb-cover);z-index:-1}
+/* Unfold from the cover's left edge while the first spread loads. */
+@media (prefers-reduced-motion:no-preference) {
+  html:not([data-motion="off"]) .gb-book-wrap.is-opening {
+    --unfold:560ms cubic-bezier(.32,.04,.18,1);
+    animation:gb-open var(--unfold);
+  }
+  .is-opening .gb-book { animation:gb-open-binding var(--unfold); }
+  .is-opening .gb-book::before { animation:gb-open-paper var(--unfold); }
+  .is-opening .gb-riffle { animation:gb-open-paper var(--unfold); }
+  .is-opening .gb-cover {
+    position:absolute;
+    inset:0 auto auto 0;
+    width:160px;
+    z-index:26;
+    border-radius:5px 13px 13px 5px;
+    pointer-events:none;
+    visibility:hidden;
+    animation:gb-open-cover var(--unfold);
+  }
+  @keyframes gb-open {
+    from { width:min(100%,164px); padding:0 4px 0 0; }
+  }
+  @keyframes gb-open-binding {
+    from {
+      height:180px;
+      border-radius:5px 13px 13px 5px;
+      box-shadow:1px 1px var(--gb-cover),3px 3px var(--gb-muted),5px 5px var(--gb-cover);
+    }
+  }
+  @keyframes gb-open-paper {
+    from { opacity:0; }
+    45% { opacity:1; }
+  }
+  @keyframes gb-open-cover {
+    from { visibility:visible; left:0; transform:perspective(850px) rotateY(0); }
+    65% { left:39%; opacity:1; }
+    to { visibility:visible; left:50%; transform:perspective(850px) rotateY(-94deg); opacity:0; }
+  }
+}
 .gb-pages{height:100%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr)}
 .gb-page{position:relative;height:100%;min-width:0;overflow:hidden;padding:40px 18px 12px;background:var(--gb-paper);color:var(--gb-ink);border-radius:4px;display:flex;flex-direction:column}
 .gb-page:nth-child(odd){background-image:linear-gradient(270deg,#00000015,transparent 11%)}

@@ -253,7 +253,10 @@ function init(root) {
     const closed = !loading && !loaded && !entries.length;
     $('.gb-riffle').hidden = !loading;
     $('.gb-book-wrap').classList.toggle('is-closed', closed);
-    $('.gb-cover').hidden = !closed;
+    const opening = loading && !loaded && !entries.length && motion();
+    $('.gb-book-wrap').classList.toggle('is-opening', opening);
+    $('.gb-cover').hidden = !closed && !opening;
+    $('.gb-cover').inert = !closed;
     $('.gb-pages').hidden = closed || loading;
     if (!closed && !loading) {
       $('.gb-pages').replaceChildren(leaf(offset, reveal), ...(mobile.matches ? [] : [leaf(offset + 1, reveal)]));
@@ -282,7 +285,6 @@ function init(root) {
   $('.gb-read-more').addEventListener('click',openBook);
   async function load(append=false) {
     if (loading || busy) return false;
-    const opening = !loaded && !entries.length;
     loading = true;
     $('.gb-book').setAttribute('aria-busy', 'true');
     $('.gb-submit').disabled = true;
@@ -291,10 +293,11 @@ function init(root) {
     status('loading');
     render(false);
     try {
-      // Run the opening flourish alongside the request, even on a cache hit.
+      // Wait for the cover to settle, never for the looping page animation.
+      const opening = $('.gb-book-wrap').getAnimations().find(a => a.animationName === 'gb-open');
       const [result] = await Promise.all([
         store.list(append ? entries.at(-1)?.id : undefined),
-        opening && motion() ? new Promise(resolve => setTimeout(resolve, 560)) : null
+        opening?.finished.catch(() => {})
       ]);
       loaded = true;
       entries = append ? [...entries, ...result.rows] : result.rows;
