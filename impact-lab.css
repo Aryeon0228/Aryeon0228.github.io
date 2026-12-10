@@ -113,7 +113,7 @@ kbd { display: inline-block; font: 400 11px/1.7 var(--font-mono); padding: 0 4px
 .controls-hidden .effect-panel { display: none; }
 .status-message { position: fixed; bottom: 80px; left: 50%; transform: translate(-50%,8px); padding: 12px 20px; border: 1px solid var(--line-strong); background: var(--raised); color: var(--ink); max-width: calc(100vw - 40px); font-size: 14px; text-align: center; opacity: 0; transition: opacity .16s,transform .16s; pointer-events: none; z-index: 9; }
 .status-message.show { opacity: 1; transform: translate(-50%,0); }
-.touch-controls,.mobile-instructions { display: none; }
+.touch-controls,.touch-attacks,.mobile-instructions { display: none; }
 html[lang=en] { --font: var(--font-latin); }
 html[lang=en] .brand-sub { display: none; }
 @media (min-width:901px) and (max-height:850px) {
@@ -359,7 +359,7 @@ html[lang=en] .effect-name{overflow-wrap:anywhere}
 .lab-modes button[aria-pressed=true]::after { content:""; position:absolute; inset:auto 0 -1px; height:2px; background:currentColor; }
 #experience-hint { display:none; color:var(--copy); font-size:14px; margin:0; }
 .is-guided #experience-hint { display:block; }
-.is-guided :is(.desktop-instructions,.mobile-instructions,.touch-controls,.panel-foot>span) { display:none; }
+.is-guided :is(.desktop-instructions,.mobile-instructions,.touch-controls,.touch-attacks,.panel-foot>span) { display:none; }
 #experience { padding-block:8px 16px; word-break:keep-all; overflow-wrap:anywhere; }
 #guide-heading { margin:0; font-size:clamp(22px,2vw,30px); letter-spacing:-.03em; font-weight:500; }
 .guide-intro,#guide-feedback { margin:8px 0 20px; color:var(--copy); font-size:15px; line-height:1.7; }
@@ -398,4 +398,49 @@ html[lang=en] .effect-name{overflow-wrap:anywhere}
   .guide-cards { grid-template-columns:repeat(auto-fill,minmax(78px,1fr)); gap:6px; }
   .guide-cards li { min-height:76px; }
   .guide-cards svg { height:36px; width:54px; }
+}
+
+/* Free lab order: deck choice → cards in use → available cards → comparison study. */
+#free-lab .attack-presets { margin-bottom:8px; }
+#free-lab .preset-description { margin:0 0 12px; min-height:1.65em; }
+.mix-heading { height:auto; min-height:44px; margin-top:0; font-size:14px; color:var(--copy); }
+#effects { margin-top:8px; padding-top:20px; border-top:1px solid var(--line); }
+.deck-zone h3 { font-size:17px; }
+.deck-zone-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 12px; margin-bottom:12px; }
+.deck-zone-head h3 { margin:0; }
+.deck-zone-head .deck-help { margin:0; }
+.deck-zone[data-dropzone=active] .deck-tools { margin-bottom:12px; }
+.deck-tools>button { padding:0 14px; border:1px solid var(--line-strong); border-radius:8px; font-size:14px; text-decoration:none; }
+.deck-tools>button:hover:not(:disabled) { color:var(--ink); background:var(--raised); }
+.deck-tools>button:disabled { opacity:.4; cursor:not-allowed; }
+.deck-tools .auto-control { font-size:14px; }
+.deck-zone[data-dropzone=library] { margin-top:24px; }
+#free-lab .impact-study { margin:24px 0 0; }
+
+/* Deck cards: readable names, 44px controls, equal heights per row. The library fan keeps its own sizes. */
+.deck-cards:not(.card-fan) { grid-template-columns:repeat(auto-fill,minmax(136px,1fr)); gap:8px; align-items:stretch; }
+.deck-cards:not(.card-fan)>.effect-tile .card-grip { height:44px; }
+.deck-cards:not(.card-fan)>.effect-tile .effect-toggle { grid-template-columns:minmax(0,1fr) 44px; min-height:44px; padding:0 0 0 10px; }
+.deck-cards:not(.card-fan)>.effect-tile .effect-name { font-size:14px; line-height:1.35; }
+.deck-cards:not(.card-fan)>.effect-tile .effect-action { min-width:44px; min-height:44px; }
+.deck-cards:not(.card-fan)>.effect-tile .effect-action:after { width:28px; height:28px; border-radius:8px; }
+.deck-cards:not(.card-fan)>.effect-tile .effect-adjust.effect-levels { min-height:44px; margin:2px 6px 6px; }
+.deck-cards:not(.card-fan)>.effect-tile .effect-level { min-height:44px; font-size:13px; }
+.deck-cards:not(.card-fan)>.effect-tile .effect-adjust:empty { min-height:0; }
+.deck-cards:not(.card-fan)>.effect-tile .card-details summary { width:44px; height:44px; }
+.deck-cards:not(.card-fan)>.effect-tile .card-details .effect-description { top:44px; }
+.drag-ghost { width:136px; }
+@media(max-width:520px) { .deck-tools>button { flex:1 1 auto; } }
+/* Pinned mobile canvas: tall enough that touch controls leave the targets visible while cards scroll below. */
+@media(max-width:900px) { .play-area { height:44dvh; min-height:280px; max-height:420px; } }
+/* Touch attacks sit in the strip under the canvas so they never cover targets; only the arrow pad overlays the empty start corner. */
+@media (pointer:coarse) {
+  .play-footer:has(.touch-attacks) { gap:12px; }
+  .play-footer .touch-attacks { display:flex; flex:none; gap:8px; align-items:center; transform:none; }
+  .play-footer .touch-attacks button { width:auto; min-width:64px; height:44px; padding:0 16px; border-radius:10px; border:1px solid #777; background:#101010; color:var(--ink); font-size:14px; font-weight:500; touch-action:none; user-select:none; -webkit-user-select:none; }
+  .play-footer .touch-attacks #touch-fire { width:auto; height:44px; min-width:72px; background:#eeeeee; color:var(--bg); border-color:var(--ink); }
+  .play-footer .touch-attacks button:active { background:#444; }
+  .play-footer .touch-attacks #touch-fire:active { background:#aaa; }
+  .play-footer .mobile-instructions { flex:1; min-width:0; word-break:keep-all; }
+  .touch-controls { justify-content:flex-start; }
 }
