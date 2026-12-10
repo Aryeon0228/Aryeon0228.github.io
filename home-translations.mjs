@@ -260,7 +260,7 @@ export const english = {
   "Photogrammetry와 NeRF의 비교분석을 통한 실사 오브젝트 제작 방식의 미래 방향성 제안": "Future Directions for Photorealistic Object Production: A Comparative Analysis of Photogrammetry and NeRF",
   "한국게임학회 · 2024 추계 학술대회": "Korea Game Society · Fall 2024 Conference",
   "석사": "Master’s degree",
-  "미술학석사 (게임 콘텐츠) · 2026.08.21 학위수여 GPA 4.28 /4.5": "Master of Fine Arts (Game Contents) · Awarded August 21, 2026 · GPA 4.28 / 4.5",
+  "미술학석사 · GPA 4.28 / 4.5": "Master of Fine Arts · GPA 4.28 / 4.5",
   "학사": "Bachelor’s degree",
   "홍익대학교 디자인 영상학부 애니메이션과": "Hongik University · Department of Animation, School of Design and Media",
   "미술학사": "Bachelor of Fine Arts",
