@@ -26,10 +26,14 @@
     const empty=document.createElement('p');empty.className='deck-empty';empty.dataset.i18n=name==='active'?'deck.empty':'deck.full';empty.textContent=t(empty.dataset.i18n);
     zone.setAttribute('aria-labelledby',title.id);zone.append(title,list,empty);zones[name]={zone,list,empty};
   }
-  zones.active.zone.querySelector('h3').classList.add('sr-only');
-  const deckControls=document.createElement('div');deckControls.className='deck-management';
-  deckControls.append($('#preset-description'),$('.deck-tools'),$('.deck-help'));
-  $('#effects').replaceChildren(zones.active.zone,deckControls,zones.library.zone);
+  // Deck choice → cards in use → available cards; the comparison study follows the editor.
+  const activeHead=document.createElement('div');activeHead.className='deck-zone-head';
+  activeHead.append(zones.active.zone.querySelector('h3'),$('.deck-help'));
+  zones.active.zone.prepend(activeHead);
+  zones.active.list.before($('.deck-tools'));
+  $('#effects').replaceChildren(zones.active.zone,zones.library.zone);
+  $('.attack-presets').after($('#preset-description'));
+  $('#effects').after($('#impact-study'));
   const presets = window.impactPresets;
   const icons = {
     all:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',

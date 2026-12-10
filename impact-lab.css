@@ -399,3 +399,35 @@ html[lang=en] .effect-name{overflow-wrap:anywhere}
   .guide-cards li { min-height:76px; }
   .guide-cards svg { height:36px; width:54px; }
 }
+
+/* Free lab order: deck choice → cards in use → available cards → comparison study. */
+#free-lab .attack-presets { margin-bottom:8px; }
+#free-lab .preset-description { margin:0 0 12px; min-height:1.65em; }
+.mix-heading { height:auto; min-height:44px; margin-top:0; font-size:14px; color:var(--copy); }
+#effects { margin-top:8px; padding-top:20px; border-top:1px solid var(--line); }
+.deck-zone h3 { font-size:17px; }
+.deck-zone-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 12px; margin-bottom:12px; }
+.deck-zone-head h3 { margin:0; }
+.deck-zone-head .deck-help { margin:0; }
+.deck-zone[data-dropzone=active] .deck-tools { margin-bottom:12px; }
+.deck-tools>button { padding:0 14px; border:1px solid var(--line-strong); border-radius:8px; font-size:14px; text-decoration:none; }
+.deck-tools>button:hover:not(:disabled) { color:var(--ink); background:var(--raised); }
+.deck-tools>button:disabled { opacity:.4; cursor:not-allowed; }
+.deck-tools .auto-control { font-size:14px; }
+.deck-zone[data-dropzone=library] { margin-top:24px; }
+#free-lab .impact-study { margin:24px 0 0; }
+
+/* Deck cards: readable names, 44px controls, equal heights per row. The library fan keeps its own sizes. */
+.deck-cards:not(.card-fan) { grid-template-columns:repeat(auto-fill,minmax(136px,1fr)); gap:8px; align-items:stretch; }
+.deck-cards:not(.card-fan)>.effect-tile .card-grip { height:44px; }
+.deck-cards:not(.card-fan)>.effect-tile .effect-toggle { grid-template-columns:minmax(0,1fr) 44px; min-height:44px; padding:0 0 0 10px; }
+.deck-cards:not(.card-fan)>.effect-tile .effect-name { font-size:14px; line-height:1.35; }
+.deck-cards:not(.card-fan)>.effect-tile .effect-action { min-width:44px; min-height:44px; }
+.deck-cards:not(.card-fan)>.effect-tile .effect-action:after { width:28px; height:28px; border-radius:8px; }
+.deck-cards:not(.card-fan)>.effect-tile .effect-adjust.effect-levels { min-height:44px; margin:2px 6px 6px; }
+.deck-cards:not(.card-fan)>.effect-tile .effect-level { min-height:44px; font-size:13px; }
+.deck-cards:not(.card-fan)>.effect-tile .effect-adjust:empty { min-height:0; }
+.deck-cards:not(.card-fan)>.effect-tile .card-details summary { width:44px; height:44px; }
+.deck-cards:not(.card-fan)>.effect-tile .card-details .effect-description { top:44px; }
+.drag-ghost { width:136px; }
+@media(max-width:520px) { .deck-tools>button { flex:1 1 auto; } }

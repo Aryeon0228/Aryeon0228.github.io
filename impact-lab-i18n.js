@@ -194,7 +194,7 @@
     "category.debris": ["흔적·파괴", "Debris"],
     "category.sound": ["사운드", "Sound"],
     "category.empty": ["이 분류의 카드는 모두 덱에 있어요.", "All cards in this category are in your deck."],
-    "mix.label": ["추천 덱", "Recommended decks"],
+    "mix.label": ["추천 조합 불러오기", "Load a recommended mix"],
     "mix.restore": ["내 덱 복원", "Restore mine"],
     "mix.weight.copy": ["잠깐 멈춘 뒤 화면이 당겨지고 로봇이 밀려나요.", "A brief pause leads into a zoom and knockback."],
     "mix.crisp.copy": ["화면이 흔들리며 충격파와 입자가 퍼져요.", "The camera shakes as a shockwave and sparks spread out."],
