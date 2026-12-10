@@ -370,6 +370,53 @@
     if(!experience&&view.scale>=.6)label(tr('canvas.zone'),W-160,H-112,13,'#a4a4a4','center');
     ctx.save();ctx.globalAlpha=.45;label('GAME FEEL',W/2,H/2-45,70,'#303030','center',500);label('TRAINING ROOM',W/2,H/2+18,16,'#505050','center',400,true);ctx.restore();
   }
+  function drawMitt(x, y, tilt, outline, shade, face, rim) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(tilt);
+    ctx.lineWidth = 1.6;
+    round(-6.4, -8.4, 12.8, 16.8, 6.4, shade, outline);
+    round(-5.6, -7.6, 11.2, 13.6, 5.6, rim);
+    round(-5.6, -6.1, 11.2, 13.3, 5.6, face);
+    ctx.restore();
+  }
+
+  // Layer rounded octagons to keep the target's beveled silhouette at small sizes.
+  const targetShell = [
+    [-26,-16], [-16,-26], [16,-26], [26,-16],
+    [26,16], [16,26], [-16,26], [-26,16]
+  ];
+
+  function drawTargetShell(flash, surprised) {
+    const outline = flash ? '#ffcc8e' : '#251311';
+    const shade = flash ? '#ffd696' : '#ad3f21';
+    const face = flash ? '#fff3d9' : '#ff8439';
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.translate(0, 2);
+    polygon(targetShell, shade, outline, 8);
+    polygon(targetShell, shade, shade, 4);
+    ctx.translate(0, -5);
+    ctx.save();
+    ctx.scale(1, .91);
+    polygon(targetShell, null, outline, 7);
+    polygon(targetShell, face, flash ? '#fffdf2' : '#ffb662', 4);
+    polygon(targetShell, face);
+    line(-22, -16, -16, -22, '#ffdfa1', 2.8);
+    round(-20, -12, 40, 22, 8, flash ? '#ffdfaa' : '#321c23');
+    const eye = flash ? '#a43b21' : '#ffdc98';
+    for (const x of [-9, 7]) {
+      if (surprised) circle(x, -1, 3.8, eye);
+      else round(x - 4.4, -2.9, 8.8, 3.8, 1.9, eye);
+    }
+    round(-8, 17, 16, 3.2, 1.6, flash ? '#ffdcaa' : '#d95629');
+    ctx.restore();
+    const mitt = flash ? '#ffedcd' : '#b94a2f';
+    const rim = flash ? '#fff9ed' : '#e47c50';
+    drawMitt(-26, 13, -.45, outline, shade, mitt, rim);
+    drawMitt(26, 11, .45, outline, shade, mitt, rim);
+  }
+
   function drawTarget(t){
     const x=t.x+t.ox,y=t.y+t.oy;
     circle(t.x,t.y+26,45,null,'#343434',1);
@@ -383,17 +430,8 @@
     if(t.squash>0&&enabled('squash')){const s=t.squash/.18*value('squash')/100;ctx.scale(1+s,1-s);}
     if(t.hitstun===0&&t.wobble>0)ctx.rotate(Math.sin(elapsed*60)*t.wobble*.32);
     const flash=t.flash>0&&enabled('flash');
-    round(-30,-17,60,48,12,flash?'#ffeacc':'#b54324');
-    polygon([[-27,-20],[-17,-31],[17,-31],[27,-20],[27,17],[17,27],[-17,27],[-27,17]],flash?'#fff2dd':'#f7823c','#ffb86c',1.5);
-    round(-20,-13,40,22,6,flash?'#fff7e5':'#2b1b22');
-    if(t.hitstun>0){
-      const ink=flash?'#8f391c':'#ffcd89';
-      line(-4,-8,-4,3,ink,4);line(4,-8,4,3,ink,4);
-    } else {
-      line(-12,-3,-5,-3,'#ffcd89',3);line(5,-3,12,-3,'#ffcd89',3);
-    }
-    line(-10,17,10,17,'#a74626',3);
-    round(-34,-7,6,23,3,'#6d352c');round(28,-7,6,23,3,'#6d352c');
+    ctx.rotate(.065);
+    drawTargetShell(flash, t.hitstun > 0 || flash || t.wobble > 0 || t.squash > 0);
     ctx.restore();
     if(experience){
       // A single 10-point hit must be visible even with every feedback card off.
@@ -415,13 +453,28 @@
       polygon([[0,-4],[12,0],[0,4]],'#fff2cb');ctx.restore();
     }
     ctx.save();ctx.rotate(-aimAngle);
-    round(-25,-16,50,45,13,'#1656aa');
-    round(-25,-26,50,44,13,'#32b9f6','#8ee8ff');
-    round(-19,-15,38,20,7,'#092147');
-    const ex=Math.cos(aimAngle)*4,ey=Math.sin(aimAngle)*2;
-    round(-11+ex,-9+ey,6,7,2,'#c0f7ff');round(5+ex,-9+ey,6,7,2,'#c0f7ff');
-    line(-8,23,8,23,'#247cce',3);
-    round(-32,-7,7,20,3,'#2274c2');round(25,-7,7,20,3,'#2274c2');
+    ctx.rotate(-.095);
+    const outline = '#05152b';
+    ctx.lineWidth = 1.8;
+    round(-27, -27, 54, 56, 16, '#185ab2', outline);
+    round(-26, -26, 52, 45, 15, '#6cddff');
+    round(-26, -24, 52, 43, 14, '#30baf5');
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-21, -14);
+    ctx.quadraticCurveTo(-19, -20, -13, -21);
+    ctx.strokeStyle = '#9cedff';
+    ctx.lineWidth = 2.8;
+    ctx.stroke();
+    round(-20, -14, 40, 21, 8, '#082143');
+    const ex = Math.cos(aimAngle) * 4;
+    const ey = Math.sin(aimAngle) * 2;
+    for (const x of [-7.5, 7.5]) {
+      round(x + ex - 2.8, ey - 7.6, 5.6, 8.2, 2.8, '#baf6ff');
+    }
+    round(-8, 22, 16, 3.2, 1.6, '#3189e7');
+    drawMitt(-24, 10, -.62, outline, '#154da8', '#2076df', '#56a9ff');
+    drawMitt(24, 8, .62, outline, '#154da8', '#2076df', '#56a9ff');
     ctx.restore();ctx.restore();
     if(slash>0){
       const t=1-slash/.23,a=aimAngle-1.2+t*2.4;
