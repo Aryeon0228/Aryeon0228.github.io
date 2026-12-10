@@ -1,6 +1,6 @@
 # Impact Lab robot artwork
 
-Generated with the built-in image tool from the user-approved compact blue-robot card concept. One transparent asset per effect; 26 effects.
+The 27 effects each have a transparent illustration. The 26 WebP images were generated with the built-in image tool from the user-approved compact blue-robot card concept. The hand-coded hitstun SVG uses a halo of stars above the robot to distinguish it from the global hit-stop pause bars.
 
 WebP files preserve alpha and native dimensions. SVG viewports fit the visible illustration into a consistent card area without editing the raster. Names, controls and explanations are real HTML.
 

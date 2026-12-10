@@ -8,10 +8,16 @@
   const storeKey='impact-lab-decks-v1';
   let saved;try{saved=JSON.parse(localStorage.getItem(storeKey));}catch{}
   const model=window.impactDecks.create(saved?.version===1?saved:null);
+  const originals = {};
+  for (const name of ['normal','heavy']) {
+    if (saved?.version === 1 && saved.originals?.[name]) {
+      originals[name] = window.impactDecks.create({decks:saved.originals}).decks[name];
+    }
+  }
   const undo={normal:null,heavy:null};
   const deck=()=>model.decks[model.active];
   function remember(){undo[model.active]=window.impactDecks.clone(deck());}
-  function persist(){try{localStorage.setItem(storeKey,JSON.stringify({version:1,...model}));$('#deck-save-note').textContent=t('deck.saved');}catch{$('#deck-save-note').textContent=t('deck.unsaved');}}
+  function persist(){try{localStorage.setItem(storeKey,JSON.stringify({version:1,...model,originals}));$('#deck-save-note').textContent=t('deck.saved');}catch{$('#deck-save-note').textContent=t('deck.unsaved');}}
   const zones={};
   for(const [name,key] of [['active','deck.active'],['library','deck.library']]){
     const zone=document.createElement('section');zone.className='deck-zone';zone.dataset.dropzone=name;
@@ -25,6 +31,63 @@
   deckControls.append($('#preset-description'),$('.deck-tools'),$('.deck-help'));
   $('#effects').replaceChildren(zones.active.zone,deckControls,zones.library.zone);
   const presets = window.impactPresets;
+  const icons = {
+    all:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+    camera:'M3 7h12v11H3zM15 10l6-3v11l-6-3',
+    time:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l4 2',
+    reaction:'M3 9h18v10H3zM8 13v2m8-2v2M12 3v3M5 4l2 2m12-2-2 2',
+    attack:'M14 2 4 14h7l-1 8 10-12h-7z',
+    visual:'M10 3Q10 12 2 13q8 1 8 9 1-8 9-9-8-1-9-10ZM19 2v6m-3-3h6',
+    debris:'M4 9l5 3 2 8-8-2zM13 4l7-2-2 7-5 1zM15 14l6-2-1 8z',
+    sound:'M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6m3-9q6 6 0 12'
+  };
+  const icon = key => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[key]}"/></svg>`;
+  const categoryOf = Object.fromEntries(Object.entries(presets.categories)
+    .flatMap(([key, ids]) => ids.map(id => [id, key])));
+  const filters = {normal:'all', heavy:'all'};
+  function choices(kind, keys, choose) {
+    const group = document.createElement('div');
+    group.className = 'deck-choices ' + kind + '-choices';
+    group.setAttribute('role','group');
+    group.dataset.i18nAriaLabel = kind+'.label';
+    group.setAttribute('aria-label',t(kind+'.label'));
+    for (const key of keys) {
+      const button = document.createElement('button');
+      button.type='button';
+      button.dataset[kind]=key;
+      if (kind==='category') button.innerHTML=icon(key);
+      const label=document.createElement('span');
+      label.dataset.i18n=kind+'.'+key;
+      label.textContent=t(label.dataset.i18n);
+      button.append(label);
+      button.addEventListener('click',()=>choose(key));
+      group.append(button);
+    }
+    return group;
+  }
+  const mixKeys = Object.keys(presets.recommendations);
+  const mixes = choices('mix',mixKeys,key=>{
+    clearFlights();
+    remember();
+    originals[model.active] ??= window.impactDecks.clone(deck());
+    window.impactDecks.recommend(model,key);
+    applyMix();
+  });
+  const mixHeading=document.createElement('div');
+  mixHeading.className='mix-heading';
+  mixHeading.innerHTML='<span data-i18n="mix.label"></span><button type="button" data-i18n="mix.restore"></button>';
+  const restore=mixHeading.querySelector('button');
+  mixHeading.firstChild.textContent=t('mix.label');
+  restore.textContent=t('mix.restore');
+  restore.addEventListener('click',()=>{
+    clearFlights();
+    remember();
+    model.decks[model.active]=originals[model.active];
+    delete originals[model.active];
+    applyMix();
+    $('#deck-'+model.active).focus({preventScroll:true});
+  });
+  $('#effects').before(mixHeading,mixes);
   const fanSelection={normal:null,heavy:null};
   const fan=zones.library.list;
   fan.classList.add('card-fan');
@@ -38,7 +101,24 @@
   fanCount.setAttribute('role','status');fanCount.setAttribute('aria-live','polite');
   fanNav.append(fanPrevious,fanCount,fanNext);
   zones.library.zone.insertBefore(fanHelp,fan);zones.library.zone.append(fanNav);
-  const libraryIds=()=>deck().order.filter(id=>!deck().effects[id].on);
+  const categories=choices('category',['all',...Object.keys(presets.categories)],key=>{
+    if(filters[model.active]===key)return;
+    filters[model.active]=key;
+    fanSelection[model.active]=null;
+    fan.querySelectorAll('details[open]').forEach(el=>el.open=false);
+    layoutFan();
+    if(motionAllowed() && !fan.hidden){
+      fan.classList.remove('dealing');
+      void fan.offsetWidth;
+      fan.classList.add('dealing');
+    }
+  });
+  fan.addEventListener('animationend',event=>{
+    if(event.animationName==='deal-cards' && !fan.getAnimations({subtree:true}).some(a=>a.animationName==='deal-cards'))fan.classList.remove('dealing');
+  });
+  fanHelp.before(categories);
+  const matchesFilter=id=>filters[model.active]==='all'||categoryOf[id]===filters[model.active];
+  const libraryIds=()=>deck().order.filter(id=>!deck().effects[id].on && matchesFilter(id));
   function selectFan(id,focus=false){
     if(!libraryIds().includes(id))return;
     fanSelection[model.active]=id;
@@ -55,6 +135,10 @@
     const ids=libraryIds();
     if(!ids.includes(fanSelection[model.active]))fanSelection[model.active]=ids[Math.min(2,ids.length-1)]||null;
     const selected=ids.indexOf(fanSelection[model.active]);
+    const filter=filters[model.active];
+    for(const button of categories.children)button.setAttribute('aria-pressed',String(button.dataset.category===filter));
+    zones.library.empty.hidden=ids.length>0;
+    zones.library.empty.textContent=t(filter==='all'?'deck.full':'category.empty');
     const compact=fan.clientWidth<460,reach=compact?2:3;
     const spread=compact?Math.max(8,Math.min(22,(fan.clientWidth-136)/4)):Math.min(28,(fan.clientWidth-156)/6);
     tiles.forEach(tile=>{
@@ -64,7 +148,8 @@
       if(offset<-ids.length/2)offset+=ids.length;
       const distance=Math.abs(offset),current=inFan&&offset===0,hidden=inFan&&distance>reach;
       tile.classList.toggle('fan-selected',current);tile.classList.toggle('fan-away',hidden);
-      tile.inert=hidden;
+      tile.hidden=tile.parentElement===fan && !inFan;
+      tile.inert=hidden||tile.hidden;
       if(hidden)tile.setAttribute('aria-hidden','true');else tile.removeAttribute('aria-hidden');
       tile.querySelector('.card-grip').tabIndex=inFan&&!current?-1:0;
       tile.querySelector('input[type=checkbox]').tabIndex=inFan&&!current?-1:0;
@@ -78,7 +163,7 @@
         tile.style.setProperty('--fan-depth',String(10-distance));
       }
     });
-    fan.hidden=!ids.length;fanHelp.hidden=!ids.length;fanNav.hidden=!ids.length;
+    fan.hidden=!ids.length;fanHelp.hidden=!ids.length;fanNav.hidden=ids.length<2;
     fanPrevious.disabled=fanNext.disabled=ids.length<2;
     fanPrevious.setAttribute('aria-label',t('fan.previous'));fanNext.setAttribute('aria-label',t('fan.next'));
     fanCount.textContent=ids.length?`${selected+1} / ${ids.length}`:'';
@@ -149,13 +234,16 @@
   function sameMix(a,b) {
     return Object.keys(b).every(id => a[id]?.on === b[id].on && (!b[id].on || a[id].value === b[id].value));
   }
-  function applyMix() {
+  function applyMix(preview = null) {
     applying=true;
     const reduced = game().getState().reduced;
     if(reduced) game().setReduced(false);
-    for(const [id,e] of Object.entries(deck().effects)) game().setEffect(id,e.on,e.value);
+    for(const [id,e] of Object.entries(deck().effects)){
+      if(preview)game().setEffect(id,Object.hasOwn(preview,id),preview[id] ?? e.value);
+      else game().setEffect(id,e.on,e.value);
+    }
     if(reduced) game().setReduced(true);
-    applying=false;persist();sync(game().getState());
+    applying=false;if(!preview)persist();sync(game().getState());
   }
   const flights=new Map(), shifts=new Set();
   const motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
@@ -215,14 +303,17 @@
     tile.querySelector('details').open=false;
     remember();
     if(on){const ids=libraryIds(),index=ids.indexOf(id);fanSelection[model.active]=ids[index+1]||ids[index-1]||null;}
-    else fanSelection[model.active]=id;
+    else {
+      if(!matchesFilter(id))filters[model.active]=categoryOf[id];
+      fanSelection[model.active]=id;
+    }
     window.impactDecks.move(model,id,on,before);applyMix();
     if(clone)animateMove(tile,from,clone,previous);
     notify(t('deck.moved',{name:t('effect.'+id),place:t(on?'deck.active':'deck.library')}));
   }
   function amount(id,n) {
     if(id==='wreck')return n+' '+t('unit.seconds');
-    if(['hitstop','flash','muzzle'].includes(id)) return n+' ms';
+    if(['hitstop','hitstun','flash','muzzle'].includes(id)) return n+' ms';
     if(['particles','defeatburst','dust','oil'].includes(id)) return n+' '+t('unit.count');
     if(['zoom','squash','shotsound','hitsound','breaksound','lighting','screenflash','variation','slowmo'].includes(id)) return n+'%';
     return t('unit.amount')+' '+n;
@@ -242,7 +333,7 @@
     const summary=document.createElement('summary');summary.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 9v5M10 6v.1"/></svg><span class="sr-only" data-i18n="card.details"></span>';summary.querySelector('span').textContent=t('card.details');
     details.append(summary,description);tile.append(details);
     details.addEventListener('toggle',()=>{if(details.open)document.querySelectorAll('.card-details[open]').forEach(other=>{if(other!==details)other.open=false;});});
-    const grip=document.createElement('button');grip.type='button';grip.className='card-grip';grip.innerHTML=window.impactCardArt(id)+'<span class="drag-dots" aria-hidden="true"><svg viewBox="0 0 16 20"><path d="M5 4h.1M11 4h.1M5 10h.1M11 10h.1M5 16h.1M11 16h.1"/></svg></span>';tile.prepend(grip);
+    const grip=document.createElement('button');grip.type='button';grip.className='card-grip';grip.innerHTML=window.impactCardArt(id)+`<span class="card-category" aria-hidden="true">${icon(categoryOf[id])}</span>`;tile.prepend(grip);
     grip.addEventListener('click',()=>{if(!suppressClick){if(!deck().effects[id].on)selectFan(id,true);else{moveCard(id,false);grip.focus({preventScroll:true});}}});
     grip.addEventListener('keydown',event=>{
       if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;
@@ -292,6 +383,7 @@
           tile.querySelector('.effect-value').textContent=amount(id,effect.value);
         }
         tile.classList.toggle('is-off', !effect.on);
+        tile.querySelector('.card-grip').title=t('category.'+categoryOf[tile.dataset.effect]);
         tile.querySelector('.card-grip').setAttribute('aria-label',t(effect.on?'deck.drag':'fan.select',{name:t('effect.'+tile.dataset.effect)}));
         tile.classList.toggle('motion-suppressed',effect.on&&!state.effects[tile.dataset.effect].on&&state.reduced);
         if (effect.on) count++;
@@ -307,8 +399,17 @@
       window.impactStudy?.update(model,state);
       document.querySelectorAll('[data-preset]').forEach(button=>{const active=button.dataset.preset===model.active;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;});
       $('#effects').setAttribute('aria-labelledby','deck-'+model.active);
+      restore.hidden=!originals[model.active];
+      let mixKey;
+      for(const button of mixes.children){
+        const values=presets.recommendations[button.dataset.mix][model.active];
+        const selected=Object.keys(values).length===count && Object.entries(values).every(([id,n])=>deck().effects[id].on && deck().effects[id].value===n);
+        if(selected)mixKey=button.dataset.mix;
+        button.setAttribute('aria-pressed',String(selected));
+      }
       const unchanged=sameMix(deck().effects,presets[model.active]);
-      $('#preset-description').textContent=state.reduced?t('deck.reduced'):t(unchanged?'preset.'+model.active+'.copy':'preset.custom');
+      const description=mixKey ? 'mix.'+mixKey+'.copy' : unchanged ? 'preset.'+model.active+'.copy' : 'preset.custom';
+      $('#preset-description').textContent=t(state.reduced?'deck.reduced':description);
       $('#undo-preset').disabled=!undo[model.active];
       $('#active-count').textContent = t(count ? 'effects.active' : 'effects.none', {count, total:tiles.length});
     }
@@ -375,6 +476,13 @@
   window.addEventListener('impact:language', paintLanguage);
   window.addEventListener('impact:settings', event => sync(event.detail));
   window.addEventListener('impact:stats', event => sync({paused:event.detail.paused, auto:event.detail.auto}));
-  applyMix();
+  window.setupImpactExperience({
+    applyMix, clearFlights, motionAllowed, activeDeck:()=>model.active,
+    importMix(values){
+      remember();
+      originals[model.active] ??= window.impactDecks.clone(deck());
+      window.impactDecks.applyValues(model,values);
+    }
+  });
   paintLanguage();
 })();

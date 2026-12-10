@@ -23,5 +23,19 @@
     const index=deck.order.indexOf(before);deck.order.splice(index<0?deck.order.length:index,0,id);
     return true;
   }
-  globalThis.impactDecks={create,move,clone};
+  function recommend(state,key) {
+    return applyValues(state,globalThis.impactPresets.recommendations[key]?.[state.active]);
+  }
+  function applyValues(state,values) {
+    if(!values)return false;
+    const deck=state.decks[state.active];
+    // Cards returning to the library keep their tuning and relative order.
+    for(const [id,effect] of Object.entries(deck.effects)){
+      effect.on=Object.hasOwn(values,id);
+      if(effect.on)effect.value=values[id];
+    }
+    deck.order=[...Object.keys(values),...deck.order.filter(id=>!deck.effects[id].on)];
+    return true;
+  }
+  globalThis.impactDecks={create,move,clone,recommend,applyValues};
 })();

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#000000">
-  <meta name="description" content="동작·카메라·빛·소리, 26가지 효과를 켜고 끄며 타격감을 실험하는 게임 데모.">
+  <meta name="description" content="동작·카메라·빛·소리, 27가지 효과를 켜고 끄며 타격감을 실험하는 게임 데모.">
   <title>Game Feel Lab | Studio Penumbra</title>
   <link rel="canonical" href="https://studio-penumbra.com/impact-lab.html">
   <meta property="og:title" content="Game Feel Lab | Studio Penumbra">
@@ -15,14 +15,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap"><link rel="stylesheet" href="fonts-kr.css?v=74c389f66734">
-  <link rel="stylesheet" href="impact-lab.css?v=4702b0a554ec">
-  <script defer src="impact-lab-i18n.js?v=f6f123c53cc8"></script>
-  <script defer src="impact-presets.js?v=02caa983dbca"></script>
-  <script defer src="impact-decks.js?v=26845e0698fd"></script>
-  <script defer src="impact-card-art.js?v=9c9cd7ed0fe0"></script>
-  <script defer src="impact-lab.js?v=8d3ce0c190da"></script>
+  <link rel="stylesheet" href="impact-lab.css?v=6bea3fb7e8eb">
+  <script defer src="impact-lab-i18n.js?v=adbc8a61055d"></script>
+  <script defer src="impact-presets.js?v=7fbef70262a7"></script>
+  <script defer src="impact-decks.js?v=4be58f992e96"></script>
+  <script defer src="impact-card-art.js?v=62cd0d036fcf"></script>
+  <script defer src="impact-lab.js?v=218bab8f9aa0"></script>
   <script defer src="impact-study.js?v=2e7021a92b18"></script>
-  <script defer src="impact-lab-controls.js?v=76d4c5c0e2b1"></script>
+  <script defer src="impact-experience.js?v=8ed6d43753fb"></script>
+  <script defer src="impact-lab-controls.js?v=798b8bf72b4a"></script>
 <link rel="stylesheet" href="lab-typography.css?v=20628783388b">
 <link rel="stylesheet" href="lab-interface.css?v=ec559c44f771">
 </head>
@@ -57,13 +58,32 @@
           </div>
         </div>
         <footer class="play-footer">
+          <p id="experience-hint" data-i18n="guide.hint"></p>
           <p id="game-instructions" class="desktop-instructions"><span><kbd>WASD</kbd><kbd data-i18n="arrows">방향키</kbd> <span data-i18n="move">이동</span></span><span><kbd data-i18n="mouse">마우스</kbd> <span data-i18n="aim">조준 · 클릭 연사</span></span><span><kbd>Space</kbd> <span data-i18n="melee.instruction">근접 공격</span></span></p>
           <p class="mobile-instructions" data-i18n="touch.instruction">화면을 눌러 조준 · 방향 버튼으로 이동</p>
         </footer>
       </section>
 
       <aside id="effect-panel" class="effect-panel" aria-label="타격 효과 설정" data-i18n-aria-label="effects.aria">
-        <div class="panel-heading"><h2 data-i18n="effects.heading">효과 스위치</h2><span id="active-count" class="active-count">26 / 26 켜짐</span></div>
+        <div class="lab-modes" role="group" data-i18n-aria-label="guide.mode">
+          <button type="button" data-mode="guide" aria-controls="experience" aria-pressed="true" data-i18n="guide.title">타격감 체험</button>
+          <button type="button" data-mode="free" aria-controls="free-lab" aria-pressed="false" data-i18n="guide.free">자유 실험</button>
+        </div>
+        <section id="experience" aria-labelledby="guide-heading">
+          <h2 id="guide-heading" data-i18n="guide.heading">같은 공격, 다른 타격감</h2>
+          <p class="guide-intro" data-i18n="guide.intro"></p>
+          <div class="guide-steps" role="group" data-i18n-aria-label="guide.steps"></div>
+          <p id="guide-feedback" role="status"></p>
+          <div class="guide-actions">
+            <button type="button" id="guide-next"></button>
+            <button type="button" id="guide-import"></button>
+          </div>
+          <div class="guide-caption"><h3 id="guide-cards-title"></h3><span id="guide-count"></span></div>
+          <ul class="guide-cards" aria-labelledby="guide-cards-title"></ul>
+          <p id="guide-reduced" hidden data-i18n="guide.reduced"></p>
+        </section>
+        <div id="free-lab" hidden>
+        <div class="panel-heading"><h2 data-i18n="effects.heading">효과 스위치</h2><span id="active-count" class="active-count">27 / 27 켜짐</span></div>
         <details id="impact-study" class="impact-study"><summary><span data-i18n="study.title">타격감 비교</span><span class="study-chevron" aria-hidden="true">+</span>
           </summary>
           <div class="study-body">
@@ -119,7 +139,8 @@
 <div class="effect-tile" data-effect="slowmo"><label class="effect-toggle" for="toggle-slowmo"><span class="effect-name" data-i18n="effect.slowmo">격파 슬로모션</span><input id="toggle-slowmo" data-i18n-aria-label="effect.slowmo" type="checkbox" aria-describedby="description-slowmo"><span id="description-slowmo" class="sr-only" data-i18n="effect.slowmo.description">격파 직후 0.6초 동안 동작이 느려집니다.</span><span class="effect-action" aria-hidden="true"></span></label><div class="effect-adjust"></div></div>
 
           <fieldset class="effect-group effect-group--motion"><legend data-i18n="group.motion">동작·카메라</legend><div class="effect-grid">
-            <div class="effect-tile" data-effect="hitstop"><label class="effect-toggle" for="toggle-hitstop"><span class="effect-name" data-i18n="effect.hitstop">히트 스톱</span><input id="toggle-hitstop" data-i18n-aria-label="effect.hitstop" type="checkbox" checked aria-describedby="description-hitstop"><span id="description-hitstop" class="sr-only" data-i18n="effect.hitstop.description">맞는 순간 동작을 잠깐 멈추기</span><span class="effect-action" aria-hidden="true"></span></label><div class="effect-adjust"></div></div>
+            <div class="effect-tile" data-effect="hitstop"><label class="effect-toggle" for="toggle-hitstop"><span class="effect-name" data-i18n="effect.hitstop">히트 스톱</span><input id="toggle-hitstop" data-i18n-aria-label="effect.hitstop" type="checkbox" checked aria-describedby="description-hitstop"><span id="description-hitstop" class="sr-only" data-i18n="effect.hitstop.description">맞는 순간 장면 전체가 잠깐 멈춰요.</span><span class="effect-action" aria-hidden="true"></span></label><div class="effect-adjust"></div></div>
+            <div class="effect-tile" data-effect="hitstun"><label class="effect-toggle" for="toggle-hitstun"><span class="effect-name" data-i18n="effect.hitstun">피격 경직</span><input id="toggle-hitstun" data-i18n-aria-label="effect.hitstun" type="checkbox" aria-describedby="description-hitstun"><span id="description-hitstun" class="sr-only" data-i18n="effect.hitstun.description">맞은 로봇만 잠깐 멈춰요. 나머지는 계속 움직여요.</span><span class="effect-action" aria-hidden="true"></span></label><div class="effect-adjust"></div></div>
             <div class="effect-tile" data-effect="shake"><label class="effect-toggle" for="toggle-shake"><span class="effect-name" data-i18n="effect.shake">화면 흔들림</span><input id="toggle-shake" data-i18n-aria-label="effect.shake" type="checkbox" checked aria-describedby="description-shake"><span id="description-shake" class="sr-only" data-i18n="effect.shake.description">충돌할 때 카메라를 짧게 흔들기</span><span class="effect-action" aria-hidden="true"></span></label><div class="effect-adjust"></div></div>
             <div class="effect-tile" data-effect="zoom"><label class="effect-toggle" for="toggle-zoom"><span class="effect-name" data-i18n="effect.zoom">타격 줌</span><input id="toggle-zoom" data-i18n-aria-label="effect.zoom" type="checkbox" checked aria-describedby="description-zoom"><span id="description-zoom" class="sr-only" data-i18n="effect.zoom.description">맞는 순간 화면을 살짝 확대했다가 되돌리기</span><span class="effect-action" aria-hidden="true"></span></label><div class="effect-adjust"></div></div>
             <div class="effect-tile" data-effect="recoil"><label class="effect-toggle" for="toggle-recoil"><span class="effect-name" data-i18n="effect.recoil">무기 반동</span><input id="toggle-recoil" data-i18n-aria-label="effect.recoil" type="checkbox" checked aria-describedby="description-recoil"><span id="description-recoil" class="sr-only" data-i18n="effect.recoil.description">공격할 때 무기가 뒤로 움직이기</span><span class="effect-action" aria-hidden="true"></span></label><div class="effect-adjust"></div></div>
@@ -144,6 +165,7 @@
           </div></fieldset>
         </div>
         <p class="deck-save-note" id="deck-save-note" data-i18n="deck.saved">덱별 자동 저장 · 카드 순서는 무관</p>
+        </div>
         <div class="panel-foot"><label class="reduced-control"><input id="reduced-toggle" type="checkbox"><span data-i18n="reduced">움직임 줄이기</span></label><span data-i18n="note.damage">공격력·탄속은 동일</span></div>
       </aside>
     </main>

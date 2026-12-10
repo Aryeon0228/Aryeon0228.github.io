@@ -20,6 +20,12 @@
     "height": 1254,
     "viewBox": "38.9 161.9 1174.2 903.2"
   },
+  "hitstun": {
+    "src": "assets/impact-cards/hitstun.svg?v=508d01c4652c",
+    "width": 128,
+    "height": 104,
+    "viewBox": "0 0 128 104"
+  },
   "hitstop": {
     "src": "assets/impact-cards/hitstop.webp?v=4ec641a87f71",
     "width": 1254,

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="104" viewBox="0 0 128 104">
+  <g stroke="#181b24" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- A halo of stars stays local to the dazed robot. -->
+    <ellipse cx="63" cy="18" rx="42" ry="7.5" transform="rotate(-7 63 18)" fill="none" stroke="#ffda80" stroke-width="3.4"/>
+    <path fill="#ffda80" d="M27 8Q29 20 41 22Q29 24 27 36Q25 24 13 22Q25 20 27 8ZM94 1.5Q96 12 106.5 14Q96 16 94 26.5Q92 16 81.5 14Q92 12 94 1.5Z" stroke-width="1.8"/>
+    <g transform="rotate(7 64 65)">
+      <rect x="31" y="31" width="66" height="66" rx="19" fill="#87acf5"/>
+      <path fill="#567bd2" stroke="none" d="M32.3 72Q36 82 50 82H78Q92 82 95.7 72V78A17.7 17.7 0 0 1 78 95.7H50A17.7 17.7 0 0 1 32.3 78Z"/>
+      <rect x="40" y="45" width="48" height="25" rx="9" fill="#20212a" stroke="none"/>
+      <path d="m50 54 7 7m0-7-7 7m21-7 7 7m0-7-7 7" stroke="#ffedc4" stroke-width="3.8"/>
+      <g fill="#87acf5">
+        <ellipse cx="27" cy="75" rx="11" ry="7.6" transform="rotate(28 27 75)"/>
+        <ellipse cx="101" cy="75" rx="11" ry="7.6" transform="rotate(-28 101 75)"/>
+      </g>
+    </g>
+  </g>
+</svg>

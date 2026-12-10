@@ -95,3 +95,106 @@ test('sound previews isolate layers without changing deck values, damage, or att
   assert.equal(await game.previewImpactSound('both'),'paused');assert.equal(started.length,0);
   game.destroy();assert.equal(await game.previewImpactSound('both'),'unavailable');
 });
+
+test('hit stun holds only the struck robot while attacks and flash timers continue',()=>{
+  const {game}=setup();
+  game.setAll(false);
+  game.setEffect('hitstun',true,150);
+  game.setEffect('knockback',true,35);
+  game.setEffect('flash',true,55);
+  game.setEffect('squash',true,20);
+  game.attack();
+  for(let i=0;i<100&&!game.getState().hits;i++)game.step(.01);
+  const hit=game.getState();
+  assert.equal(hit.freeze,0);
+  assert.equal(hit.targets[1].hitstun,.15);
+  assert.equal(hit.targets[0].hitstun,0);
+  assert.equal(hit.targets[2].hitstun,0);
+  assert.equal(game.attack(),true);
+  for(let i=0;i<10;i++)game.step(.01);
+  const during=game.getState();
+  assert.equal(during.bullets,1);
+  assert.equal(during.targets[1].x,hit.targets[1].x);
+  assert.equal(during.targets[1].squash,hit.targets[1].squash);
+  assert.equal(during.targets[1].flash,0);
+  for(let i=0;i<7;i++)game.step(.01);
+  const after=game.getState().targets[1];
+  assert.equal(after.hitstun,0);
+  assert.ok(after.x>hit.targets[1].x);
+  assert.ok(after.squash<hit.targets[1].squash);
+  game.destroy();
+});
+
+test('removing hit stun, reducing motion and defeating the robot end its hold',()=>{
+  const {game}=setup();
+  game.setAll(false);
+  game.setEffect('hitstun',true,300);
+  game.resetComparisonScene('melee');
+  game.attack('melee');
+  assert.equal(game.getState().targets[0].hitstun,.3);
+  game.setEffect('hitstun',false);
+  assert.equal(game.getState().targets[0].hitstun,0);
+  game.setEffect('hitstun',true);
+  game.setReduced(true);
+  assert.equal(game.getState().effects.hitstun.on,false);
+  game.setReduced(false);
+  assert.equal(game.getState().effects.hitstun.on,true);
+  game.resetComparisonScene('break');
+  game.attack();
+  for(let i=0;i<100&&!game.getState().hits;i++)game.step(.01);
+  assert.equal(game.getState().destroyed,1);
+  assert.equal(game.getState().targets[0].hitstun,0);
+  game.destroy();
+});
+
+test('the guide repeats the same attack cadence and damage across all four stages',()=>{
+  const {game,presets}=setup();
+  for(const mix of presets.experiences){
+    game.setExperience(true);
+    game.setAll(false);
+    for(const [id,n] of Object.entries(mix))game.setEffect(id,true,n);
+    assert.equal(game.getState().targets.length,1);
+    assert.equal(game.getState().targets[0].hp,100);
+    assert.equal(game.attack('melee'),false);
+    assert.equal(game.attack(),true);
+    for(let i=0;i<54;i++)game.step(.01);
+    assert.equal(game.getState().hits,1);
+    assert.equal(game.getState().targets[0].hp,90);
+    assert.equal(game.attack(),false);
+    game.step(.02);
+    assert.equal(game.attack(),true);
+    game.setExperience(true);
+    for(let i=0;i<60;i++)game.step(.01);
+    assert.equal(game.getState().shots,0);
+    assert.equal(game.getState().hits,0);
+  }
+  game.destroy();
+});
+
+test('the guide respects pause, reset and reduced motion and restores free-play auto mode',()=>{
+  const {game}=setup();
+  game.setAuto(true);
+  game.setPaused(true);
+  game.setExperience(true);
+  assert.equal(game.attack(),false);
+  assert.equal(game.getState().auto,false);
+  game.setPaused(false);
+  game.setReduced(true);
+  game.setAuto(true);
+  for(let i=0;i<20;i++)game.step(.025);
+  assert.equal(game.getState().shots,0);
+  game.attack();
+  for(let i=0;i<20;i++)game.step(.025);
+  assert.equal(game.getState().hits,1);
+  assert.equal(game.getState().freeze,0);
+  game.reset();
+  assert.equal(game.getState().experience,true);
+  assert.equal(game.getState().targets.length,1);
+  game.setExperience(false);
+  const free=game.getState();
+  assert.equal(free.targets.length,3);
+  assert.equal(free.auto,true);
+  assert.equal(free.reduced,true);
+  assert.equal(free.experience,false);
+  game.destroy();
+});

@@ -214,7 +214,7 @@ export const english = {
   "UI/UX Lab 열기 (새 탭)": "Open UI/UX Lab (new tab)",
   "어두운 연습장에서 청록색 로봇이 주황색 표적을 맞히자 빛 조각과 파동이 퍼지는 모습": "A teal robot strikes an orange target in a dark training arena, releasing light fragments and a shockwave",
   "같은 공격, 다른 타격감": "Same attack, different impact",
-  "26가지 효과를 조합하며 동작·카메라·빛·소리가 만드는 타격감을 실험합니다.": "Combine 26 effects to explore how motion, camera, light, and sound shape game feel.",
+  "27가지 효과를 조합하며 동작·카메라·빛·소리가 만드는 타격감을 실험합니다.": "Combine 27 effects to explore how motion, camera, light, and sound shape game feel.",
   "Game Feel Lab 열기 (새 탭)": "Open Game Feel Lab (new tab)",
   "도구 6종 · 버전 2가지": "6 tools · 2 versions",
   "Qt · Python은 Max 2026용 시험판입니다. Max 2025 이하에서는 기존 MAXScript를 선택해 주세요.": "Qt · Python is a preview release for Max 2026. For Max 2025 or earlier, use the original MAXScript version.",
