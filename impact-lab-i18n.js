@@ -147,7 +147,7 @@
     "mouse": ["마우스", "Mouse"],
     "aim": ["조준 · 클릭 연사", "Aim · hold to fire"],
     "melee.instruction": ["근접 공격", "Melee attack"],
-    "touch.instruction": ["화면을 눌러 조준 · 방향 버튼으로 이동", "Tap to aim · use the arrows to move"],
+    "touch.instruction": ["화면을 눌러 조준 · 발사는 가까운 표적 자동 조준", "Tap to aim · Fire locks onto the nearest target"],
     "auto": ["자동 시연", "Auto demo"],
     "effects.aria": ["타격 효과 설정", "Impact effect controls"],
     "effects.eyebrow": ["같은 공격, 다른 느낌", "Same attack, different feel"],

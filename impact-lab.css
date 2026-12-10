@@ -113,7 +113,7 @@ kbd { display: inline-block; font: 400 11px/1.7 var(--font-mono); padding: 0 4px
 .controls-hidden .effect-panel { display: none; }
 .status-message { position: fixed; bottom: 80px; left: 50%; transform: translate(-50%,8px); padding: 12px 20px; border: 1px solid var(--line-strong); background: var(--raised); color: var(--ink); max-width: calc(100vw - 40px); font-size: 14px; text-align: center; opacity: 0; transition: opacity .16s,transform .16s; pointer-events: none; z-index: 9; }
 .status-message.show { opacity: 1; transform: translate(-50%,0); }
-.touch-controls,.mobile-instructions { display: none; }
+.touch-controls,.touch-attacks,.mobile-instructions { display: none; }
 html[lang=en] { --font: var(--font-latin); }
 html[lang=en] .brand-sub { display: none; }
 @media (min-width:901px) and (max-height:850px) {
@@ -359,7 +359,7 @@ html[lang=en] .effect-name{overflow-wrap:anywhere}
 .lab-modes button[aria-pressed=true]::after { content:""; position:absolute; inset:auto 0 -1px; height:2px; background:currentColor; }
 #experience-hint { display:none; color:var(--copy); font-size:14px; margin:0; }
 .is-guided #experience-hint { display:block; }
-.is-guided :is(.desktop-instructions,.mobile-instructions,.touch-controls,.panel-foot>span) { display:none; }
+.is-guided :is(.desktop-instructions,.mobile-instructions,.touch-controls,.touch-attacks,.panel-foot>span) { display:none; }
 #experience { padding-block:8px 16px; word-break:keep-all; overflow-wrap:anywhere; }
 #guide-heading { margin:0; font-size:clamp(22px,2vw,30px); letter-spacing:-.03em; font-weight:500; }
 .guide-intro,#guide-feedback { margin:8px 0 20px; color:var(--copy); font-size:15px; line-height:1.7; }
@@ -433,3 +433,14 @@ html[lang=en] .effect-name{overflow-wrap:anywhere}
 @media(max-width:520px) { .deck-tools>button { flex:1 1 auto; } }
 /* Pinned mobile canvas: tall enough that touch controls leave the targets visible while cards scroll below. */
 @media(max-width:900px) { .play-area { height:44dvh; min-height:280px; max-height:420px; } }
+/* Touch attacks sit in the strip under the canvas so they never cover targets; only the arrow pad overlays the empty start corner. */
+@media (pointer:coarse) {
+  .play-footer:has(.touch-attacks) { gap:12px; }
+  .play-footer .touch-attacks { display:flex; flex:none; gap:8px; align-items:center; transform:none; }
+  .play-footer .touch-attacks button { width:auto; min-width:64px; height:44px; padding:0 16px; border-radius:10px; border:1px solid #777; background:#101010; color:var(--ink); font-size:14px; font-weight:500; touch-action:none; user-select:none; -webkit-user-select:none; }
+  .play-footer .touch-attacks #touch-fire { width:auto; height:44px; min-width:72px; background:#eeeeee; color:var(--bg); border-color:var(--ink); }
+  .play-footer .touch-attacks button:active { background:#444; }
+  .play-footer .touch-attacks #touch-fire:active { background:#aaa; }
+  .play-footer .mobile-instructions { flex:1; min-width:0; word-break:keep-all; }
+  .touch-controls { justify-content:flex-start; }
+}

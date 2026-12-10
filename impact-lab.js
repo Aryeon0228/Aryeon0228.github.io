@@ -498,8 +498,8 @@
     const textWidth=(text,size)=>ctx.measureText?.(text)?.width??text.length*size*.6;
     label(count,pad,top,cssW<600?20:24,'#ffffff','left',500,true);
     label(tr('canvas.hits'),pad+textWidth(count,cssW<600?20:24)+8,top+1,13,'#a4a4a4');
-    label(tr('canvas.destroyed', {count:destroyed}),cssW-pad,top+1,13,'#a4a4a4','right',400,true);
-    if(combo>1)label(tr('canvas.combo', {count:combo}),cssW/2,cssH-pad-12,16,'#ffad63','center',500,true);
+    label(tr('canvas.destroyed', {count:destroyed}),cssW-pad,top+1,13,'#a4a4a4','right');
+    if(combo>1)label(tr('canvas.combo', {count:combo}),cssW/2,cssH-pad-12,16,'#ffad63','center',500);
     const badge=(text,color)=>{
       label(text,-9999,-9999,13,color);const w=textWidth(text,13)+32;
       round(cssW/2-w/2,top+20,w,32,6,'#101010','rgba(255,255,255,.22)');label(text,cssW/2,top+36,13,color,'center');
