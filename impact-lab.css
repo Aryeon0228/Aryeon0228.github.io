@@ -431,3 +431,5 @@ html[lang=en] .effect-name{overflow-wrap:anywhere}
 .deck-cards:not(.card-fan)>.effect-tile .card-details .effect-description { top:44px; }
 .drag-ghost { width:136px; }
 @media(max-width:520px) { .deck-tools>button { flex:1 1 auto; } }
+/* Pinned mobile canvas: tall enough that touch controls leave the targets visible while cards scroll below. */
+@media(max-width:900px) { .play-area { height:44dvh; min-height:280px; max-height:420px; } }

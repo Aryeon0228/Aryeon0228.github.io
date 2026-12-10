@@ -343,6 +343,7 @@
   function round(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.stroke();}}
   function line(x1,y1,x2,y2,color,width=1){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
   function circle(x,y,r,fill,stroke,width=1){ctx.beginPath();ctx.arc(x,y,r,0,TAU);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();}}
+  const worldText=size=>Math.max(size,11/view.scale);
   function label(text,x,y,size,color,align='left',weight=400,mono=false){
     const family=mono?'"IBM Plex Mono", "IBM Plex Sans KR", ui-monospace, monospace':'"IBM Plex Sans KR", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
     ctx.font=`${weight} ${size}px ${family}`;ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(text,x,y);
@@ -350,6 +351,12 @@
   function polygon(points,fill,stroke,width=1){ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();}}
   function floor(){
     ctx.fillStyle='#070707';ctx.fillRect(0,0,W,H);
+    // Dimmer panels continue past the room so wide or tall canvases never show empty bands.
+    const m=128, x0=-view.x/view.scale-m, y0=-view.y/view.scale-m, x1=(cssW-view.x)/view.scale+m, y1=(cssH-view.y)/view.scale+m;
+    for(let y=100+Math.floor((y0-100)/64)*64;y<y1;y+=64)for(let x=34+Math.floor((x0-34)/64)*64;x<x1;x+=64){
+      if(x>=34&&x<W-34&&y>=100&&y<H-60)continue;
+      ctx.fillStyle=(((x-34)/64+(y-100)/64)%2+2)%2?'#090909':'#0b0b0b';ctx.fillRect(x+1,y+1,62,62);
+    }
     // Floor panels give the test space a fixed reference for camera motion.
     for(let y=100;y<H-60;y+=64)for(let x=34;x<W-34;x+=64){ctx.fillStyle=((x-34)/64+(y-100)/64)%2?'#0c0c0c':'#101010';ctx.fillRect(x+1,y+1,62,62);}
     ctx.save();ctx.strokeStyle='rgba(255,255,255,.09)';ctx.lineWidth=1;
@@ -359,8 +366,8 @@
     ctx.restore();
     for(const [x,y,sx,sy] of [[52,118,1,1],[W-52,118,-1,1],[52,H-78,1,-1],[W-52,H-78,-1,-1]]){line(x,y,x+22*sx,y,'#606060',2);line(x,y,x,y+22*sy,'#606060',2);}
     ctx.save();ctx.setLineDash([5,11]);line(590,125,590,H-85,'#303030');ctx.restore();
-    if(!experience)label(tr('canvas.start'),150,H-112,13,'#a4a4a4');
-    if(!experience)label(tr('canvas.zone'),W-160,H-112,13,'#a4a4a4','center');
+    if(!experience&&view.scale>=.6)label(tr('canvas.start'),150,H-112,13,'#a4a4a4');
+    if(!experience&&view.scale>=.6)label(tr('canvas.zone'),W-160,H-112,13,'#a4a4a4','center');
     ctx.save();ctx.globalAlpha=.45;label('GAME FEEL',W/2,H/2-45,70,'#303030','center',500);label('TRAINING ROOM',W/2,H/2+18,16,'#505050','center',400,true);ctx.restore();
   }
   function drawTarget(t){
@@ -369,7 +376,7 @@
     line(t.x-50,t.y+26,t.x-42,t.y+26,'#727272');line(t.x+42,t.y+26,t.x+50,t.y+26,'#727272');
     if(t.respawn>0){
       ctx.save();ctx.setLineDash([4,6]);circle(t.x,t.y,25,null,'#606060',1.5);ctx.restore();
-      label(tr('canvas.respawning'),t.x,t.y+60,13,'#a4a4a4','center');return;
+      label(tr('canvas.respawning'),t.x,t.y+60,worldText(13),'#a4a4a4','center');return;
     }
     ctx.save();ctx.translate(x,y);ctx.scale(1, .45);circle(0,63,30,'#000000');ctx.restore();
     ctx.save();ctx.translate(x,y);
@@ -393,7 +400,7 @@
       round(x-36,y-50,72,5,2,'#333333');
       round(x-36,y-50,72*t.hp/100,5,2,'#ffad60');
     }else for(let i=0;i<5;i++)round(x-29+i*12,y-47,9,3,1,i<t.hp/20?'#ffad60':'#333333');
-    label(tr('canvas.target', {name:String.fromCharCode(65+t.i)}),t.x,t.y+67,13,'#a4a4a4','center');
+    label(tr('canvas.target', {name:String.fromCharCode(65+t.i)}),t.x,t.y+67,worldText(13),'#a4a4a4','center');
   }
   function drawPlayer(){
     const x=player.x,y=player.y;
@@ -422,11 +429,11 @@
       ctx.beginPath();ctx.arc(0,0,145,-.6,.12);ctx.strokeStyle='#bcf5ff';ctx.lineWidth=12*(1-t)+3;ctx.stroke();
       ctx.beginPath();ctx.arc(0,0,128,-.8,0);ctx.strokeStyle='#28bbff';ctx.lineWidth=3;ctx.stroke();ctx.restore();
     }
-    if(!shots&&!auto&&!comparisonScene){label(tr('canvas.you'),x,y+61,13,'#c6c6c6','center',500);}
+    if(!shots&&!auto&&!comparisonScene){label(tr('canvas.you'),x,y+61,worldText(13),'#c6c6c6','center',500);}
   }
   function draw(){
     if(disposed)return;
-    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#000000';ctx.fillRect(0,0,cssW,cssH);
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#070707';ctx.fillRect(0,0,cssW,cssH);
     ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.scale,view.scale);
     if(zoom>0&&enabled('zoom')){const cy=comparisonScene?385:H/2;ctx.translate(W/2,cy);ctx.scale(1+zoom,1+zoom);ctx.translate(-W/2,-cy);}
     if(shake>0&&enabled('shake'))ctx.translate(Math.sin(realTime*139)*shake,Math.cos(realTime*113)*shake*.7);
@@ -485,23 +492,32 @@
       }
     }
     if(comparisonScene)return;
-    // HUD is outside the shaken and zoomed scene so controls and statistics remain stable.
-    ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.scale,view.scale);
-    line(36,83,W-36,83,'rgba(255,255,255,.11)');label(tr('canvas.practice'),38,44,20,'#ffffff','left',500);
-    label(tr('canvas.damage'),W-38,42,14,'#a4a4a4','right',400,true);
-    label(String(hits).padStart(3,'0'),40,H-30,30,'#ffffff','left',500,true);label(tr('canvas.hits'),108,H-27,14,'#a4a4a4');
-    label(tr('canvas.destroyed', {count:destroyed}),W-40,H-27,14,'#a4a4a4','right',400,true);
-    if(combo>1){label(tr('canvas.combo', {count:combo}),W/2,H-30,21,'#ffad63','center',500,true);}
-    if(!shots&&!auto&&!paused){round(290,137,520,44,4,'#101010','rgba(255,255,255,.22)');label(tr('canvas.hint'),550,159,16,'#b9b9b9','center');}
-    if(auto){round(W/2-57,42,114,25,2,'#101010','rgba(255,255,255,.11)');label(tr('canvas.auto'),W/2,55,12,'#b9b9b9','center');}
-    if(paused){ctx.fillStyle='rgba(0,0,0,.76)';ctx.fillRect(0,0,W,H);label(tr('canvas.paused'),W/2,H/2-18,40,'#ffffff','center',400);label(tr('canvas.resume'),W/2,H/2+33,17,'#a4a4a4','center');}
-    ctx.restore();
+    // HUD is drawn in screen pixels, outside the shaken and zoomed scene, so it stays readable at every size.
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const pad=cssW<600?12:20, top=pad+12, count=String(hits).padStart(3,'0');
+    const textWidth=(text,size)=>ctx.measureText?.(text)?.width??text.length*size*.6;
+    label(count,pad,top,cssW<600?20:24,'#ffffff','left',500,true);
+    label(tr('canvas.hits'),pad+textWidth(count,cssW<600?20:24)+8,top+1,13,'#a4a4a4');
+    label(tr('canvas.destroyed', {count:destroyed}),cssW-pad,top+1,13,'#a4a4a4','right',400,true);
+    if(combo>1)label(tr('canvas.combo', {count:combo}),cssW/2,cssH-pad-12,16,'#ffad63','center',500,true);
+    const badge=(text,color)=>{
+      label(text,-9999,-9999,13,color);const w=textWidth(text,13)+32;
+      round(cssW/2-w/2,top+20,w,32,6,'#101010','rgba(255,255,255,.22)');label(text,cssW/2,top+36,13,color,'center');
+    };
+    // Narrow screens show the same guidance below the canvas instead.
+    if(!shots&&!auto&&!paused&&cssW>=600)badge(tr('canvas.hint'),'#b9b9b9');
+    if(auto&&!paused)badge(tr('canvas.auto'),'#b9b9b9');
+    if(paused){
+      ctx.fillStyle='rgba(0,0,0,.76)';ctx.fillRect(0,0,cssW,cssH);
+      label(tr('canvas.paused'),cssW/2,cssH/2-13,20,'#ffffff','center',500);
+      label(tr('canvas.resume'),cssW/2,cssH/2+16,13,'#a4a4a4','center');
+    }
   }
   function resize(){
     if(disposed)return;
     const r=canvas.getBoundingClientRect();cssW=r.width;cssH=r.height;dpr=Math.min(window.devicePixelRatio||1,2);
     canvas.width=Math.max(1,Math.round(cssW*dpr));canvas.height=Math.max(1,Math.round(cssH*dpr));
-    const frame=experience?{x:285,y:220,w:530,h:330}:comparisonScene?{x:250,y:205,w:600,h:360}:{x:0,y:0,w:W,h:H};
+    const frame=experience?{x:285,y:220,w:530,h:330}:comparisonScene?{x:250,y:205,w:600,h:360}:{x:24,y:90,w:W-48,h:H-140};
     view.scale=Math.min(cssW/frame.w,cssH/frame.h);
     view.x=(cssW-frame.w*view.scale)/2-frame.x*view.scale;
     view.y=(cssH-frame.h*view.scale)/2-frame.y*view.scale;draw();
