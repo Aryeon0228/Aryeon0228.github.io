@@ -85,7 +85,7 @@
     "deck.alloff": ["덱 비우기", "Clear deck"],
 
     "deck.active": ["사용 중인 카드", "Cards in this deck"],
-    "fan.help": ["+ 또는 드래그로 덱에 넣기", "Press + or drag into the deck"],
+    "fan.help": ["옆으로 밀거나 마우스를 올려 고르기 · 위로 끌거나 +로 덱에 넣기", "Swipe or hover to browse · drag up or press + to add"],
     "fan.previous": ["이전 카드", "Previous card"],
     "fan.next": ["다음 카드", "Next card"],
     "fan.select": ["{name} 살펴보기 · 방향키로 다른 카드 보기", "Browse {name} · use arrow keys for other cards"],
