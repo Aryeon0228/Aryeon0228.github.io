@@ -103,7 +103,8 @@
     button.addEventListener('click',()=>browseFan(direction));
   }
   fanCount.setAttribute('role','status');fanCount.setAttribute('aria-live','polite');
-  fanNav.append(fanPrevious,fanCount,fanNext);
+  // Browsing is by swipe, drag, hover and keyboard; only the position counter remains below the hand.
+  fanNav.append(fanCount);
   zones.library.zone.insertBefore(fanHelp,fan);zones.library.zone.append(fanNav);
   const categories=choices('category',['all',...Object.keys(presets.categories)],key=>{
     if(filters[model.active]===key)return;
@@ -143,6 +144,9 @@
     for(const button of categories.children)button.setAttribute('aria-pressed',String(button.dataset.category===filter));
     zones.library.empty.hidden=ids.length>0;
     zones.library.empty.textContent=t(filter==='all'?'deck.full':'category.empty');
+    const sample=zones.active.list.querySelector('.effect-tile');
+    const cardWidth=sample?Math.round(sample.getBoundingClientRect().width):(matchMedia('(pointer:coarse)').matches?150:124);
+    if(cardWidth)fan.style.setProperty('--card-w',cardWidth+'px');
     const compact=fan.clientWidth<460,reach=compact?2:3;
     const spread=compact?Math.max(8,Math.min(22,(fan.clientWidth-136)/4)):Math.min(28,(fan.clientWidth-156)/6);
     tiles.forEach(tile=>{
@@ -167,12 +171,47 @@
         tile.style.setProperty('--fan-depth',String(10-distance));
       }
     });
+    const front=fan.querySelector('.fan-selected');
+    if(front&&front.offsetHeight)fan.style.height=(front.offsetHeight+72)+'px';
+    fan.querySelectorAll('.fan-peek').forEach(tile=>{if(tile.classList.contains('fan-away')||tile.hidden)tile.classList.remove('fan-peek');});
     fan.hidden=!ids.length;fanHelp.hidden=!ids.length;fanNav.hidden=ids.length<2;
     fanPrevious.disabled=fanNext.disabled=ids.length<2;
     fanPrevious.setAttribute('aria-label',t('fan.previous'));fanNext.setAttribute('aria-label',t('fan.next'));
     fanCount.textContent=ids.length?`${selected+1} / ${ids.length}`:'';
     fanCount.setAttribute('aria-label',t('fan.position',{index:selected+1,total:ids.length,name:ids.length?t('effect.'+ids[selected]):''}));
     zones.library.zone.classList.toggle('fan-reduced',!motionAllowed());
+  }
+  // Mouse hover lifts the card nearest the pointer in place; the hand does not re-sort under the pointer.
+  function peekAt(x){
+    const box=fan.getBoundingClientRect(),center=box.left+box.width/2;
+    let best=null,bestDistance=Infinity;
+    for(const tile of fan.children){
+      if(!tile.classList?.contains('effect-tile')||tile.hidden||tile.classList.contains('fan-away'))continue;
+      const distance=Math.abs(x-(center+parseFloat(tile.style.getPropertyValue('--fan-x')||0)));
+      if(distance<bestDistance){best=tile;bestDistance=distance;}
+    }
+    fan.querySelectorAll('.fan-peek').forEach(tile=>{if(tile!==best)tile.classList.remove('fan-peek');});
+    best?.classList.add('fan-peek');
+  }
+  fan.addEventListener('pointermove',event=>{if(event.pointerType==='mouse'&&!drag)peekAt(event.clientX);});
+  fan.addEventListener('pointerleave',()=>fan.querySelectorAll('.fan-peek').forEach(tile=>tile.classList.remove('fan-peek')));
+  // Sideways trackpad or wheel scrolling browses the hand; vertical scrolling still moves the page.
+  let wheelTravel=0;
+  fan.addEventListener('wheel',event=>{
+    if(Math.abs(event.deltaX)<=Math.abs(event.deltaY))return;
+    event.preventDefault();wheelTravel+=event.deltaX;
+    while(Math.abs(wheelTravel)>=48){browseFan(Math.sign(wheelTravel));wheelTravel-=Math.sign(wheelTravel)*48;}
+  },{passive:false});
+  // A drag that starts between cards also browses.
+  fan.addEventListener('pointerdown',event=>{
+    if(event.button!==0||drag||event.target.closest('.card-grip,button,summary,input,label,.card-details'))return;
+    drag={swipeOnly:true,x:event.clientX,y:event.clientY,px:event.clientX,py:event.clientY,grip:fan,pointer:event.pointerId,tile:null,started:false};
+  });
+  const swipeStep=()=>matchMedia('(pointer:coarse)').matches?36:44;
+  function scrubFan(start,dx){
+    const ids=libraryIds();if(!ids.length)return;
+    const index=((start-Math.round(dx/swipeStep()))%ids.length+ids.length)%ids.length;
+    if(ids[index]!==fanSelection[model.active])selectFan(ids[index]);
   }
   // Spread the hand when the collection first enters view, rather than offscreen at page load.
   const fanObserver=new IntersectionObserver(entries=>{
@@ -215,13 +254,21 @@
   document.addEventListener('pointermove',event=>{
     if(!drag||drag.pointer!==event.pointerId)return;
     drag.px=event.clientX;drag.py=event.clientY;
+    if(drag.swipe){scrubFan(drag.start,drag.px-drag.x);event.preventDefault();return;}
     if(!drag.started&&Math.hypot(drag.px-drag.x,drag.py-drag.y)>7){
+      const inHand=drag.swipeOnly||fan.contains(drag.tile);
+      if(inHand&&(drag.swipeOnly||Math.abs(drag.px-drag.x)>Math.abs(drag.py-drag.y))){
+        drag.swipe=true;suppressClick=true;drag.start=Math.max(0,libraryIds().indexOf(fanSelection[model.active]));
+        if(!drag.grip.hasPointerCapture?.(drag.pointer))drag.grip.setPointerCapture?.(drag.pointer);
+        fan.classList.add('is-swiping');event.preventDefault();return;
+      }
+      if(drag.swipeOnly)return;
       drag.started=true;suppressClick=true;drag.ghost=drag.tile.cloneNode(true);drag.ghost.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));drag.ghost.removeAttribute('id');drag.ghost.classList.remove('fan-away','fan-selected');drag.ghost.classList.add('drag-ghost');drag.ghost.setAttribute('aria-hidden','true');drag.ghost.inert=true;document.body.append(drag.ghost);drag.tile.classList.add('is-dragging');paintDrag();
     }
     if(drag.started)event.preventDefault();
   },{passive:false});
   function endDrag(cancel=false){
-    if(!drag)return;const current=drag;drag=null;
+    if(!drag)return;const current=drag;drag=null;fan.classList.remove('is-swiping');
     if(current.started){
       cancelAnimationFrame(current.frame);const dragRect=current.ghost.getBoundingClientRect();current.ghost.remove();current.tile.classList.remove('is-dragging');
       if(!cancel){const target=dragTarget(current.px,current.py),before=document.elementFromPoint(current.px,current.py)?.closest('[data-effect]')?.dataset.effect;
@@ -229,7 +276,7 @@
       }
       Object.values(zones).forEach(({zone})=>zone.classList.remove('drop-ready'));current.grip.focus({preventScroll:true});
     }
-    if(current.grip.hasPointerCapture(current.pointer))current.grip.releasePointerCapture(current.pointer);
+    if(current.grip.hasPointerCapture?.(current.pointer))current.grip.releasePointerCapture(current.pointer);
     setTimeout(()=>{suppressClick=false;},0);
   }
   document.addEventListener('pointerup',event=>{if(drag?.pointer===event.pointerId)endDrag();});document.addEventListener('pointercancel',event=>{if(drag?.pointer===event.pointerId)endDrag(true);});
@@ -315,10 +362,12 @@
     if(clone)animateMove(tile,from,clone,previous);
     notify(t('deck.moved',{name:t('effect.'+id),place:t(on?'deck.active':'deck.library')}));
   }
+  // Korean units attach to the number (64개, 0.6초); Latin units keep a space.
+  const withUnit=(n,unit)=>/^[가-힣]/.test(unit)?n+unit:n+' '+unit;
   function amount(id,n) {
-    if(id==='wreck')return n+' '+t('unit.seconds');
+    if(id==='wreck')return withUnit(n,t('unit.seconds'));
     if(['hitstop','hitstun','flash','muzzle'].includes(id)) return n+' ms';
-    if(['particles','defeatburst','dust','oil'].includes(id)) return n+' '+t('unit.count');
+    if(['particles','defeatburst','dust','oil'].includes(id)) return withUnit(n,t('unit.count'));
     if(['zoom','squash','shotsound','hitsound','breaksound','lighting','screenflash','variation','slowmo'].includes(id)) return n+'%';
     return t('unit.amount')+' '+n;
   }
@@ -365,6 +414,21 @@
       });
     });
   });
+  // Level pictograms: strength = rising bars, duration = line length, count = number of dots.
+  function levelIcon(kind,index){
+    const on='currentColor', off='currentColor" opacity=".28';
+    let body='';
+    if(kind==='duration'){
+      body=`<rect x="2" y="9" width="16" height="2" rx="1" fill="${off}"/><rect x="2" y="8" width="${[5,10,16][index]}" height="4" rx="2" fill="${on}"/>`;
+    }else if(kind==='count'){
+      const dots=[[10,10],[5,10],[15,10],[7.5,5.5],[12.5,5.5],[7.5,14.5],[12.5,14.5]];
+      const shown=[1,3,7][index];
+      body=dots.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="1.9" fill="${i<shown?on:off}"/>`).join('');
+    }else{
+      body=[[3,12,4],[8,8,8],[13,4,12]].map(([x,y,h],i)=>`<rect x="${x}" y="${y}" width="4" height="${h}" rx="1" fill="${i<=index?on:off}"/>`).join('');
+    }
+    return `<svg viewBox="0 0 20 20" aria-hidden="true">${body}</svg>`;
+  }
   function sync(state) {
     if (!state || applying) return;
     if (state.effects) {
@@ -380,7 +444,9 @@
           group.setAttribute('aria-label',t('level.'+kind+'.label',{name:t('effect.'+id)}));
           [...group.children].forEach((button,index)=>{
             const selected=effect.value===presets.levels[id][index];
-            button.textContent=t('level.'+kind+'.'+index);
+            const label=t('level.'+kind+'.'+index);
+            if(button.dataset.icon!==kind){button.innerHTML=levelIcon(kind,index);button.dataset.icon=kind;}
+            button.setAttribute('aria-label',label);button.title=label;
             button.setAttribute('aria-checked',String(selected));button.disabled=!effect.on;
             button.tabIndex=selected&&effect.on?0:-1;
           });
