@@ -330,8 +330,9 @@ html[lang=en] .effect-name{overflow-wrap:anywhere}
 .card-fan>.effect-tile[hidden] { display:none; }
 .card-fan:not([hidden]) { overflow-anchor:none; }
 @media (prefers-reduced-motion:no-preference) {
-  .deck-zone:not(.fan-reduced) .card-fan.dealing>.effect-tile:not(.fan-away) {
+  .deck-zone:not(.fan-reduced) .card-fan.dealing>.effect-tile.fan-enter:not(.fan-away) {
     animation:deal-cards 360ms cubic-bezier(.2,.75,.2,1) var(--fan-delay) backwards;
+    transition:none;
   }
   @keyframes deal-cards {
     from { transform:translate(0,16px) rotate(0); opacity:.15; }

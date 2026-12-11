@@ -111,16 +111,29 @@
     filters[model.active]=key;
     fanSelection[model.active]=null;
     fan.querySelectorAll('details[open]').forEach(el=>el.open=false);
+    // Only cards that were not already on screen are dealt in. Cards shared by both filters
+    // glide to their new place; restarting the deal on them made them snap back and jerk.
+    const shown=tile=>!tile.hidden&&!tile.classList.contains('fan-away');
+    const before=new Set(tiles.filter(shown));
+    fan.classList.remove('dealing');
+    tiles.forEach(tile=>tile.classList.remove('fan-enter'));
     layoutFan();
     if(motionAllowed() && !fan.hidden){
-      fan.classList.remove('dealing');
-      void fan.offsetWidth;
-      fan.classList.add('dealing');
+      const entering=tiles.filter(tile=>tile.parentElement===fan&&shown(tile)&&!before.has(tile));
+      if(entering.length){
+        entering.forEach(tile=>tile.classList.add('fan-enter'));
+        void fan.offsetWidth;
+        fan.classList.add('dealing');
+      }
     }
   });
-  fan.addEventListener('animationend',event=>{
-    if(event.animationName==='deal-cards' && !fan.getAnimations({subtree:true}).some(a=>a.animationName==='deal-cards'))fan.classList.remove('dealing');
-  });
+  const dealt=event=>{
+    if(event.animationName!=='deal-cards')return;
+    event.target.classList.remove('fan-enter');
+    if(!fan.querySelector('.fan-enter'))fan.classList.remove('dealing');
+  };
+  fan.addEventListener('animationend',dealt);
+  fan.addEventListener('animationcancel',dealt);
   fanHelp.before(categories);
   const matchesFilter=id=>filters[model.active]==='all'||categoryOf[id]===filters[model.active];
   const libraryIds=()=>deck().order.filter(id=>!deck().effects[id].on && matchesFilter(id));
