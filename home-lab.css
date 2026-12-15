@@ -1,4 +1,3 @@
-/* One continuous Lab collection, with Prompt Coach featured first. */
 /* Keep navigation above the planet hit area without covering the draggable scene. */
 .hero-inner { z-index: auto; }
 .hero-mark, .hero-name, .hero-role { position: relative; z-index: 2; }
