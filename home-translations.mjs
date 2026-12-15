@@ -1,7 +1,6 @@
 // Korean remains the source copy; English changes only Korean text and labels.
 export const english = {
-  "저녁을 싣고 오는 기차": "The Train That Brings the Evening",
-  "인터랙티브 3D 디오라마": "Interactive 3D diorama",
+  "<저녁을 싣고 오는 기차>": "<The Train That Brings the Evening>",
   "저녁을 싣고 오는 기차 열기 (새 탭)": "Open The Train That Brings the Evening in a new tab",
   "분식집과 바다슈퍼 사이로 기차가 지나가고 젖은 비탈길에 차창 불빛이 비친다.": "A train passes between a snack bar and a corner shop. Its windows reflect on the wet street.",
   "비 갠 골목 끝, 기차가 바다를 가립니다.": "A passing train briefly hides the sea.",

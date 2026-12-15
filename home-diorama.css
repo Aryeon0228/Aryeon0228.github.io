@@ -1,15 +1,13 @@
 /* Finished interactive examples have their own Lab section. The live stage stays flat. */
 #lab .diorama-card{grid-column:1 / -1;display:grid;grid-template-columns:1fr;gap:24px}
 #lab .diorama-card>.work-card-top{margin-bottom:0}
-#lab .diorama-card>.diorama-title{grid-column:1 / -1;display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 16px}
-.diorama-title span{color:var(--g2);font:400 13px/1.5 var(--f-lat)}
+#lab .diorama-card>.diorama-title{grid-column:1 / -1;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px}
+.diorama-title span{color:var(--lab-copy);font:400 16px/1.5 var(--f-lat);letter-spacing:normal}
 .diorama-card .game-preview.diorama-stage{aspect-ratio:16 / 9;margin:0}
 .diorama-stage img{object-fit:cover}
 .diorama-body{display:flex;flex-direction:column;min-width:0;container-type:inline-size}
 #lab .diorama-body .content-actions{margin-top:auto}
 #lab .diorama-body .sim-features{color:var(--lab-copy);font:400 14px/1.75 var(--f-ko);gap:6px;margin-top:16px}
-#lab .diorama-body .work-description>p{color:var(--lab-copy)}
-#lab .diorama-body .work-description>.diorama-tech{margin-top:16px;color:var(--g2);font-size:13px}
 /* COPY_GUIDELINES: where both sentences fit a line each, break between them (two lines either
    way); on narrower columns the first would wrap too, so they flow as normal text */
 @container (min-width:250px){.diorama-body .copy-sentence{display:inline-block}}
@@ -59,7 +57,7 @@ html[data-theme="day"] .diorama-controls button:hover,html[data-theme="day"] .di
 /* The featured projects share one frame above the other Labs. */
 .lab-feature-group{margin-bottom:48px;border:1px solid var(--ln2);background:var(--k1)}
 .lab-feature-group .lab-feature{margin:0;border:0;background:transparent}
-#lab .lab-feature-group .diorama-card{margin:0;padding:32px;border:0;background:transparent}
+#lab .lab-feature-group .diorama-card{margin:0;padding:32px;row-gap:var(--feature-gap);border:0;background:transparent}
 #lab .lab-feature-group > article + article{border-top:1px solid var(--ln2)}
 @media(max-width:760px){#lab .lab-feature-group .diorama-card{padding:24px}}
 @media(max-width:600px){#lab .lab-feature-group .diorama-card{padding:20px}}
@@ -67,16 +65,18 @@ html[data-theme="day"] .diorama-controls button:hover,html[data-theme="day"] .di
 /* The train opens in its own tab. Show only the poster on the portfolio. */
 #lab #prompt-lab .content-actions{justify-content:space-between}
 #lab #prompt-lab .content-actions .lab-launch{flex:initial}
-#lab .crossing-card .diorama-title{font-family:var(--f-ko);font-weight:500;word-break:keep-all}
 #lab .crossing-card .diorama-stage{display:block;width:100%;align-self:center}
 #lab .crossing-card .diorama-stage>img{filter:none;opacity:1}
 #lab .crossing-card .diorama-stage:focus-visible{outline:2px solid var(--w);outline-offset:4px}
-#lab .crossing-card .work-description{margin-top:0;word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty}
-#lab .crossing-card .work-description .crossing-instructions{margin-top:16px;color:var(--lab-copy);font-size:14px;line-height:1.75}
+#lab .crossing-card .work-description{margin-top:0;word-break:keep-all;overflow-wrap:anywhere}
+#lab .crossing-card .work-description .crossing-instructions{margin-top:12px}
 #lab .crossing-card .diorama-body .content-actions .lab-launch{flex:initial}
 #lab .crossing-card .diorama-body .content-actions{justify-content:space-between}
+@container (max-width:270px){
+  #lab .crossing-card:lang(en) .content-actions{flex-direction:column;gap:0}
+  #lab .crossing-card:lang(en) .lab-secondary-link{justify-content:space-between}
+}
 @media (max-width:600px){
-  #lab .lab-feature-group .crossing-card{gap:16px}
   #lab #prompt-lab .content-actions{flex-direction:column;align-items:stretch;gap:0}
   #lab #prompt-lab .lab-secondary-link{justify-content:space-between}
 }
