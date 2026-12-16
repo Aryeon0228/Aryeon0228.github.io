@@ -252,7 +252,8 @@
         line-height: 1.65;
         color: #cccddd;
       }
-      #setupSteps h3:not(:first-child) {
+      #setupSteps h3:not(:first-child),
+      #driverHelp {
         margin-top: 17px;
       }
       #webglHelp {
@@ -314,7 +315,8 @@
         #setupSteps {
           padding: 14px 0 17px;
         }
-        #setupSteps h3:not(:first-child) {
+        #setupSteps h3:not(:first-child),
+        #driverHelp {
           margin-top: 12px;
         }
         #retryActions {
@@ -1868,7 +1870,7 @@
         <div id="harborSky" aria-hidden="true"></div>
         <header>
           <h2 id="recoveryTitle" tabindex="-1">포구를 열지 못했어요</h2>
-          <p id="reason" role="status">아래 두 가지를 확인한 뒤 다시 열어 주세요.</p>
+          <p id="reason" role="status">아래 안내를 확인한 뒤 다시 열어 주세요.</p>
           <div id="retryActions">
             <a id="retry" href="?lite">가벼운 화질로 열기</a>
             <button id="stopRetry" hidden>자동 전환 취소</button>
@@ -1892,6 +1894,13 @@
             새 탭에서 정육면체가 돌아가는지 확인해 주세요. 앱에서 링크를 열었다면 기기의 기본 브라우저로도
             시도해 보세요.
           </p>
+          <div id="driverHelp" hidden>
+            <h3>그래픽 드라이버 업데이트</h3>
+            <p>
+              컴퓨터의 그래픽 드라이버가 오래되면 3D 화면이 열리지 않을 수 있어요. 최신 버전으로 업데이트한 뒤
+              다시 열어 보세요.
+            </p>
+          </div>
           <h3>컴퓨터에서 Chrome 그래픽 가속 켜기</h3>
           <p>
             아래 주소를 Chrome 주소창에 붙여넣고 Enter를 누르세요. ‘가능한 경우 그래픽 가속 사용’을 켠 뒤
@@ -2812,7 +2821,7 @@
           if (/disabled|blocked|blocklist|policy/i.test(message)) refused = '사용 제한'
           else if (/memory|allocation failed/i.test(message)) refused = '메모리 할당 실패'
         })
-        function failed(title, detail = '') {
+        function failed(title, { graphics = false, detail = '' } = {}) {
           if (error.dataset.shown) return
           clearTimeout(timer)
           if (guide.open) guide.close()
@@ -2821,8 +2830,9 @@
           error.dataset.shown = '1'
           $('harborSky').style.backgroundImage = 'url("' + photos.bay + '")'
           $('recoveryTitle').textContent = title
+          $('driverHelp').hidden = !graphics
           $('caseCode').textContent = [
-            'v0.38.2',
+            'v0.38.3',
             lite ? '가벼운 화질' : '일반 화질',
             phases[c.dataset.boot] || '페이지 준비',
             detail,
@@ -2850,7 +2860,7 @@
           if (started || lost) return
           const message = String(cause?.message || '')
           if (/WebGL context/i.test(message) || c.dataset.boot === 'context')
-            failed('WebGL 2를 시작하지 못했어요', refused)
+            failed('WebGL 2를 시작하지 못했어요', { graphics: true, detail: refused })
           else if (cause?.name === 'EncodingError' || /mask size|GI atlas/.test(message))
             failed('마을 이미지를 읽지 못했어요')
           else failed('포구를 열지 못했어요')
@@ -2860,7 +2870,7 @@
         window.addEventListener('unhandledrejection', (e) => startupError(e.reason))
         c.addEventListener('webglcontextlost', () => {
           lost = true
-          failed('그래픽 연결이 끊겼어요')
+          failed('그래픽 연결이 끊겼어요', { graphics: true })
         })
         c.addEventListener('webglcontextrestored', () => {
           lost = false
