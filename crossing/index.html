@@ -542,14 +542,11 @@
       }
       #walk button,
       #walk input,
-      #walk nav,
-      #walk .glass,
-      #walk .sheet {
+      #walk .glass {
         pointer-events: auto;
       }
       .corner,
       #transport,
-      #switcher,
       #visit {
         position: fixed;
         display: flex;
@@ -566,7 +563,6 @@
         bottom: var(--bottom);
       }
       #guideToggle,
-      #albumToggle,
       #back {
         min-height: 44px;
         padding: 0 17px;
@@ -574,7 +570,6 @@
         gap: 9px;
       }
       #guideToggle svg,
-      #albumToggle svg,
       #back svg {
         color: var(--peach);
       }
@@ -590,7 +585,6 @@
         height: 19px;
       }
       #transport,
-      #switcher,
       #visit {
         left: 50%;
         transform: translateX(-50%);
@@ -733,34 +727,10 @@
       body[data-idle]:not([data-mode]) :is(.corner, #speaker, #visit):not(:hover, :focus-within) {
         opacity: 0.45;
       }
-      #switcher,
       #visit {
         top: var(--top);
         gap: 3px;
         padding: 4px;
-      }
-      #switcher button {
-        height: 38px;
-        font-weight: 620;
-        border-radius: 22px;
-        padding: 0 16px;
-        color: #e5e6ee;
-      }
-      #switcher button svg {
-        width: 17px;
-        height: 17px;
-        color: #fabf92;
-      }
-      #switcher button[aria-pressed='true'] {
-        background: #ffdfb6;
-        color: #302537;
-      }
-      #switcher button[aria-pressed='true'] svg {
-        color: #905439;
-      }
-      #switcher #exit {
-        padding: 0;
-        width: 38px;
       }
       #dots .hit {
         position: absolute;
@@ -780,9 +750,6 @@
       }
       #walk .mark.lit svg {
         color: #864626;
-      }
-      #photos .shot:focus-visible {
-        outline-offset: -3px;
       }
       body[data-idle][data-moving]:not([data-mode]) :is(.corner, #speaker, #visit):not(:focus-within) {
         opacity: 0;
@@ -861,21 +828,6 @@
       .mark:hover svg {
         color: #854831;
       }
-      #trailTip {
-        position: absolute;
-        left: 50%;
-        transform: translateX(-50%);
-        bottom: calc(var(--bottom) + 9px);
-        width: max-content;
-        font-size: 14px;
-        text-shadow:
-          0 1px 5px #000,
-          0 1px 13px #081422;
-        font-weight: 600;
-      }
-      #trailTip kbd {
-        margin-left: 14px;
-      }
       kbd {
         display: inline-block;
         min-width: 22px;
@@ -886,102 +838,6 @@
         border-radius: 5px;
         color: #ffe2c5;
         background: #0e152873;
-      }
-      .sheet {
-        position: absolute;
-        width: min(1245px, 94vw);
-        left: 50%;
-        transform: translateX(-50%);
-        bottom: calc(var(--bottom) + 62px);
-        padding: 0 16px 16px;
-        border-radius: 18px !important;
-        background: #101723ed;
-        box-shadow: 0 12px 55px #100c1c54;
-      }
-      #tabs {
-        display: flex;
-        max-width: 100%;
-        gap: 22px;
-        margin: 0 3px 12px;
-        border-bottom: 1px solid #9e9db23b;
-        overflow-x: auto;
-        scrollbar-width: none;
-      }
-      #tabs button {
-        color: #ccd0d9;
-        font-size: 14px;
-        font-weight: 600;
-        border-bottom: 2px solid transparent;
-        min-height: 48px;
-        padding: 6px 1px 3px;
-      }
-      #tabs button[aria-selected='true'] {
-        border-color: var(--peach);
-        color: var(--peach);
-      }
-      #photos {
-        display: grid;
-        /* The longest chapter has twelve photos. Keep each slot in place across chapters. */
-        grid-template-columns: repeat(12, minmax(0, 1fr));
-        margin-inline: 3px;
-        gap: 10px;
-        outline: none;
-      }
-      .shot {
-        min-width: 0;
-        position: relative;
-        display: flex;
-        aspect-ratio: 1.6;
-        overflow: hidden;
-        border-radius: 8px;
-        isolation: isolate;
-        border: 1px solid #ffe8d323;
-      }
-      .shot img {
-        flex: 1;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        transition: transform 0.28s;
-      }
-      .shot span {
-        position: absolute;
-        inset: auto 0 0;
-        padding: 24px 4px 9px 11px;
-        text-align: left;
-        background: linear-gradient(transparent, #0a10197a 40%, #0b121deb);
-        font-size: 14px;
-        font-weight: 600;
-        white-space: normal;
-        line-height: 1.2;
-        text-shadow: 0 1px 3px #080d19;
-      }
-      @media (min-width: 761px) and (min-height: 521px) {
-        .shot {
-          aspect-ratio: 1.3;
-        }
-      }
-      .shot:hover img,
-      .shot:focus-visible img {
-        transform: scale(1.055);
-      }
-      .shot[aria-current] {
-        border-color: var(--peach);
-        box-shadow: 0 0 0 1px var(--peach);
-      }
-      .shot[aria-current] span {
-        color: var(--peach);
-      }
-      .shot[aria-current]:after {
-        content: '';
-        position: absolute;
-        right: 8px;
-        top: 8px;
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: var(--peach);
-        box-shadow: 0 1px 4px #0006;
       }
       #guide {
         position: fixed;
@@ -1070,8 +926,7 @@
         #speaker:hover,
         #guide button:hover,
         #visit button:hover,
-        #guide a:hover,
-        #tabs button:hover {
+        #guide a:hover {
           border-color: #fff0c5aa;
           color: var(--peach);
         }
@@ -1095,43 +950,8 @@
           padding: 0;
         }
       }
-      @media (max-width: 430px),
-        (min-width: 761px) and (max-width: 880px),
-        (min-width: 611px) and (max-height: 520px) {
-        #dock #albumToggle {
-          width: 44px;
-          padding: 0;
-        }
-        #albumToggle span {
-          display: none;
-        }
-      }
-      @media (max-width: 354px), (min-width: 611px) and (max-width: 720px) and (max-height: 520px) {
-        #dock #back:not([hidden]) + #guideToggle {
-          width: 44px;
-          padding: 0;
-        }
-        #back:not([hidden]) + #guideToggle span {
-          display: none;
-        }
-      }
       @media (max-width: 1100px) {
-        #tabs {
-          gap: 16px;
-        }
-        #photos {
-          gap: 7px;
-        }
-        .shot span {
-          font-size: 12px;
-          padding-left: 6px;
-        }
-        .sheet {
-          padding-inline: 11px;
-          padding-bottom: 11px;
-        }
         #guideToggle,
-        #albumToggle,
         #back {
           font-size: 13px;
           padding-inline: 12px;
@@ -1166,28 +986,6 @@
         #rail {
           width: 132px;
         }
-        #switcher button {
-          padding: 0 11px;
-        }
-        #switcher #exit {
-          width: 37px;
-        }
-        #trailTip {
-          display: none;
-        }
-        #tabs {
-          margin-bottom: 6px;
-        }
-        #tabs button {
-          font-size: 13px;
-          min-height: 44px;
-        }
-        .sheet {
-          width: min(1110px, 100% - 2 * max(12px, env(safe-area-inset-left), env(safe-area-inset-right)));
-          max-height: calc(100% - 136px);
-          overflow-y: auto;
-          border-radius: 13px !important;
-        }
         .mark {
           font-size: 13px;
           min-width: 74px;
@@ -1205,16 +1003,6 @@
         #hint {
           display: none;
         }
-        #tabs button {
-          min-height: 36px;
-        }
-        #tabs {
-          margin-bottom: 3px;
-        }
-        #album {
-          padding-bottom: 4px;
-          bottom: calc(var(--bottom) + 49px);
-        }
         .mark {
           min-height: 36px;
           font-size: 12px;
@@ -1223,77 +1011,6 @@
       @media (max-height: 520px) and (max-width: 610px) {
         #transport {
           bottom: calc(var(--bottom) + 50px);
-        }
-      }
-      @media (max-width: 430px) {
-        #tabs {
-          justify-content: space-between;
-          gap: 5px;
-        }
-        #tabs button {
-          padding-inline: 0;
-          font-size: 12px;
-        }
-      }
-      @media (max-width: 364px) and (min-height: 500px) {
-        #tabs {
-          display: grid;
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-          gap: 0;
-        }
-        #tabs button {
-          min-height: 36px;
-        }
-      }
-      /* Twelve Korean captions need more space than a tablet grid offers. */
-      @media (max-width: 1100px), (max-height: 520px) {
-        #photos {
-          display: flex;
-          margin-inline: 0;
-          /* Reserve the same scrollbar height across all chapters. */
-          overflow-x: scroll;
-          overflow-y: hidden;
-          scroll-snap-type: x proximity;
-          scroll-padding-inline: 3px;
-          scrollbar-width: thin;
-          scrollbar-color: #e7bf9070 transparent;
-          gap: 8px;
-          padding: 3px;
-        }
-        #photos .shot {
-          flex: 0 0 calc((100% + 8px) / var(--slots, 2) - 8px);
-          scroll-snap-align: start;
-        }
-      }
-      /* In the scrolling strip, fill the row with whole photographs. */
-      @media (min-width: 440px) {
-        #photos {
-          --slots: 3;
-        }
-      }
-      @media (min-width: 560px) {
-        #photos {
-          --slots: 4;
-        }
-      }
-      @media (min-width: 680px) {
-        #photos {
-          --slots: 5;
-        }
-      }
-      @media (min-width: 800px) {
-        #photos {
-          --slots: 6;
-        }
-      }
-      @media (min-width: 920px) {
-        #photos {
-          --slots: 7;
-        }
-      }
-      @media (min-width: 1040px) {
-        #photos {
-          --slots: 8;
         }
       }
       #viewBar {
@@ -1375,60 +1092,61 @@
           top: calc(var(--top) + 52px);
         }
       }
-      /* Keep the shop in view. Its photographs sit on the other side of the street. */
+      /* Leave the counter, bench and centre of the crossing visible. */
       #stops {
         position: absolute;
-        top: 50%;
         right: var(--right);
-        transform: translateY(-50%);
-        width: clamp(340px, min(36vw, 57vh), 472px);
+        bottom: calc(var(--bottom) + 56px);
+        max-height: calc(100% - var(--top) - var(--bottom) - 56px);
+        width: 232px;
         max-width: calc(100% - var(--left) - var(--right));
-        max-height: calc(100% - 2 * max(var(--top), var(--bottom)) - 126px);
         display: flex;
         flex-direction: column;
-        padding: 0 14px 14px;
-        border-radius: 21px;
-        background: #101827eb;
-        box-shadow: 0 12px 44px #0d0f2240;
+        padding: 0 7px 7px;
+        border-radius: 17px;
+        background: #101928ca;
       }
       #stops:is([data-place='market'], [data-place='nap']) {
         left: var(--left);
         right: auto;
       }
-      #stops header,
-      #placeTitle {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
       #stops header {
         flex: none;
-        justify-content: space-between;
-        padding: 10px 3px 8px;
+        display: flex;
+        align-items: center;
+        margin: 0 8px 5px;
+        border-bottom: 1px solid var(--rule);
       }
       #placeTitle {
-        font-size: 18px;
+        font-size: 15px;
         font-weight: 680;
         margin: 0;
-        letter-spacing: -0.025em;
       }
-      #placeTitle svg {
-        width: 22px;
-        height: 22px;
+      #placeView {
+        min-height: 44px;
+        font-size: 13px;
+        padding-inline: 8px;
+        margin-left: 8px;
+        position: relative;
+      }
+      #placeView:before {
+        content: '';
+        position: absolute;
+        left: 0;
+        width: 1px;
+        height: 14px;
+        background: var(--rule);
+      }
+      #placeView[aria-current] {
         color: var(--peach);
+        font-weight: 650;
       }
       #allPlaces {
-        color: var(--peach);
-        padding: 0 8px 0 4px;
-        min-height: 38px;
-        border-radius: 14px;
-        gap: 3px;
+        margin-left: auto;
+        min-height: 44px;
         font-size: 13px;
-        font-weight: 600;
-      }
-      #allPlaces:hover,
-      #visit #placeBack:hover {
-        background: #ffe0b612;
+        gap: 2px;
+        color: var(--peach);
       }
       #allPlaces svg,
       #visit #placeBack svg {
@@ -1436,30 +1154,75 @@
         height: 16px;
       }
       #stopList {
+        --columns: 2;
         display: grid;
-        min-height: 0;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        /* Preserve the full photograph and caption when the list needs to scroll. */
+        grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
         grid-auto-rows: max-content;
-        align-content: start;
-        gap: 9px;
+        min-height: 0;
         overflow-y: auto;
         overscroll-behavior: contain;
         scrollbar-width: thin;
-        scrollbar-color: #ffdfbb70 transparent;
-        padding: 2px;
+        scrollbar-color: #ffdfbb80 transparent;
       }
-      #stopList .shot {
-        aspect-ratio: 1.48;
-        width: 100%;
+      #stopList button {
         min-height: 44px;
-        border-radius: 10px;
+        justify-content: flex-start;
+        text-align: left;
+        padding: 4px 8px;
+        white-space: normal;
+        font-size: 14px;
+        font-weight: 550;
+        line-height: 1.3;
+        border-radius: 9px;
+        outline-offset: -2px;
         touch-action: pan-y;
-        outline-offset: -3px;
       }
-      #stopList .shot span {
-        font-size: clamp(12px, 1vw, 14px);
-        padding: 22px 3px 8px 8px;
+      #stopList [aria-current] {
+        color: var(--peach);
+        background: #ffcf971c;
+        font-weight: 680;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        #stopList button {
+          min-height: 36px;
+        }
+        #stopList button:hover,
+        #visit #placeBack:hover {
+          background: #ffe0b621;
+        }
+        #placeView:hover,
+        #allPlaces:hover {
+          color: white;
+        }
+      }
+      @media (orientation: portrait) {
+        #stops {
+          top: var(--top);
+          bottom: auto;
+          max-height: min(42dvh, calc(100% - var(--top) - var(--bottom) - 56px));
+        }
+      }
+      @media (max-width: 760px), (max-height: 520px) {
+        #stops {
+          width: 212px;
+          padding-inline: 5px;
+        }
+        #stopList button {
+          font-size: 13px;
+          padding-inline: 7px;
+        }
+      }
+      @media (orientation: portrait) and (max-width: 760px) {
+        /* Keep the shop signs below the menu, with the full counter in view. */
+        #stops:not([data-place='nap']) {
+          width: 300px;
+        }
+        #stops:not([data-place='nap']) #stopList {
+          --columns: 3;
+        }
+        #stopList button {
+          padding-inline: 5px;
+        }
       }
       #visit #placeBack {
         width: auto;
@@ -1482,62 +1245,6 @@
         height: 13px;
         margin-inline: -3px -5px;
       }
-      @media (orientation: portrait), (max-width: 610px) {
-        #stops,
-        #stops:is([data-place='market'], [data-place='nap']) {
-          top: auto;
-          bottom: calc(var(--bottom) + 56px);
-          right: auto;
-          left: 50%;
-          transform: translateX(-50%);
-          width: min(520px, 100%);
-          max-height: min(50dvh, calc(100% - var(--bottom) - var(--top) - 115px));
-          padding: 0 9px 9px;
-          border-radius: 16px;
-        }
-        #stops header {
-          padding: 3px 3px 1px 5px;
-        }
-        #allPlaces {
-          min-height: 44px;
-        }
-        #placeTitle {
-          font-size: 16px;
-        }
-        #stopList {
-          gap: 6px;
-        }
-        #stopList .shot {
-          aspect-ratio: 1.63;
-        }
-        #stopList .shot span {
-          padding-left: 5px;
-          padding-bottom: 6px;
-        }
-      }
-      @media (max-height: 520px) {
-        #stops {
-          max-height: calc(100% - var(--bottom) - var(--top) - 106px);
-          padding: 0 8px 7px;
-        }
-        #stops header {
-          padding-block: 2px;
-        }
-        #stopList {
-          gap: 4px;
-        }
-        #stopList .shot {
-          aspect-ratio: 2.06;
-        }
-        #stopList .shot span {
-          padding: 16px 3px 5px 5px;
-        }
-      }
-      @media (max-height: 520px) and (min-width: 611px) {
-        #stops {
-          width: clamp(300px, 45vw, 316px);
-        }
-      }
       @media (max-width: 354px) {
         #visit button {
           width: 36px;
@@ -1558,12 +1265,6 @@
           scroll-behavior: auto !important;
           transform-origin: center;
         }
-        @media (min-width: 761px) and (min-height: 521px) {
-        }
-        .shot:hover img,
-        .shot:focus-visible img {
-          transform: none;
-        }
       }
     </style>
   </head>
@@ -1580,7 +1281,7 @@
           <circle cx="12" cy="12" r="9.5" />
           <path d="m16 8-2 6-6 2 2-6z" />
         </symbol>
-        <symbol id="i-album" viewBox="0 0 24 24">
+        <symbol id="i-still" viewBox="0 0 24 24">
           <rect x="5.5" y="3" width="16" height="15" rx="2.5" />
           <path d="M2 7v12a2 2 0 0 0 2 2h13M6 15l4-4 3 3 4-5 4 5" />
           <circle cx="11" cy="7.5" r="1.25" />
@@ -1591,11 +1292,8 @@
         </symbol>
         <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6" /></symbol>
         <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></symbol>
-        <symbol id="i-grid" viewBox="0 0 24 24">
-          <rect x="3" y="3" width="7" height="7" rx="1.6" />
-          <rect x="14" y="3" width="7" height="7" rx="1.6" />
-          <rect x="3" y="14" width="7" height="7" rx="1.6" />
-          <rect x="14" y="14" width="7" height="7" rx="1.6" />
+        <symbol id="i-list" viewBox="0 0 24 24">
+          <path d="M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11" />
         </symbol>
         <symbol id="i-orbit" viewBox="0 0 24 24">
           <circle cx="12" cy="10" r="6.5" />
@@ -1682,16 +1380,6 @@
         >
           <svg aria-hidden="true"><use href="#i-compass" /></svg><span>마을 산책</span>
         </button>
-        <button
-          id="albumToggle"
-          class="glass"
-          aria-expanded="false"
-          aria-controls="album"
-          aria-label="사진첩"
-          title="사진첩 (P)"
-        >
-          <svg aria-hidden="true"><use href="#i-album" /></svg><span>사진첩</span>
-        </button>
       </div>
       <button
         id="ask"
@@ -1704,7 +1392,7 @@
       </button>
       <div id="visit" class="glass" hidden>
         <button id="placeBack" aria-controls="stops" hidden>
-          <svg aria-hidden="true"><use href="#i-grid" /></svg><span></span>
+          <svg aria-hidden="true"><use href="#i-list" /></svg><span></span>
         </button>
         <button id="prev" aria-label="이전 장소">
           <svg><use href="#i-prev" /></svg>
@@ -1754,35 +1442,20 @@
           ><svg><use href="#i-moon" /></svg
         ></label>
       </div>
-      <div id="switcher" class="glass" hidden role="group" aria-label="마을 둘러보기">
-        <button id="mapMode" aria-pressed="true">
-          <svg aria-hidden="true"><use href="#i-compass" /></svg>마을 산책</button
-        ><button id="photoMode" aria-pressed="false">
-          <svg aria-hidden="true"><use href="#i-album" /></svg>사진첩</button
-        ><button id="exit" aria-label="닫기">
-          <svg><use href="#i-close" /></svg>
-        </button>
-      </div>
       <section id="prompts" aria-label="장면 속 산책길" hidden>
         <svg id="threads" aria-hidden="true"></svg>
         <div id="dots"></div>
         <div id="marks"></div>
-        <p id="trailTip">장소를 고르면 그곳의 사진이 펼쳐져요 <kbd>P</kbd> 사진첩</p>
       </section>
       <section id="stops" class="glass" aria-labelledby="placeTitle" hidden>
         <header>
-          <h2 id="placeTitle">
-            <svg aria-hidden="true"><use /></svg><span></span>
-          </h2>
+          <h2 id="placeTitle"></h2>
+          <button id="placeView"></button>
           <button id="allPlaces">
             <svg aria-hidden="true"><use href="#i-prev" /></svg>다른 장소
           </button>
         </header>
         <div id="stopList" role="group" aria-labelledby="placeTitle"></div>
-      </section>
-      <section id="album" class="glass sheet" aria-label="사진으로 둘러보기" hidden>
-        <nav id="tabs" role="tablist" aria-label="사진첩"></nav>
-        <div id="photos" role="tabpanel"></div>
       </section>
       <div id="notice" role="status"></div>
     </div>
@@ -1794,8 +1467,8 @@
       <h2 id="title">저녁을 싣고 오는 기차</h2>
       <p id="instruction"></p>
       <p>
-        마을 산책에서 장소를 고르고 사진을 눌러 가까이 가 보세요. 위쪽의 장소 이름을 누르면 그곳의 사진이 다시
-        펼쳐져요. 화살표로 옆 장면을 보고, 아래로 쓸면 골목으로 돌아와요.
+        마을 산책에서 장소를 고르고 보고 싶은 풍경의 이름을 누르세요. 위쪽의 장소 이름을 누르면 목록이 다시
+        열려요. 화살표로 옆 장면을 보고, 아래로 쓸면 골목으로 돌아와요.
       </p>
       <p>
         시점 조절을 누르고 화면을 끌거나 방향키로 돌려 보세요. 휠이나 두 손가락으로 확대할 수 있어요. 완료를
@@ -1817,10 +1490,6 @@
         <div>
           <dt>마을 산책</dt>
           <dd><kbd>M</kbd></dd>
-        </div>
-        <div>
-          <dt>사진첩 · 산책 전환</dt>
-          <dd><kbd>P</kbd></dd>
         </div>
         <div>
           <dt>한 단계 뒤로</dt>
@@ -1876,7 +1545,7 @@
             <button id="stopRetry" hidden>자동 전환 취소</button>
           </div>
           <button id="showStills" aria-haspopup="dialog">
-            <svg aria-hidden="true"><use href="#i-album" /></svg>사진으로 둘러보기
+            <svg aria-hidden="true"><use href="#i-still" /></svg>사진으로 둘러보기
           </button>
           <p id="caseCode"></p>
         </header>
@@ -1971,49 +1640,54 @@
           greenHull: '초록 배',
           lights: '어선 불빛',
         }
-        const routes = [
-          ['산책길', ['snack', 'garden', 'lookout', 'harbor', 'market', 'nap']],
-          [
-            '분식집',
-            [
-              'menuCounter',
-              'menuCards',
-              'menuPot',
-              'pot',
-              'clearSoup',
-              'redSauce',
-              'crisp',
-              'dishes',
-              'gimbap',
-              'stools',
-              'usedCup',
-              'gaura',
-            ],
-          ],
-          ['바다슈퍼', ['market', 'cold', 'nap', 'blueBench', 'citrus', 'yuzu', 'eastRoom', 'upstairs']],
-          ['두 집의 창', ['westRoom', 'westPair', 'westSky', 'westTrain', 'eastTrain', 'walk']],
-          [
-            '비 온 뒤',
-            [
-              'garden',
-              'westBloom',
-              'westLeaf',
-              'westSun',
-              'branch',
-              'eaves',
-              'blueBench',
-              'lamplight',
-              'puddle',
-            ],
-          ],
-          ['포구', ['lookout', 'lowSun', 'ridge', 'fishery', 'red', 'bay', 'harbor']],
-          ['어선', ['harbor', 'hull', 'greenHull', 'lights', 'lookout', 'street']],
-        ]
+        const destinations = ['snack', 'garden', 'lookout', 'harbor', 'market', 'nap']
         // The existing 46 photographs are embedded in the page. Use plain HTML
         // for this path so no graphics context or second request is required.
         const gallery = $('stillGallery')
         const photosOnly = location.search === '?photos'
-        const sequence = [...new Set(['street', ...routes.flatMap(([, ids]) => ids)])]
+        const sequence = [
+          'street',
+          ...destinations,
+          'menuCounter',
+          'menuCards',
+          'menuPot',
+          'pot',
+          'clearSoup',
+          'redSauce',
+          'crisp',
+          'dishes',
+          'gimbap',
+          'stools',
+          'usedCup',
+          'gaura',
+          'cold',
+          'blueBench',
+          'citrus',
+          'yuzu',
+          'eastRoom',
+          'upstairs',
+          'westRoom',
+          'westPair',
+          'westSky',
+          'westTrain',
+          'eastTrain',
+          'walk',
+          'westBloom',
+          'westLeaf',
+          'westSun',
+          'branch',
+          'eaves',
+          'lamplight',
+          'puddle',
+          'lowSun',
+          'ridge',
+          'fishery',
+          'red',
+          'bay',
+          'hull',
+          'greenHull',
+          'lights',
+        ]
         const choices = $('chooseStill')
         function showStill(index) {
           const n = (index + sequence.length) % sequence.length
@@ -2055,7 +1729,6 @@
           openStills()
           return
         }
-        // A place is a local walk, independent of the album's thematic chapters.
         // Shared views (the bench, cat and windows) remember where we arrived from.
         const stops = {
           snack: [
@@ -2124,12 +1797,10 @@
           mode = '',
           current = 'street',
           place = '',
-          group = 0,
           timer,
           started = false,
           first = true,
-          keyboard = false,
-          originGroup = 0
+          keyboard = false
         let time = { progress: 0, play: 0, direction: 1 }
         const key = (k) => window.dispatchEvent(new KeyboardEvent('keydown', { key: k }))
         const focusScene = () => c.focus({ preventScroll: true })
@@ -2197,18 +1868,13 @@
         }
         function sync() {
           current = active()
-          if (current !== 'street' && !routes[group][1].includes(current))
-            group = Math.max(
-              0,
-              routes.findIndex(([, ids]) => ids.includes(current)),
-            )
           if (!mode && place && !stops[place].includes(current)) place = ''
           const parent = $('placeBack')
           parent.hidden = !place
           if (place) {
             parent.querySelector('span').textContent = names[place]
-            parent.title = names[place] + ' 사진 목록 (Esc)'
-            parent.setAttribute('aria-label', names[place] + ' 사진 목록')
+            parent.title = names[place] + ' 풍경 목록 (Esc)'
+            parent.setAttribute('aria-label', names[place] + ' 풍경 목록')
           }
           $('where').textContent = place === current ? wideView[place] : names[current] || '건널목'
           $('ambient').textContent =
@@ -2229,45 +1895,33 @@
           wake()
         }
         function step(delta) {
-          const ids = place ? stops[place] : routes[group][1]
+          const ids = place
+            ? stops[place]
+            : destinations.includes(current)
+              ? destinations
+              : Object.values(stops).find((route) => route.includes(current)) || destinations
           const next = ids[(ids.indexOf(current) + ids.length + delta) % ids.length]
           goTo(next, !keyboard || next === 'street')
         }
-        function select(id) {
-          if (mode === 'B') place = ''
-          const chosenGroup = group
-          closeBrowse(false)
-          group = chosenGroup
-          goTo(id)
-        }
         function updateDock() {
-          for (const [id, entry, name, shortcut] of [
-            ['guideToggle', 'A', '마을 산책', 'M'],
-            ['albumToggle', 'B', '사진첩', 'P'],
-          ]) {
-            const b = $(id)
-            const open = mode === entry || (mode === 'C' && entry === 'A')
-            const label = open ? (entry === 'A' ? '산책 닫기' : '사진첩 닫기') : name
-            b.setAttribute('aria-expanded', String(open))
-            b.setAttribute('aria-label', label)
-            b.querySelector('span').textContent = label
-            b.title = label + ' (' + (open && mode !== 'C' ? 'Esc' : shortcut) + ')'
-          }
+          const toggle = $('guideToggle')
+          const label = mode ? '산책 닫기' : '마을 산책'
+          toggle.setAttribute('aria-expanded', String(!!mode))
+          toggle.setAttribute('aria-label', label)
+          toggle.querySelector('span').textContent = label
+          toggle.querySelector('use').setAttribute('href', mode ? '#i-close' : '#i-compass')
+          toggle.title = label + (mode === 'A' ? ' (Esc)' : ' (M)')
         }
         function leaveMap(restore) {
           if (mode !== 'A') return
-          if (restore) group = originGroup
           emit('evening-overview', restore ? 'restore' : 'discard')
           sync()
         }
         function closeBrowse(restore = true) {
-          // Several photos belong to two chapters. Cancelling a tab preview
-          // must keep the original neighbours, even when the camera is shared.
-          if (restore && mode === 'B') group = originGroup
           leaveMap(restore)
           mode = ''
           delete body.dataset.mode
-          $('switcher').hidden = $('prompts').hidden = $('stops').hidden = $('album').hidden = true
+          $('prompts').hidden = $('stops').hidden = true
           updateDock()
           $('transport').hidden = false
           sync()
@@ -2282,41 +1936,25 @@
           $('hint').hidden = true
           wake()
           if (mode === which) return
-          if (!mode) originGroup = group
           if (which === 'A') {
             if (mode === 'C') home()
             emit('evening-overview', 'open')
-            group = 0
-          } else if (which === 'C' && destination) {
+          } else if (destination) {
             // Commit the place once. Reopening its list from a close-up keeps
             // the camera and both clocks exactly where the visitor left them.
             leaveMap(false)
             place = destination
             goTo(place, false)
-          } else leaveMap(true)
+          }
           body.dataset.mode = mode = which
           sync()
           $('transport').hidden = $('visit').hidden = $('back').hidden = true
-          $('switcher').hidden = false
           updateDock()
-          $('mapMode').setAttribute('aria-pressed', String(mode !== 'B'))
-          $('photoMode').setAttribute('aria-pressed', String(mode === 'B'))
           $('prompts').hidden = mode !== 'A'
-          $('album').hidden = mode !== 'B'
           $('stops').hidden = mode !== 'C'
-          if (mode === 'C') {
-            listStops(!destination)
-            return
-          }
-          if (mode === 'A') locate()
-          else {
-            tab(group)
-            // Reopen at the current photo. Changing chapters starts at the first slot.
-            $('photos')
-              .querySelector('[aria-current]')
-              ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-          }
-          if (keyboard) $(which === 'A' ? 'mapMode' : 'photoMode').focus({ preventScroll: true })
+          if (mode === 'C') return listStops(!destination)
+          locate()
+          if (keyboard) markers[destinations[0]].focus({ preventScroll: true })
           else focusScene()
         }
         function makeButton(label, fn) {
@@ -2326,63 +1964,40 @@
           b.onclick = fn
           return b
         }
-        function photoButton(id, label = names[id]) {
-          const b = makeButton('', () => select(id))
-          b.className = 'shot'
-          b.dataset.place = id
-          const im = new Image()
-          im.alt = ''
-          im.src = photos[id]
-          im.draggable = false
-          const span = document.createElement('span')
-          span.textContent = label
-          b.append(im, span)
-          if (id === current) b.setAttribute('aria-current', 'location')
-          return b
-        }
         function listStops(resume) {
           $('stops').dataset.place = place
-          $('placeTitle')
-            .querySelector('use')
-            .setAttribute('href', '#i-' + place)
-          $('placeTitle').querySelector('span').textContent = names[place]
+          $('placeTitle').textContent = names[place]
           const list = $('stopList')
+          const choose = (id) => {
+            closeBrowse(false)
+            goTo(id)
+          }
+          // The current place has its own shortcut in the heading. Keep the
+          // original stop order for previous/next, including the cat close-up.
+          const wide = $('placeView')
+          wide.textContent = wideView[place]
+          wide.dataset.place = place
+          wide.onclick = () => choose(place)
+          if (current === place) wide.setAttribute('aria-current', 'location')
+          else wide.removeAttribute('aria-current')
+          const details = stops[place].filter((id) => id !== place)
           list.replaceChildren(
-            ...stops[place].map((id) => photoButton(id, id === place ? wideView[id] : names[id])),
+            ...details.map((id) => {
+              const button = makeButton(names[id], () => choose(id))
+              button.dataset.place = id
+              if (id === current) button.setAttribute('aria-current', 'location')
+              return button
+            }),
           )
           list.scrollTop = 0
-          const chosen = resume && list.querySelector('[aria-current]')
+          const chosen = resume && $('stops').querySelector('[aria-current]')
           if (chosen) chosen.scrollIntoView({ block: 'nearest' })
           if (keyboard) (chosen || list.firstElementChild).focus({ preventScroll: true })
           else focusScene()
         }
-        function tab(index, focus = false) {
-          group = index
-          const tabs = Array.from($('tabs').children)
-          for (const [i, t] of tabs.entries()) {
-            t.setAttribute('aria-selected', String(i === index))
-            t.tabIndex = i === index ? 0 : -1
-          }
-          const chosen = tabs[index]
-          if (focus) chosen.focus({ preventScroll: true })
-          chosen.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-          const rail = $('photos'),
-            ids = routes[group][1]
-          rail.setAttribute('aria-labelledby', chosen.id)
-          rail.replaceChildren()
-          for (const id of ids) rail.append(photoButton(id))
-          rail.scrollLeft = 0
-        }
-        routes.forEach(([name], i) => {
-          const t = makeButton(name, () => tab(i))
-          t.id = 'chapter-' + i
-          t.setAttribute('role', 'tab')
-          t.setAttribute('aria-controls', 'photos')
-          $('tabs').append(t)
-        })
         const markers = {},
           dots = {}
-        for (const id of routes[0][1]) {
+        for (const id of destinations) {
           const enter = () => show('C', id)
           const b = makeButton(names[id], enter)
           b.setAttribute('aria-controls', 'stops')
@@ -2395,7 +2010,7 @@
           const dot = makeButton('', enter)
           dot.setAttribute('aria-controls', 'stops')
           dot.tabIndex = -1
-          dot.setAttribute('aria-label', names[id] + ' 사진 목록')
+          dot.setAttribute('aria-label', names[id] + ' 풍경 목록')
           dot.className = 'hit'
           dot.dataset.target = id
           dot.title = names[id]
@@ -2516,15 +2131,10 @@
         }
         $('allPlaces').onclick = allPlaces
         $('placeBack').onclick = () => show('C')
-        $('mapMode').onclick = () => (mode === 'C' ? allPlaces() : show('A'))
-        $('photoMode').onclick = () => show('B')
-        $('exit').onclick = () => closeBrowse()
-        const toggleWalk = () => (mode === 'A' || mode === 'C' ? closeBrowse() : show('A'))
+        const toggleWalk = () => (mode ? closeBrowse() : show('A'))
         $('guideToggle').onclick = toggleWalk
-        $('albumToggle').onclick = () => (mode === 'B' ? closeBrowse() : show('B'))
         function home() {
           place = ''
-          group = 0
           goTo('street')
         }
         $('back').onclick = home
@@ -2556,7 +2166,7 @@
           }
         }
         $('ask').onclick = $('dismiss').onclick = help
-        // close is queued. The next key may have already focused an album tab.
+        // A queued close event must not steal focus from the walk.
         guide.addEventListener('close', () => wake())
         guide.onclick = (e) => {
           if (e.target !== guide) return
@@ -2567,10 +2177,10 @@
           'keydown',
           (e) => {
             if (e.ctrlKey || e.altKey || e.metaKey || !e.isTrusted) return
-            // In Safari with a Korean input source the P key reports ㅔ.
+            // In Safari with a Korean input source the M key reports ㅡ.
             // Keep normal Latin shortcuts and leave IME composition alone.
             if (e.isComposing) return
-            const korean = !e.shiftKey && /^[ㄱ-ㅎㅏ-ㅣ]$/.test(e.key) && /^Key[MPHQFR]$/.test(e.code)
+            const korean = !e.shiftKey && /^[ㄱ-ㅎㅏ-ㅣ]$/.test(e.key) && /^Key[MHQFR]$/.test(e.code)
             const k = (korean ? e.code.slice(3) : e.key).toLowerCase()
             keyboard = true
             if (gallery.open) return
@@ -2614,11 +2224,12 @@
               e.target?.parentElement === $('stopList') &&
               ['home', 'end', 'arrowleft', 'arrowright', 'arrowup', 'arrowdown'].includes(k)
             ) {
-              const cards = [...$('stopList').children]
-              const move = { arrowleft: -1, arrowright: 1, arrowup: -3, arrowdown: 3 }
+              const items = [...$('stopList').children]
+              const columns = Number(getComputedStyle($('stopList')).getPropertyValue('--columns'))
+              const move = { arrowleft: -1, arrowright: 1, arrowup: -columns, arrowdown: columns }
               const index =
-                k === 'home' ? 0 : k === 'end' ? cards.length - 1 : cards.indexOf(e.target) + move[k]
-              return take(() => cards[index]?.focus())
+                k === 'home' ? 0 : k === 'end' ? items.length - 1 : items.indexOf(e.target) + move[k]
+              return take(() => items[index]?.focus())
             }
             if (!mode && !$('viewBar').hidden) {
               const editing = $('viewToggle').getAttribute('aria-pressed') === 'true'
@@ -2632,18 +2243,6 @@
                 return take(() => emit('evening-look', k === '=' ? '+' : k))
             }
             if (
-              e.target?.parentElement === $('tabs') &&
-              ['home', 'end', 'arrowleft', 'arrowright'].includes(k)
-            ) {
-              const i =
-                k === 'home'
-                  ? 0
-                  : k === 'end'
-                    ? routes.length - 1
-                    : (group + (k === 'arrowleft' ? -1 : 1) + routes.length) % routes.length
-              return take(() => tab(i, true))
-            }
-            if (
               e.shiftKey &&
               ['x', 'n', 'v', 's', 'q', 'i', 'g', 'u', 'r', 'c', 'a', 'o', 'k', 'p', 'z'].includes(k)
             ) {
@@ -2653,7 +2252,6 @@
             }
             if (korean && k === 'f') return take(() => key('f'))
             if (k === 'h' || k === '?') return take(help)
-            if (k === 'p') return take(() => show(mode === 'B' ? 'A' : 'B'))
             if (k === 'm') return take(toggleWalk)
             if (k === 'escape') {
               if (mode === 'C') return take(allPlaces)
@@ -2731,8 +2329,7 @@
           sync()
           instruction()
           wake(6400)
-          if (location.hash === '#walk') show('A')
-          if (location.hash === '#album') show('B')
+          if (entry) show('A')
         }
         new MutationObserver(() => {
           ready()
@@ -2748,7 +2345,8 @@
         // A lite URL is the terminal attempt. The retry works on file URLs and subpaths,
         // needs no storage, and must not put a failing high-quality page in Back history.
         const lite = location.search === '?lite'
-        const entry = ['#album', '#walk'].includes(location.hash) ? location.hash : ''
+        // Old bookmarks now lead to the same walk as the compass.
+        const entry = ['#album', '#walk'].includes(location.hash) ? '#walk' : ''
         const fallback = '?lite' + entry
         const error = $('error')
         let retryTimer = 0,
@@ -2832,7 +2430,7 @@
           $('recoveryTitle').textContent = title
           $('driverHelp').hidden = !graphics
           $('caseCode').textContent = [
-            'v0.38.3',
+            'v0.38.4',
             lite ? '가벼운 화질' : '일반 화질',
             phases[c.dataset.boot] || '페이지 준비',
             detail,
