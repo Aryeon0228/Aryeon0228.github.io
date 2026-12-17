@@ -70,7 +70,6 @@ export const english = {
   "아래 시수는 해당 학교·학기의": "Teaching loads below show",
   "주당 담당 시수": "weekly contact hours",
   "입니다. 누적 강의시간과 구분해 표기합니다.": " for each institution and semester, separately from cumulative teaching hours.",
-  "2025.12–현재": "2025.12–Present",
   "와일드플랜": "Wildplan",
   "아트팀": "Art Team",
   "레메게톤 (다크 판타지 액션 로그라이크) / Unity": "Lemegeton (dark fantasy action roguelike) / Unity",
