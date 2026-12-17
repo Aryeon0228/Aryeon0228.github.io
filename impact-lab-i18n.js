@@ -2,6 +2,9 @@
   'use strict';
   const copy = {
     "canvas.experienceHint": ["표적을 눌러 보세요", "Click or tap the robot"],
+    "home.short": ["모든 Lab", "All labs"],
+    "deck.nav": ["자유 실험 바로가기", "Jump to a section"],
+    "deck.library.short": ["카드 보관함", "Library"],
     "guide.mode": ["실험 모드", "Lab mode"],
     "guide.title": ["타격감 체험", "Guided demo"],
     "guide.free": ["자유 실험", "Free play"],
@@ -85,7 +88,7 @@
     "deck.alloff": ["덱 비우기", "Clear deck"],
 
     "deck.active": ["사용 중인 카드", "Cards in this deck"],
-    "fan.help": ["옆으로 밀거나 마우스를 올려 고르기 · 위로 끌거나 +로 덱에 넣기", "Swipe or hover to browse · drag up or press + to add"],
+    "fan.help": ["카드를 위로 끌거나 +를 눌러 덱에 넣으세요.", "Drag a card up or press + to add it to your deck."],
     "fan.previous": ["이전 카드", "Previous card"],
     "fan.next": ["다음 카드", "Next card"],
     "fan.select": ["{name} 살펴보기 · 방향키로 다른 카드 보기", "Browse {name} · use arrow keys for other cards"],

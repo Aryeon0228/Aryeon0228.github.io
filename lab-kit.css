@@ -34,7 +34,7 @@ body[data-lab] .lab-heading p { max-width: 560px; color: var(--k6); font: 300 14
 
 /* Selects: pills with a quiet chevron. */
 :where(body[data-lab] main, body[data-lab] > .lab-sheet) select {
-  -webkit-appearance: none; appearance: none; min-width: 0; min-height: 40px;
+  -webkit-appearance: none; appearance: none; min-width: 0; min-height: 44px;
   padding: 0 36px 0 16px; border: 0; border-radius: 999px;
   background: var(--k2) var(--lk-chevron) no-repeat right 14px center / 12px;
   color: var(--k9); font: 400 14px/1.2 var(--f-ko); cursor: pointer;
@@ -77,7 +77,7 @@ body[data-lab] .lab-heading p { max-width: 560px; color: var(--k6); font: 300 14
 
 /* Collapsible explanations: a chevron, not a triangle. */
 :where(body[data-lab] main, body[data-lab] > .lab-sheet) summary {
-  display: flex; align-items: center; gap: 10px; min-height: 40px;
+  display: flex; align-items: center; gap: 10px; min-height: 44px;
   color: var(--k6); font-size: 14px; list-style: none; cursor: pointer;
 }
 :where(body[data-lab] main, body[data-lab] > .lab-sheet) summary::-webkit-details-marker { display: none; }

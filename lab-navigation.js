@@ -17,7 +17,6 @@ for (const nav of document.querySelectorAll('.lab-navigation')) {
   }
   const links = [...nav.querySelectorAll('a')];
   const current = links.find(link => link.getAttribute('aria-current') === 'page');
-  if (!current) continue;
 
   const picker = document.createElement('label');
   picker.className = 'lab-picker';
@@ -25,6 +24,14 @@ for (const nav of document.querySelectorAll('.lab-navigation')) {
   label.textContent = '랩 이동';
   const select = document.createElement('select');
   select.setAttribute('aria-label', '랩 이동');
+  // A study outside the public list still needs a way to switch labs.
+  if (!current) {
+    const prompt = new Option(label.textContent, '', true, true);
+    prompt.disabled = true;
+    select.add(prompt);
+  }
+  const all = new Option('모든 Lab', 'https://studio-penumbra.com/#lab-experiments');
+  select.add(all);
   for (const link of links) {
     const option = document.createElement('option');
     option.value = link.href;
@@ -33,6 +40,7 @@ for (const nav of document.querySelectorAll('.lab-navigation')) {
     select.append(option);
   }
   select.addEventListener('change', () => {
+    if (select.value === all.value) return window.location.assign(all.value);
     const destination = links.find(link => link.href === select.value);
     if (destination && destination !== current) window.location.assign(destination.href);
   });
@@ -41,7 +49,7 @@ for (const nav of document.querySelectorAll('.lab-navigation')) {
   nav.parentElement.classList.add('has-lab-picker');
 
   const revealCurrent = () => {
-    if (!nav.clientWidth) return;
+    if (!current || !nav.clientWidth) return;
     const bounds = nav.getBoundingClientRect();
     const link = current.getBoundingClientRect();
     const style = getComputedStyle(nav);
@@ -54,7 +62,7 @@ for (const nav of document.querySelectorAll('.lab-navigation')) {
   document.fonts.ready.then(revealCurrent);
   window.addEventListener('resize', revealCurrent);
   window.addEventListener('pageshow', () => {
-    select.value = current.href;
+    select.value = current?.href ?? '';
     revealCurrent();
   });
 }

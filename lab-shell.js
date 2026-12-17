@@ -1,69 +1,75 @@
-// Keep the live preview visible above controls on a phone. Move the original canvas,
-// never a copy, so the existing renderer, controls and selection keep their state.
-(function(){
-  const panel=document.querySelector('[data-lab-sheet]');
-  if(!panel)return;
-  const phone=window.matchMedia('(max-width:760px)');
-  const preview=document.querySelector('[data-lab-preview]');
-  const sheet=document.createElement('div');sheet.className='lab-sheet';
-  panel.before(sheet);
-  const home=document.createComment('lab controls');sheet.before(home);
-  const previewHome=document.createComment('lab preview');
-  const view=document.createElement('div');view.className='lab-sheet-preview';
-  const question=document.createElement('p');question.className='lab-sheet-question';question.hidden=true;
-  const handle=document.createElement('button');handle.type='button';handle.className='lab-sheet-handle';
-  if(!panel.id)panel.id='lab-sheet-panel';
-  handle.setAttribute('aria-controls',panel.id);
-  const title=panel.dataset.labSheet||'조절';
-  const name=document.createElement('span');name.className='lab-sheet-title';name.textContent=title;
-  const state=document.createElement('span');state.className='lab-sheet-state';state.setAttribute('aria-hidden','true');
-  handle.append(name,state);
-  const toolbar=document.createElement('div');toolbar.className='lab-sheet-toolbar';
-  const resize=document.createElement('button');resize.type='button';resize.className='lab-sheet-resize';resize.hidden=true;resize.textContent='미리보기 확대';resize.setAttribute('aria-pressed','false');
-  resize.addEventListener('click',()=>{const large=sheet.classList.toggle('is-preview-large');resize.setAttribute('aria-pressed',String(large));resize.textContent=large?'조절 영역 확대':'미리보기 확대';requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));});
-  toolbar.append(handle,resize);sheet.append(question,view,toolbar,panel);
-  let open=false,previousOverflow='',inertElements=[];
-  function setOpen(next){
-    next=phone.matches&&next;
-    const changed=next!==open;
-    if(next!==open){
-      if(next){
-        if(preview){preview.before(previewHome);view.append(preview);}
-        question.textContent=document.getElementById('experiment-question')?.textContent||'';question.hidden=!question.textContent;
-        document.body.append(sheet);
-        inertElements=[...document.body.children].filter(el=>el!==sheet&&el.tagName!=='DIALOG'&&!el.inert);
-        inertElements.forEach(el=>el.inert=true);
-        previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';
-        sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.setAttribute('aria-label',title);
-      }else{
-        if(previewHome.parentNode){previewHome.replaceWith(preview);}
-        home.after(sheet);inertElements.forEach(el=>el.inert=false);inertElements=[];
-        document.body.style.overflow=previousOverflow;
-        ['role','aria-modal','aria-label'].forEach(attr=>sheet.removeAttribute(attr));
-      }
-      open=next;
-    }
-    sheet.classList.toggle('is-open',open);
-    handle.setAttribute('aria-expanded',String(open));
-    handle.setAttribute('aria-label',title+(open?' 닫기':' 열기'));
-    state.textContent=open?'닫기 ×':'열기 +';
-    resize.hidden=!open||!preview;
-    // Collapsed controls must not receive keyboard focus outside the visible handle.
-    panel.inert=phone.matches&&!open;
-    if(changed&&phone.matches)handle.focus({preventScroll:true});
-    requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
-  }
-  handle.addEventListener('click',()=>setOpen(!open));
-  document.addEventListener('keydown',event=>{
-    if(!open||document.querySelector('dialog[open]'))return;
-    if(event.key==='Escape'){setOpen(false);handle.focus();}
-    if(event.key==='Tab'){
-      const nodes=[...sheet.querySelectorAll('button,a[href],input,select,textarea,[tabindex="0"],summary')].filter(el=>!el.disabled&&el.getClientRects().length);
-      const first=nodes[0],last=nodes.at(-1);
-      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}
-      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}
-    }
+// Controls remain in the page. In full screen, reuse the renderer and its
+// controls so that the edited values, event handlers and canvas stay intact.
+(() => {
+  const panel = document.querySelector('[data-lab-sheet]');
+  const preview = document.querySelector('[data-lab-preview]');
+  const opener = document.querySelector('[data-lab-expand]');
+  if (!panel || !preview || !opener) return;
+
+  const phone = window.matchMedia('(max-width: 760px)');
+  const sheet = document.createElement('dialog');
+  sheet.className = 'lab-sheet';
+  sheet.setAttribute('aria-label', panel.dataset.labSheet || '실험 조절');
+  sheet.innerHTML = `
+    <div class="lab-sheet-toolbar">
+      <button type="button" class="lab-sheet-resize" aria-pressed="false">미리보기 확대</button>
+      <button type="button" class="lab-sheet-handle" autofocus>닫기 ×</button>
+    </div>
+    <p class="lab-sheet-question" hidden></p>
+    <div class="lab-sheet-preview"></div>`;
+  const view = sheet.querySelector('.lab-sheet-preview');
+  const question = sheet.querySelector('.lab-sheet-question');
+  const resize = sheet.querySelector('.lab-sheet-resize');
+  const previewHome = document.createComment('lab preview');
+  const panelHome = document.createComment('lab controls');
+  let overflow;
+  let scrollTop;
+  const remeasure = () => requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+  const setLarge = large => {
+    sheet.classList.toggle('is-preview-large', large);
+    resize.setAttribute('aria-pressed', String(large));
+    resize.textContent = large ? '미리보기 축소' : '미리보기 확대';
+    remeasure();
+  };
+
+  opener.setAttribute('aria-haspopup', 'dialog');
+  opener.addEventListener('click', () => {
+    if (!phone.matches || sheet.isConnected) return;
+    scrollTop = window.scrollY;
+    overflow = document.body.style.overflow;
+    preview.before(previewHome);
+    panel.before(panelHome);
+    view.append(preview);
+    sheet.append(panel);
+    question.textContent = document.getElementById('experiment-question')?.textContent || '';
+    question.hidden = !question.textContent;
+    document.body.append(sheet);
+    document.body.style.overflow = 'hidden';
+    sheet.showModal();
+    panel.scrollTop = 0;
+    setLarge(false);
   });
-  phone.addEventListener('change',()=>{document.body.classList.toggle('has-lab-sheet',phone.matches);setOpen(false);});
-  document.body.classList.toggle('has-lab-sheet',phone.matches);setOpen(false);
+  resize.addEventListener('click', () => setLarge(!sheet.classList.contains('is-preview-large')));
+  sheet.querySelector('.lab-sheet-handle').addEventListener('click', () => sheet.close());
+  function restore(returnFocus) {
+    if (!sheet.isConnected || sheet.open) return;
+    previewHome.replaceWith(preview);
+    panelHome.replaceWith(panel);
+    sheet.remove();
+    document.body.style.overflow = overflow;
+    if (returnFocus && phone.matches && opener.getClientRects().length) {
+      window.scrollTo({ top: scrollTop, behavior: 'instant' });
+      opener.focus({ preventScroll: true });
+    }
+    remeasure();
+  }
+  sheet.addEventListener('close', () => restore(true));
+  phone.addEventListener('change', () => { if (sheet.open) sheet.close(); });
+  // Native close fires asynchronously. Restore the original DOM before a lab
+  // changes tabs, reorders a timed exercise or sets focus on the new controls.
+  window.addEventListener('hashchange', () => {
+    if (!sheet.isConnected) return;
+    sheet.close();
+    restore(false);
+  }, true);
 })();

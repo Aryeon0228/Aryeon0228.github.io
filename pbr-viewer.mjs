@@ -27,7 +27,7 @@ function syncIorControls(preserveNumber=false){
  const displayedIor=String(Number(currentIor.toFixed(3)));
  $('ior').value=displayedIor;if(!preserveNumber)$('iorNumber').value=displayedIor;
  $('specular').value=String(iorToSpecular(currentIor));
- $('iorReading').textContent=currentIor.toFixed(3);fill($('ior'));
+ fill($('ior'));
 }
 function syncPresetSelection(){
  $('selectedPreset').textContent=currentPreset?presetLabels[currentPreset]:'직접 조절';
@@ -41,7 +41,10 @@ function updateMaterial(custom=true,preserveIorNumber=false){
  material.clearcoat=v.clearcoat;material.clearcoatRoughness=v.clearcoatRoughness;material.transmission=v.transmission;material.thickness=v.transmission>0?.65:0;
  material.sheen=v.sheen;material.sheenRoughness=v.sheenRoughness;material.iridescence=v.iridescence;material.iridescenceIOR=v.iridescenceIOR;material.envMapIntensity=v.envMapIntensity;material.needsUpdate=true;
  for(const id of parameters){const out=$(id==='envMapIntensity'?'envMapValue':id+'Value');if(out)out.textContent=(+$(id).value).toFixed(2);fill($(id));}
- $('colorReading').textContent=$('baseColor').value;$('roughnessReading').textContent=v.roughness.toFixed(2);$('metalReading').textContent=v.metallic.toFixed(2);
+ $('colorReading').textContent=$('baseColor').value;
+ for(const button of document.querySelectorAll('[data-roughness]')){
+  button.setAttribute('aria-pressed',String(+button.dataset.roughness===v.roughness));
+ }
  if(custom){currentPreset='';$('specimenName').textContent='CUSTOM';}
  $('reflectionContext').textContent=v.metallic===1?'금속성 1에서는 비금속 반사 조절이 표면에 나타나지 않습니다. 비금속 프리셋에서도 비교해보세요.':!$('iorToggle').checked?'비금속 프레넬 반사가 꺼져 있습니다. 반사 차이를 보려면 위에서 켜세요.':'현재 비금속 성분에 반사 설정을 적용합니다. 투과를 높이면 내부로 통과하는 빛도 볼 수 있어요.';
  syncPresetSelection();
@@ -111,7 +114,14 @@ async function loadEnvironment(name){
  finally{if(serial===environmentSerial){environmentLoading=false;loading(-1);}}
 }
 function resize(){
- if(!renderer)return;const w=Math.max(1,container.clientWidth),h=Math.max(1,container.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);composer?.setSize(w,h);dirty=true;
+ if(!renderer)return;
+ const w=Math.max(1,container.clientWidth),h=Math.max(1,container.clientHeight);
+ camera.aspect=w/h;
+ // A fixed vertical field of view cuts off the sides on a portrait screen.
+ // Adapt the projection, preserving the distance and angle set with OrbitControls.
+ camera.zoom=Math.min(1,camera.aspect*1.4);
+ camera.updateProjectionMatrix();
+ renderer.setSize(w,h,false);composer?.setSize(w,h);dirty=true;
 }
 function resetView(){controls.target.set(0,0,0);camera.position.set(3.4,1.65,5.2);controls.update();dirty=true;}
 function animate(now){
@@ -153,7 +163,8 @@ async function loadNormalMap(input){
 function init(){
  scene=new THREE.Scene();scene.background=new THREE.Color(0x0b0b0b);scene.fog=new THREE.Fog(0x0b0b0b,12,27);
  camera=new THREE.PerspectiveCamera(38,1,.1,60);renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
- container.append(renderer.domElement);renderer.domElement.tabIndex=0;renderer.domElement.setAttribute('aria-label','PBR 재질 미리보기. 위아래로 자유롭게 드래그하여 회전하고, 우클릭 드래그로 이동하며 스크롤로 확대합니다.');
+ container.append(renderer.domElement);renderer.domElement.tabIndex=0;renderer.domElement.setAttribute('aria-label','PBR 재질 미리보기');
+ renderer.domElement.setAttribute('aria-describedby','orbit-hint');
  controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.08;controls.minDistance=2.7;controls.maxDistance=14;controls.minPolarAngle=0;controls.maxPolarAngle=Math.PI;controls.addEventListener('change',()=>dirty=true);controls.listenToKeyEvents(renderer.domElement);resetView();
  material=new THREE.MeshPhysicalMaterial({color:0xb5a642,metalness:1,roughness:.3,reflectivity:.5,envMapIntensity:1,sheenColor:new THREE.Color(0xffffff),iridescenceThicknessRange:[100,400]});
  mainLight=new THREE.DirectionalLight(0xfff5e8,1.5);mainLight.position.set(-3.5,6,4);mainLight.castShadow=true;mainLight.shadow.mapSize.set(1024,1024);mainLight.shadow.camera.left=-4;mainLight.shadow.camera.right=4;mainLight.shadow.camera.top=4;mainLight.shadow.camera.bottom=-4;mainLight.shadow.normalBias=.02;mainLight.shadow.bias=-.0002;scene.add(mainLight);
@@ -170,6 +181,13 @@ function init(){
 const panelKeys=['material','lighting','import'];
 function selectPanel(key,focus=false){materialHelp.close();for(const name of panelKeys){const selected=name===key;$(name+'Tab').setAttribute('aria-selected',String(selected));$(name+'Tab').tabIndex=selected?0:-1;$(name+'Panel').hidden=!selected;}if(focus)$(key+'Tab').focus();}
 for(const [index,key] of panelKeys.entries()){$(key+'Tab').addEventListener('click',()=>selectPanel(key));$(key+'Tab').addEventListener('keydown',event=>{const n=event.key==='ArrowRight'?(index+1)%3:event.key==='ArrowLeft'?(index+2)%3:event.key==='Home'?0:event.key==='End'?2:-1;if(n>=0){event.preventDefault();selectPanel(panelKeys[n],true);}});}
+for(const button of document.querySelectorAll('[data-roughness]')){
+ button.addEventListener('click',()=>{
+  if(+$('roughness').value===+button.dataset.roughness)return;
+  $('roughness').value=button.dataset.roughness;
+  $('roughness').dispatchEvent(new Event('input',{bubbles:true}));
+ });
+}
 for(const id of parameters)$(id).addEventListener('input',()=>{
  if(!material)return;if(id==='specular')currentIor=specularToIor(+$(id).value);updateMaterial(id!=='envMapIntensity');
 });$('baseColor').addEventListener('input',()=>material&&updateMaterial());

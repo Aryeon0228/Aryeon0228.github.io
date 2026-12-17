@@ -49,7 +49,9 @@ const mountedState = (controls, extra = () => ({}), cleanup = emptyCleanup) => (
 
 function mountProximity({ stage, controls, signal, state }) {
   const scene = canvas(stage, 'proximity', '같은 크기와 색의 점 24개. 점 사이 간격을 바꾸는 근접성 실험.');
-  controls.innerHTML = range('proximity-gap', '묶음 사이 간격', 0, 100, 65, '%') + select('proximity-axis', '간격을 벌릴 방향', [['columns', '가로 · 세 묶음'], ['rows', '세로 · 두 묶음']]) + actions([['proximity-even', '같은 간격'], ['proximity-group', '간격 벌리기', true]]) + '<p class="control-note">점의 크기, 색, 개수는 그대로입니다.</p>';
+  controls.innerHTML = actions([['proximity-even', '같은 간격'], ['proximity-group', '간격 벌리기']]) + range('proximity-gap', '묶음 사이 간격', 0, 100, 85, '%') + select('proximity-axis', '간격을 벌릴 방향', [['columns', '가로 · 세 묶음'], ['rows', '세로 · 두 묶음']]) + '<p class="control-note">점의 크기, 색, 개수는 그대로입니다.</p>';
+  // Tighter view box keeps the original centers and radii, even at the widest spacing.
+  scene.art.ownerSVGElement.setAttribute('viewBox', '100 35 560 330');
   function draw() {
     const strength = Number(value(controls, 'proximity-gap').value);
     const rows = value(controls, 'proximity-axis').value === 'rows';
@@ -60,8 +62,12 @@ function mountProximity({ stage, controls, signal, state }) {
       const y = 200 + (row - 1.5) * 54 + (rows ? (Math.floor(row / 2) - .5) * extra : 0);
       return `<circle cx="${x}" cy="${y}" r="10" fill="${COLORS.stimulus}"/>`;
     }).join('');
+    value(controls, 'proximity-even').setAttribute('aria-pressed', String(strength === 0));
+    value(controls, 'proximity-group').setAttribute('aria-pressed', String(strength === 85));
     setOutput(controls, 'proximity-gap', `${strength}%`);
-    caption(scene, strength === 0 ? '모든 점이 같은 간격으로 놓여 있습니다.' : '간격이 벌어진 곳을 경계로 점들이 묶여 보이나요?', `같은 색의 점 24개. ${rows ? '두 행씩' : '두 열씩'} 가까이 놓이고, 묶음 사이 간격 설정은 ${strength}%입니다.`);
+    scene.desc.textContent = strength === 0 ? '같은 색의 점 24개가 일정한 간격으로 놓여 있습니다.' :
+      `같은 색의 점 24개. ${rows ? '두 행씩' : '두 열씩'} 가까이 놓이고, 묶음 사이 간격 설정은 ${strength}%입니다.`;
+    scene.caption.hidden = true;
   }
   ['proximity-gap', 'proximity-axis'].forEach(id => listen(controls, id, draw, signal));
   for (const [id, n] of [['proximity-even', 0], ['proximity-group', 85]]) listen(controls, id, () => { value(controls, 'proximity-gap').value = n; draw(); }, signal, 'click');
@@ -150,7 +156,7 @@ function mountCommonFate({ stage, controls, signal, announce = () => {}, state }
   };
   const icon = name => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">${icons[name]}</svg>`;
   const motionActions = `<div class="control-actions pc-motion-actions" role="group" aria-label="움직임 조작">${[['play', '재생'], ['step', '한 단계 진행'], ['reset', '처음 위치']].map(([name, label]) => `<button type="button" class="lab-button${name === 'play' ? ' primary' : ''}" data-control="fate-${name}" aria-label="${label}" title="${label}">${icon(name)}</button>`).join('')}</div>`;
-  controls.innerHTML = select('fate-relation', '두 묶음의 움직임', [['opposite', '서로 반대 방향 · 같은 속도'], ['same', '같은 방향 · 같은 속도'], ['cross', '가로와 세로 · 같은 속도'], ['speed', '가로 왕복 · 다른 주기']]) + range('fate-speed', '재생 속도', .25, 1.5, .75, '×', .25) + motionActions + `<p class="control-note" data-motion-note>${reduced.matches ? '기기의 동작 줄이기 설정이 켜져 있습니다. 한 단계씩 관찰하거나 직접 재생할 수 있습니다.' : '정지 상태에서 먼저 묶음을 찾아본 뒤 재생해 보세요.'}</p>`;
+  controls.innerHTML = motionActions + select('fate-relation', '두 묶음의 움직임', [['opposite', '서로 반대 방향 · 같은 속도'], ['same', '같은 방향 · 같은 속도'], ['cross', '가로와 세로 · 같은 속도'], ['speed', '가로 왕복 · 다른 주기']]) + range('fate-speed', '재생 속도', .25, 1.5, .75, '×', .25) + `<p class="control-note" data-motion-note>${reduced.matches ? '기기의 동작 줄이기 설정이 켜져 있습니다. 한 단계씩 관찰하거나 직접 재생할 수 있습니다.' : '정지 상태에서 먼저 묶음을 찾아본 뒤 재생해 보세요.'}</p>`;
   const origins = Array.from({ length: 24 }, (_, i) => ({ x: 180 + i % 6 * 80, y: 95 + Math.floor(i / 6) * 70, group: (i % 6 + Math.floor(i / 6)) % 2 }));
   scene.art.innerHTML = origins.map(({ x, y }) => `<circle cx="${x}" cy="${y}" r="9" fill="${COLORS.stimulus}"/>`).join('');
   const dots = [...scene.art.children];
@@ -211,7 +217,7 @@ function mountCommonFate({ stage, controls, signal, announce = () => {}, state }
 
 function mountHierarchy({ stage, controls, signal, announce = () => {}, state }) {
   stage.innerHTML = `<div class="pc-experiment pc-hierarchy"><div class="pc-booking" data-booking><div class="pc-booking-kicker">EQUIPMENT RENTAL</div><div class="pc-booking-heading"><p class="pc-booking-title">Sony FX3</p><p class="pc-booking-description">시네마 카메라 · 대여 가능</p></div><div class="pc-booking-details"><div><span>이용 일시</span><strong>내일 10:00–17:00</strong></div><div><span>구성품</span><strong>본체 · 배터리 2개 · 충전기</strong></div></div><div class="pc-booking-bottom"><p>신분증을 지참해 대여 데스크에서 수령하세요.</p><button type="button" class="pc-booking-action" data-reserve>예약 내용 확인</button></div></div><p class="experiment-caption pc-caption" data-caption hidden>장비명, 대여 시간, 확인 버튼 중 무엇이 먼저 보이나요?</p></div>`;
-  controls.innerHTML = range('hierarchy-size', '크기 차이', 0, 100, 80, '%') + range('hierarchy-contrast', '대비 차이', 0, 100, 75, '%') + range('hierarchy-spacing', '묶음 사이 여백', 0, 100, 65, '%') + '<label class="pc-check"><input id="pc-hierarchy-align" type="checkbox" data-control="hierarchy-align" checked>왼쪽 기준선 정렬</label>' + actions([['hierarchy-flat', '위계 낮추기'], ['hierarchy-clear', '위계 높이기', true]]) + '<p class="control-note">내용은 같습니다. 한 번에 하나씩 바꾸며 읽는 순서를 비교해 보세요.</p>';
+  controls.innerHTML = actions([['hierarchy-flat', '위계 낮추기'], ['hierarchy-clear', '위계 높이기']]) + range('hierarchy-size', '크기 차이', 0, 100, 80, '%') + range('hierarchy-contrast', '대비 차이', 0, 100, 75, '%') + range('hierarchy-spacing', '묶음 사이 여백', 0, 100, 65, '%') + '<label class="pc-check"><input id="pc-hierarchy-align" type="checkbox" data-control="hierarchy-align" checked>왼쪽 기준선 정렬</label>' + '<p class="control-note">내용은 같습니다. 한 번에 하나씩 바꾸며 읽는 순서를 비교해 보세요.</p>';
   const booking = query(stage, '[data-booking]');
   function update() {
     const size = Number(value(controls, 'hierarchy-size').value);
@@ -224,7 +230,10 @@ function mountHierarchy({ stage, controls, signal, announce = () => {}, state })
     booking.style.setProperty('--pc-action-bg', mix('#333333', COLORS.stimulus, contrast / 100));
     booking.style.setProperty('--pc-action-color', contrast > 45 ? '#000000' : '#ececec');
     booking.style.setProperty('--pc-support', mix('#ececec', '#a6a6a6', contrast / 100));
-    booking.classList.toggle('pc-unaligned', !value(controls, 'hierarchy-align').checked);
+    const aligned = value(controls, 'hierarchy-align').checked;
+    booking.classList.toggle('pc-unaligned', !aligned);
+    value(controls, 'hierarchy-flat').setAttribute('aria-pressed', String(!aligned && size === 0 && contrast === 0 && spacing === 0));
+    value(controls, 'hierarchy-clear').setAttribute('aria-pressed', String(aligned && size === 80 && contrast === 75 && spacing === 65));
     query(stage, '[data-caption]').hidden = true;
     query(stage, '[data-caption]').textContent = '장비명, 대여 시간, 확인 버튼 중 무엇이 먼저 보이나요?';
   }

@@ -58,23 +58,9 @@ for (const link of document.querySelectorAll('#main-content .content-actions a, 
 // Keep the real anchor as the only keyboard stop. The surrounding card is a
 // pointer shortcut, so text can still be selected and secondary links stay native.
 function enhanceLabCard(card) {
-  const title = card.querySelector('.lab-card-title, h3')?.textContent.trim();
-  if (!title || (!card.querySelector('.lab-launch') && !/\bLab$/i.test(title))) return;
-  const primary = card.querySelector('.content-actions a.lab-launch') ||
-    [...card.querySelectorAll('.content-actions a[href]')].find((link) => {
-      const url = new URL(link.href, document.baseURI);
-      return /^(https?:)$/.test(url.protocol) && url.hostname !== 'apps.apple.com';
-    });
+  // The link already carries each experiment's translated action and accessible name.
+  const primary = card.querySelector('.content-actions a.lab-launch');
   if (!primary) return;
-
-  primary.classList.add('lab-launch');
-  const arrow = document.createElement('span');
-  arrow.setAttribute('aria-hidden', 'true');
-  arrow.className = 'action-icon';
-  arrow.innerHTML = '<svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg>';
-  primary.replaceChildren(document.createTextNode(`${primary.dataset.launchLabel || 'Lab 열기'} `), arrow);
-  const status = card.querySelector('.lab-card-status')?.textContent.trim();
-  primary.setAttribute('aria-label', `${title}${status ? ` (${status})` : ''} 열기${primary.target === '_blank' ? ' (새 탭)' : ''}`);
   card.dataset.labCard = '';
 
   const interactive = 'a, button, input, select, textarea, summary, label, [role="button"], [role="link"], [contenteditable]:not([contenteditable="false"])';

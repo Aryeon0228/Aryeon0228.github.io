@@ -21,10 +21,10 @@ function syncSource(){
   $('example-controls').hidden=state.source!=='demo';$('file-controls').hidden=state.source!=='file';
   $('empty-model').hidden=hasModel;$('preview-content').hidden=!hasModel;$('analysis-results').hidden=!hasModel;
   $('file-action').textContent=state.source==='file'&&state.model?'파일 교체':'파일 열기';
-  $('file-name').textContent=state.model?.name||'아직 가져온 모델이 없어요.';
-  $('demo-note').hidden=state.source!=='demo';
-  document.querySelectorAll('[data-source],[data-demo],#demo-layout,#model-file,#empty-open-file').forEach(e=>e.disabled=analyzing);
-  document.querySelectorAll('[data-resolution],[data-mode],[data-filter],#view-mode,#atlas-padding,#shuffle-colors,#atlas-scope').forEach(e=>e.disabled=analyzing||!hasModel);
+  $('file-name').textContent=state.model?.name||'';
+  document.querySelectorAll('[data-demo]').forEach(e=>e.setAttribute('aria-disabled',String(analyzing)));
+  document.querySelectorAll('[data-source],#model-file,#empty-open-file').forEach(e=>e.disabled=analyzing);
+  document.querySelectorAll('[data-resolution],[data-filter],#view-mode,#atlas-padding,#shuffle-colors,#atlas-scope').forEach(e=>e.disabled=analyzing||!hasModel);
   $('drop-zone').setAttribute('aria-busy',String(analyzing));
 }
 function busy(value){analyzing=value;syncSource();}
@@ -56,7 +56,7 @@ function createWorker(){
     state.model=data.model||request.model;state.materialId=request.materialId;
     state.source=state.model.demo?'demo':'file';state.analysis=data.result;state.selected=-1;state.listLimit=24;
     syncScope();busy(false);presentModel({preserveView:request.preserveView});
-    status(`${state.model.demo?'예제 준비 완료':state.model.name+' · 검사 완료'} · ${number(state.analysis.stats.triangles)}개 삼각형 · ${state.analysis.islands.length}개 아일랜드`);
+    status(`검사 완료 · 삼각형 ${number(state.analysis.stats.triangles)}개 · 아일랜드 ${state.analysis.islands.length}개`);
   };
   worker.onerror=()=>{pendingAnalysis=null;if(state.model)syncScope();busy(false);status('파일을 읽는 중 문제가 생겼어요. 다른 파일이나 예제를 선택해 다시 시도해주세요.',true);worker.terminate();worker=null;};
 }
@@ -70,11 +70,15 @@ function syncScope(){
   const usedMaterials=new Set(state.model.materialIds);
   state.model.materialNames.forEach((name,id)=>{if(usedMaterials.has(id))select.add(new Option(name,String(id)));});select.value=String(state.materialId);
   document.querySelectorAll('[data-demo]').forEach(button=>button.setAttribute('aria-pressed',String(state.model.demo?.layout===button.dataset.demo)));
-  if(state.model.demo)$('demo-layout').value=state.model.demo.layout;
-  $('demo-note').textContent=state.model.demo?({loose:'먼저 64픽셀로 관찰하고 ‘공간 정리’와 비교해보세요.',packed:'같은 무늬, 같은 해상도. 조각에 배정된 픽셀이 늘어납니다.',tilted:'직각 체크와 색 번짐에서 비스듬한 경계의 계단을 살펴보세요.',stretched:'왼쪽 면의 UV를 가로로 늘렸어요. ‘늘어짐’에서 비율을 확인하세요.'}[state.model.demo.layout]):'';
+  if(state.model.demo)$('demo-note').textContent={
+    loose:'공간을 정리하면 간격은 어떻게 될까요?',
+    packed:'조각이 커지고 간격은 좁아졌어요.',
+    tilted:'‘직각 체크’에서 경계를 살펴보세요.',
+    stretched:'‘늘어짐’에서 왼쪽 면을 확인하세요.'
+  }[state.model.demo.layout];
   $('model-tag').textContent=state.model.demo?'ROUND CASE':'LOCAL MODEL';
 }
-function useDemo(layout){analyze({model:createDemo(layout),materialId:-1,preserveView:!!state.model?.demo});}
+function useDemo(layout){if(analyzing||state.model?.demo?.layout===layout)return;analyze({model:createDemo(layout),materialId:-1,preserveView:!!state.model?.demo});}
 function openFile(file){if(!file||analyzing)return;if(!/\.(obj|fbx)$/i.test(file.name)){status('OBJ 또는 FBX 파일을 선택해주세요.',true);return;}if(file.size>20*1024*1024){status('20 MiB 이하 파일을 사용해주세요. 큰 모델은 나누어 가져올 수 있어요.',true);return;}analyze({file});}
 
 function updateAppearance(){
@@ -120,7 +124,8 @@ function resetUV(){viewport.zoom=1;viewport.panX=viewport.panY=0;drawUV();}
 function drawUV(){
   const box=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2),w=box.width,h=box.height;
   if(!w||!h)return;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);context.setTransform(dpr,0,0,dpr,0,0);context.fillStyle='#101315';context.fillRect(0,0,w,h);
-  const side=(Math.min(w,h)-52)*viewport.zoom,ox=(w-side)/2+viewport.panX,oy=(h-side)/2+viewport.panY;
+  const compact=Math.min(w,h)<300;
+  const side=(Math.min(w,h)-(compact?14:52))*viewport.zoom,ox=(w-side)/2+viewport.panX,oy=(h-side)/2+viewport.panY;
   uvTransform={side,ox,oy};
   context.fillStyle='#080a0b';context.fillRect(ox,oy,side,side);
   if(['texture','checker','bleed'].includes(state.mode)&&atlas){context.imageSmoothingEnabled=state.mode==='bleed'&&state.filter==='linear';context.imageSmoothingQuality='low';context.drawImage(atlas,ox,oy,side,side);}
@@ -140,8 +145,12 @@ function drawUV(){
   }
   if($('pixel-grid').checked&&side/state.resolution>=4){context.strokeStyle='#ffffff20';context.lineWidth=.5/side;context.beginPath();for(let i=0;i<=state.resolution;i++){const t=i/state.resolution;context.moveTo(t,0);context.lineTo(t,1);context.moveTo(0,t);context.lineTo(1,t);}context.stroke();}
   context.strokeStyle='#b3b9b3';context.lineWidth=1/side;context.strokeRect(0,0,1,1);context.restore();
+  if(compact)return;
   context.fillStyle='#949b97';context.font='12px "IBM Plex Mono", "IBM Plex Sans KR", monospace' ;context.fillText('0',ox-13,oy+side+14);context.fillText('1',ox+side+5,oy+side+14);context.fillText('1',ox-13,oy+4);
-  context.fillStyle='#9aaa9f';context.fillText(state.resolution+' × '+state.resolution+' PX',16,h-12);
+  const resolutionText=state.resolution+' × '+state.resolution+' PX';
+  if(ox>context.measureText(resolutionText).width+38){
+    context.fillStyle='#9aaa9f';context.fillText(resolutionText,16,h-12);
+  }
 }
 function select(id){if(!state.analysis)return;state.selected=id>=0&&state.analysis?.islands[id]?id:-1;preview?.setAppearance({selected:state.selected});drawUV();renderList();renderSelection();}
 function renderList(){
@@ -179,24 +188,25 @@ function sync(){
   syncSource();$('view-mode').value=state.mode;
   if(!state.analysis)return;
   document.querySelectorAll('[data-resolution]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.resolution===state.resolution)));
-  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===state.mode)));
   document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===state.filter)));
   $('bleed-settings').hidden=state.mode!=='bleed';$('atlas-status').hidden=state.mode!=='bleed';$('grid-settings').hidden=state.mode!=='grid';setColorBusy(colorPending);
   const g=state.analysis.grid?.summary;
   $('grid-aligned').textContent=g?.alignedFraction==null?'—':percent(g.alignedFraction);$('grid-shear').textContent=g?.shearMean==null?'—':`${number(g.shearMean)}°`;
   const r=state.resolution,bytes=r*r*4,memory=bytes<1048576?`${number(bytes/1024)} KiB`:`${number(bytes/1048576)} MiB`;
   $('budget-note').textContent=`${r} × ${r} · ${number(r*r)} pixels · RGBA8 ${memory} · ${r===4096?'4K 픽셀 수':`4K의 ${number(4096**2/r**2)}분의 1 픽셀`}`;
+  $('uv-size').textContent=r>=1024?`${r/1024}K`:`${r}×${r}`;
   $('resolution-label').textContent=`${r} × ${r}`;
   $('resolution-brief').textContent=`${r} × ${r}`;
   const viewLegend={texture:'같은 테스트 무늬 · 최근접 샘플링',bleed:`실제 ${r} × ${r} 맵 · ${state.filter==='linear'?'주변 텍셀을 섞어 경계를 부드럽게':'텍셀 한 칸씩 또렷하게'} · 같은 색을 유지하며 해상도를 낮춰보세요.`,grid:'UV의 주황 경계 = 비스듬한 방향 · 3D의 주황 면 = 픽셀 축이 직각에서 벗어난 곳 (30° 이상).',checker:'정사각 체커 · 길어지거나 휘는 방향을 확인하세요.',islands:'같은 색은 UV가 이어지는 하나의 아일랜드 · 해상도와 무관한 구분 보기',stretch:'회녹색 1× → 주황색 4× 이상 · 비율이 달라진 정도',density:'파랑 0.5× 이하 · 회색 1× · 주황 2× 이상 · 전체 대비'}[state.mode];
   document.querySelectorAll('[data-view-legend]').forEach(legend=>{
     legend.textContent=state.mode==='grid'?(legend.dataset.viewLegend==='uv'?'주황 경계 = 가로·세로 축에서 비스듬한 방향':'주황 면 = 픽셀 축의 직각 이탈 30° 이상'):viewLegend;
   });
+  $('model-view-legend').hidden=state.mode!=='grid';
   const s=state.analysis.stats;
-  $('occupancy-value').textContent=percent(s.occupancy);$('occupancy-note').textContent=`빈 영역 ${percent(1-s.occupancy)} · 512² 표본 추정`;$('occupancy-meter').style.width=percent(s.occupancy);
+  $('quick-occupancy').textContent=$('occupancy-value').textContent=percent(s.occupancy);$('occupancy-note').textContent=`빈 영역 ${percent(1-s.occupancy)} · 512² 표본 추정`;$('occupancy-meter').style.width=percent(s.occupancy);
   $('island-count').textContent=number(state.analysis.islands.length);$('island-note').textContent=`${number(s.triangles)}개 삼각형 · 첫 UV 세트`;
   $('overlap-value').textContent=s.overlap>0&&s.overlap<.001?'< 0.1%':percent(s.overlap);
-  $('gap-value').textContent=s.minGapUV===null?'—':`${number(s.minGapUV*r)} px`;
+  $('quick-gap').textContent=$('gap-value').textContent=s.minGapUV===null?'—':`${number(s.minGapUV*r)} px`;
   $('gap-note').textContent=s.gapStatus==='overlap'?'겹친 영역을 먼저 확인하세요.':s.gapStatus==='edge-limit'?'경계가 많아 간격 검사는 생략했어요.':s.gapStatus==='single-island'?'아일랜드가 하나인 범위입니다.':'서로 다른 아일랜드 사이';
   $('triangle-count').textContent=`${number(s.triangles)} TRI`;
   const notes=[];
@@ -214,11 +224,9 @@ function sync(){
 }
 document.querySelectorAll('[data-source]').forEach(b=>b.onclick=()=>setSource(b.dataset.source));
 document.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>useDemo(b.dataset.demo));
-$('demo-layout').onchange=event=>useDemo(event.target.value);
 $('empty-open-file').onclick=()=>$('model-file').click();
 document.querySelectorAll('[data-resolution]').forEach(b=>b.onclick=()=>{state.resolution=+b.dataset.resolution;if(state.model){updateAppearance();if(state.mode==='bleed')requestColorAtlas();}sync();});
 function setMode(mode){state.mode=mode;if(state.model){updateAppearance();if(state.mode==='bleed')requestColorAtlas();}sync();}
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 $('view-mode').onchange=event=>setMode(event.target.value);
 document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{state.filter=b.dataset.filter;updateAppearance();sync();});
 $('shuffle-colors').onclick=()=>{state.seed=(state.seed+0x9e3779b9)>>>0;requestColorAtlas();sync();};
@@ -237,7 +245,6 @@ canvas.addEventListener('pointermove',event=>{if(!pointer||event.pointerId!==poi
 canvas.addEventListener('pointerup',event=>{if(!pointer)return;const moved=Math.hypot(event.clientX-pointer.x,event.clientY-pointer.y);pointer=null;if(moved>5||!uvTransform||!state.analysis)return;const box=canvas.getBoundingClientRect(),{side,ox,oy}=uvTransform,u=(event.clientX-box.left-ox)/side,v=1-(event.clientY-box.top-oy)/side;if(state.mode==='bleed'){if(!colorPending&&colorMap)select(pickAtlasIsland(state.model,state.analysis,{u,v,resolution:state.resolution,padding:state.padding}));return;}context.save();context.setTransform(1,0,0,1,0,0);let hit=-1;for(let i=paths.length-1;i>=0;i--)if(context.isPointInPath(paths[i],u,v)){hit=i;break;}context.restore();select(hit);});
 canvas.addEventListener('pointercancel',()=>pointer=null);
 new ResizeObserver(drawUV).observe(canvas.parentElement);
-new ResizeObserver(entries=>{document.documentElement.style.setProperty('--uv-controls-height',`${entries[0].target.getBoundingClientRect().height}px`);}).observe(document.querySelector('.quick-controls'));
 for(const drop of [$('drop-zone'),$('empty-model')]){
   drop.addEventListener('dragover',event=>{event.preventDefault();drop.classList.add('dragging');});
   drop.addEventListener('dragleave',()=>drop.classList.remove('dragging'));
@@ -253,5 +260,9 @@ for(const button of document.querySelectorAll('button[data-preview-layout]')){
   document.querySelector('.inspectors').dataset.previewLayout=button.dataset.previewLayout;
   document.querySelectorAll('button[data-preview-layout]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
   window.dispatchEvent(new Event('resize'));
+  // Keep the view switch and full image visible together on short phones.
+  const controls=button.closest('.mobile-preview-choice');
+  const bottom=Math.max(...[...document.querySelectorAll('.inspectors .canvas-wrap')].map(el=>el.getBoundingClientRect().bottom));
+  if(bottom>innerHeight||controls.getBoundingClientRect().top<52)controls.scrollIntoView({block:'start',behavior:'instant'});
  });
 }

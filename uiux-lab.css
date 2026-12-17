@@ -1,14 +1,12 @@
-/* UI/UX Lab. Built on lab-kit.css: an index of experiments, then one experiment card whose stage is a
-   sunken well beside its controls. Pills for every action and choice, hairlines instead of boxes, and
-   the gray wedge for the frame; each experiment's stimulus keeps its own geometry. */
 body[data-lab="uiux"] :is(button, input, textarea, select) { font-family: var(--f-ko); font-style: normal; }
 body[data-lab="uiux"] :is(em, i) { font-style: normal; }
 body[data-lab="uiux"] .uiux-shell { padding-bottom: 24px; }
-body[data-lab="uiux"] .uiux-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; }
-.lab-heading-aside { display: flex; flex-direction: column; flex-shrink: 0; align-items: flex-end; gap: 14px; }
-.lab-edition { color: var(--k6); font: 12px/1.5 var(--f-mono); letter-spacing: .04em; }
-.lab-edition b { color: var(--k9); font-weight: 400; }
-.lab-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* UI/UX Lab: choose a principle, try it, then read or record an observation. */
+body[data-lab="uiux"] .uiux-heading { padding: 24px 0 16px; }
+.experiment-nav [data-lab-expand] { flex: none; }
+#mobile-experiment, #experiment-heading, .experiment-stage { scroll-margin-top: 0; }
+.pc-caption[hidden] { display: none; }
 
 /* ---------- experiment index ---------- */
 .uiux-workspace { display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 24px; }
@@ -18,7 +16,7 @@ body[data-lab="uiux"] .uiux-heading { display: flex; align-items: flex-end; just
 .nav-header > span:last-child { color: var(--k5); font: 400 12px var(--f-mono); }
 .nav-group { padding-bottom: 16px; }
 .nav-group h2 { margin: 0 0 4px; padding: 0 12px; color: var(--k5); font: 400 12px/1.7 var(--f-ko); }
-.nav-group a { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 8px 12px; border-radius: 12px; color: var(--k6); font-size: 14px; line-height: 1.4; text-decoration: none; }
+.nav-group a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; border-radius: 8px; color: var(--k6); font-size: 14px; line-height: 1.4; text-decoration: none; }
 .nav-group a:hover { background: var(--k2); color: var(--k10); }
 .nav-group a[aria-current="page"] { background: var(--k10); color: var(--k0); font-weight: 500; }
 .nav-group a:focus-visible { outline-offset: -2px; }
@@ -26,24 +24,36 @@ body[data-lab="uiux"] .uiux-heading { display: flex; align-items: flex-end; just
 .nav-group a[aria-current] .nav-index { color: var(--k3); }
 .nav-footnote { margin: 0 12px; padding-top: 16px; border-top: 1px solid var(--k2); color: var(--k5); font-size: 12px; line-height: 1.8; }
 .mobile-picker { display: none; }
+body[data-lab="uiux"] .mobile-picker select { min-height: 44px; border-radius: 8px; }
 .mobile-picker label { flex-shrink: 0; color: var(--k6); font-size: 14px; }
 
 /* ---------- experiment ---------- */
+.experiment-heading { display: flex; align-items: baseline; gap: 8px 22px; margin-bottom: 16px; }
+.experiment-heading h2 { flex: none; margin: 0; color: var(--k9); font-size: 20px; font-weight: 500; line-height: 1.4; }
+#experiment-question { color: var(--k8); line-height: 1.6; font-size: 16px; text-wrap: pretty; word-break: keep-all; }
+.experiment-frame { padding: 12px 12px 0; border-radius: var(--lk-radius); background: var(--k1); }
+.frame-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 6px 0; }
+body[data-lab="uiux"] .frame-actions button { min-height: 44px; font-size: 14px; }
+.experiment-frame .uiux-behavior-controls { grid-area: 1 / 2; }
+.experiment-controls > .control-actions:first-child { margin: 0 0 18px; }
+.experiment-controls > .control-actions:not(.pc-motion-actions) .lab-button { flex: 1; padding: 6px; word-break: keep-all; }
+.experiment-controls > .pc-motion-actions { justify-content: center; }
+.experiment-controls .pc-check { min-height: 44px; }
+.experiment-controls .control-group:last-of-type { margin-bottom: 12px; }
+.experiment-frame :is(.experiment-controls, .experiment-stage) { align-self: start; }
+.experiment-frame .experiment-controls { position: sticky; top: calc(var(--lab-header-height, 52px) + 12px); }
+.experiment-stage:has(.pc-experiment) { padding: 12px; min-height: clamp(400px, calc(100svh - 320px), 640px); }
+.experiment-stage .pc-experiment { min-height: 0; }
+.experiment-stage .pc-experiment .pc-canvas { min-height: 0; max-height: min(55svh, 560px); }
+.experiment-stage .pc-caption { margin: 6px 8px; }
+.experiment-stage .bh-results .lab-button { justify-self: end; }
+.experiment-stage .bh-results { gap: 8px; }
+.experiment-stage .bh-results + .control-note { margin: 0; }
+.uiux-review-controls .review-switch button, .review-button { min-height: 44px; border-radius: 8px; }
+
 .experiment-page { min-width: 0; }
-.experiment-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 16px; }
-.experiment-title-group { display: flex; gap: 16px; min-width: 0; }
-.experiment-number { flex-shrink: 0; padding-top: 2px; color: var(--k4); font: 400 28px/1.2 var(--f-mono); }
-.experiment-title-copy { min-width: 0; }
 .mini-label { color: var(--k5); font: 400 12px/1.7 var(--f-ko); letter-spacing: 0; text-transform: uppercase; }
-.experiment-heading h2 { margin: 2px 0 4px; color: var(--k9); font-size: 20px; font-weight: 400; line-height: 1.35; letter-spacing: -.02em; scroll-margin-top: 12px; }
 #experiment-summary { max-width: 750px; color: var(--k6); font-size: 14px; line-height: 1.8; }
-.experiment-heading > .lab-button { flex-shrink: 0; margin-top: 8px; }
-.experiment-frame { padding: 0 12px 12px; border-radius: var(--lk-radius); background: var(--k1); }
-.experiment-frame-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 56px; padding: 8px; }
-.frame-label { display: flex; align-items: center; gap: 8px; color: var(--k6); font-size: 12px; }
-.frame-label svg { width: 16px; height: 16px; color: var(--k5); }
-.frame-position { color: var(--k5); font: 12px var(--f-ko); letter-spacing: 0; }
-.frame-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .notes-export-scope { margin: 12px 0 0; color: var(--k5); font-size: 12px; line-height: 1.7; }
 .experiment-layout { display: grid; grid-template-columns: minmax(0, 1fr) 272px; gap: 12px; }
 .experiment-stage { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 16px; min-width: 0; min-height: 420px; padding: 24px; border-radius: var(--lk-radius-m); background: var(--k0); }
@@ -60,7 +70,7 @@ body[data-lab="uiux"] .uiux-heading { display: flex; align-items: flex-end; just
 .experiment-controls input[type="checkbox"] { flex-shrink: 0; }
 .experiment-controls :is(input[type="number"], input[type="text"]) { width: 100%; }
 
-/* Buttons: pills; the primary and the pressed one are white. */
+/* Show the selected condition with a light fill. */
 .lab-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--k2); color: var(--k9); font: 400 14px/1.4 var(--f-ko); text-align: center; text-decoration: none; transition: background-color .15s, color .15s; }
 .lab-button:hover:not(:disabled) { background: var(--k3); color: var(--k10); }
 .lab-button.primary, .lab-button[aria-pressed="true"] { background: var(--k10); color: var(--k0); font-weight: 500; }
@@ -73,10 +83,7 @@ body[data-lab="uiux"] .uiux-heading { display: flex; align-items: flex-end; just
 .demo-card { padding: 20px; border-radius: var(--lk-radius-m); background: var(--k1); }
 
 /* ---------- observation and application ---------- */
-.observation-prompt { display: flex; align-items: baseline; gap: 12px; padding: 20px 4px; }
-.observation-prompt > .mini-label { flex-shrink: 0; color: var(--k9); font-size: 16px; font-weight: 500; line-height: 1.7; letter-spacing: 0; }
-.observation-prompt p { min-width: 0; color: var(--k9); font-size: 16px; font-weight: 400; line-height: 1.7; }
-.application-block { padding: 20px 24px 24px; border-radius: var(--lk-radius); background: var(--k1); }
+.application-block { margin-top: 16px; padding: 20px 24px 24px; border-radius: var(--lk-radius); background: var(--k1); }
 .application-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
 .application-heading h3 { color: var(--k9); font-size: 16px; font-weight: 500; }
 .application-block > p { max-width: 880px; color: var(--k6); font-size: 14px; line-height: 1.85; }
@@ -96,7 +103,7 @@ body[data-lab="uiux"] .uiux-heading { display: flex; align-items: flex-end; just
 .source-details ul { margin: 12px 0; padding-left: 20px; line-height: 2.1; }
 .source-details a { color: var(--k8); overflow-wrap: anywhere; text-underline-offset: 4px; }
 .experiment-pager { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px 4px 4px; font-size: 14px; }
-.experiment-pager a { max-width: 40%; padding: 8px 0; color: var(--k7); text-decoration: none; }
+.experiment-pager a { display:flex; align-items:center; min-height:44px; max-width: 40%; padding: 8px 0; color: var(--k7); text-decoration: none; }
 .experiment-pager a:hover { color: var(--k10); }
 .experiment-pager a[aria-disabled="true"] { visibility: hidden; }
 .experiment-pager span { color: var(--k5); font: 12px var(--f-ko); white-space: nowrap; }
@@ -115,60 +122,134 @@ body[data-lab="uiux"] :is(input, select):focus-visible { outline-offset: 2px; }
   .experiment-stage { padding: 30px; }
   .experiment-controls { padding: 16px 12px 12px; }
 }
-@media (min-width: 761px) {
-  .experiment-stage { min-height: clamp(420px, calc(100svh - 320px), 720px); }
-}
 @media (max-width: 1100px) {
   .uiux-workspace { grid-template-columns: 172px minmax(0, 1fr); gap: 16px; }
   .nav-group a { gap: 8px; padding-inline: 10px; }
   .experiment-layout { grid-template-columns: minmax(0, 1fr) 248px; }
   .experiment-stage { padding: 20px; }
-  .experiment-number { display: none; }
 }
 @media (max-width: 980px) {
   .uiux-workspace { display: block; }
-  .experiment-nav { margin-bottom: 20px; }
+  .experiment-nav { display: flex; gap: 8px; align-items: center; margin: 10px 0; }
+  .experiment-nav .mobile-picker { flex: 1; min-width: 0; }
+  .experiment-heading h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .experiment-heading { margin-bottom: 12px; }
+  .experiment-heading #experiment-question { color: var(--k9); font-size: 17px; font-weight: 500; }
+  .experiment-frame .experiment-controls { position: static; }
+  .experiment-stage:has(.pc-experiment) { min-height: 330px; }
   .nav-groups { display: none; }
   .mobile-picker { display: flex; align-items: center; gap: 16px; }
   .mobile-picker select { max-width: 410px; }
   .notes-footer { flex-direction: column; align-items: flex-start; gap: 12px; }
 }
 @media (max-width: 760px) {
-  body[data-lab="uiux"] .uiux-heading { flex-direction: column; align-items: flex-start; gap: 16px; }
-  .lab-heading-aside { flex-direction: row; justify-content: space-between; align-items: center; gap: 16px; width: 100%; }
-  .experiment-heading { gap: 12px; }
-  #experiment-summary { font-size: 14px; }
-}
-@media (max-width: 700px) {
-  .experiment-layout { display: flex; flex-direction: column; }
-  .experiment-frame { padding: 0 8px 8px; border-radius: 18px; }
-  .experiment-frame-head { min-height: 48px; gap: 8px; padding: 4px; }
-  .frame-actions { gap: 8px; }
-  .frame-actions .lab-button { min-height: 36px; padding: 0 12px; }
-  .experiment-stage { min-height: 240px; padding: 16px; border-radius: 12px; }
-  .experiment-stage .pc-experiment, .experiment-stage .pc-canvas { min-height: 0; }
-  .experiment-stage .pc-caption { margin: 10px 0 0; }
-  .experiment-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; padding: 16px 12px; }
-  .experiment-controls > h3, .experiment-controls > .control-note, .experiment-controls > .control-actions, .experiment-controls > fieldset { grid-column: 1 / -1; }
-  .experiment-controls.uiux-review-controls { display: block; }
+  body[data-lab="uiux"] .uiux-heading { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .experiment-frame { padding: 8px 8px 0; border-radius: 10px; }
+  .experiment-layout { display: flex; flex-direction: column; gap: 8px; }
+  .experiment-stage { width: 100%; padding: 12px; min-height: 0; border-radius: 8px; }
+  .experiment-frame .experiment-stage:has(.pc-experiment) {
+    position: sticky; top: calc(var(--lab-header-height, 52px) + 4px); z-index: 2;
+    min-height: 0; padding: 4px; box-shadow: 0 0 0 6px var(--k1);
+  }
+  .experiment-stage .pc-experiment .pc-canvas { height: clamp(148px, 32svh, 360px); }
+  .experiment-stage .pc-caption { margin: 4px 8px; font-size: 14px; }
+  .experiment-controls { display: block; width: 100%; padding: 4px 8px 8px; }
+  .experiment-controls .control-group { margin-bottom: 12px; }
+  .experiment-controls > .control-actions:first-child { margin-bottom: 12px; }
+  .experiment-controls > .control-actions:not(.pc-motion-actions) { gap: 6px; }
+  .frame-actions { border-top: 1px solid var(--k2); justify-content: space-between; }
+  .frame-actions .lab-button { padding-inline: 8px; }
+  .experiment-frame .experiment-controls :is(input,button,select) { scroll-margin-top: calc(32svh + 108px); }
+  .experiment-frame .uiux-behavior-controls :is(input,button,select), .experiment-frame .uiux-review-controls :is(input,button,select) { scroll-margin-top: 88px; }
+  .experiment-frame .uiux-behavior-controls { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .experiment-frame .uiux-behavior-controls .control-group { margin-bottom: 0; min-width: 0; align-content: start; gap: 4px; }
+  .experiment-frame .uiux-behavior-controls select { padding-inline: 8px 26px; }
+  .experiment-frame .uiux-behavior-controls .control-actions, .experiment-frame .uiux-behavior-controls .control-group:only-child, [data-experiment="jakob"] .uiux-behavior-controls .control-group { grid-column: 1 / -1; margin: 0; }
+  .experiment-frame .uiux-behavior-controls .control-note { font-size: 13px; margin-top: 4px; }
+  .uiux-behavior-stage .bh-experiment { min-height: 0; gap: 12px; }
+  .uiux-behavior-stage .readout { font-size: 16px; line-height: 1.5; min-height: 3em; }
+  .uiux-behavior-stage .bh-stimulus { min-height: 96px; width: 104px; }
+  .uiux-behavior-stage .bh-fitts-field { min-height: clamp(150px, 24svh, 220px); }
+  .uiux-behavior-stage .bh-memory-window { min-height: 112px; padding-inline: 4px; }
+  .uiux-behavior-stage .bh-digits { font-size: clamp(19px, 5.8vw, 28px); }
+  .uiux-behavior-stage .bh-shop { padding: 12px; }
+  .uiux-behavior-stage .bh-shop-content { display: none; }
+  .uiux-review-stage { padding: 12px; gap: 8px; }
+  .review-device { border-radius: 8px; }
+  .review-device-body { padding: 14px; min-height: 0; }
+  .review-product { margin-block: 14px; }
+  .review-device-bar { padding: 8px 14px; }
+  .uiux-review-controls .review-switch { flex-direction: row; gap: 4px; }
+  .uiux-review-controls .review-switch button { flex: 1; padding: 8px 4px; text-align: center; }
+  .lab-sheet .experiment-stage { justify-content: flex-start; overflow: auto; overscroll-behavior: contain; }
+  .lab-sheet .experiment-stage > :first-child { flex: none; }
+  .lab-sheet .experiment-stage:has(.pc-experiment) { padding: 6px; }
+  .lab-sheet .experiment-stage .pc-experiment { min-height: 100%; }
+  .lab-sheet .experiment-stage .pc-canvas { height: 32dvh; }
+  .lab-sheet.is-preview-large .pc-experiment .pc-canvas { height: 47dvh; }
+  .lab-sheet .experiment-controls { padding: 16px 20px 32px; }
+  .lab-sheet:has(.uiux-behavior-stage, .uiux-review-stage, .pc-hierarchy) .lab-sheet-preview { height: clamp(min(336px, 58dvh), 52dvh, 540px); }
+  .lab-sheet.is-preview-large:has(.uiux-behavior-stage, .uiux-review-stage, .pc-hierarchy) .lab-sheet-preview { height: 68dvh; }
   .experiment-controls :is(select, input[type="text"], input[type="number"]), .mobile-picker select, .review-field :is(input, select), .observation-notes textarea { font-size: 16px; }
   .observation-notes summary span { display: block; margin: 0 0 0 18px; }
-  .application-block { padding: 16px 20px 20px; border-radius: 18px; }
-  .observation-notes, .source-details { padding: 4px 20px 12px; border-radius: 18px; }
+  .application-block { padding: 16px 20px 20px; border-radius: 10px; }
+  .observation-notes, .source-details { padding: 4px 20px 12px; border-radius: 10px; }
   .experiment-pager { font-size: 12px; }
-  body[data-lab="uiux"] .uiux-heading { padding: 20px 0 16px; }
-  .uiux-heading .study-kicker { margin-bottom: 6px; }
-  .uiux-heading p { margin-top: 8px; }
-  .experiment-nav { margin-bottom: 16px; }
   .mobile-picker { gap: 12px; }
   .mobile-picker select { flex: 1; min-width: 0; }
-  .experiment-heading { gap: 8px; margin-bottom: 12px; }
-  .experiment-heading > .lab-button { margin-top: 0; }
 }
 @media (max-width: 480px) {
-  .experiment-controls { display: block; }
-  .experiment-heading { flex-wrap: wrap; gap: 12px; }
   .application-heading { flex-direction: column; align-items: flex-start; gap: 12px; }
+}
+@media (max-width: 380px) {
+  .mobile-picker label { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .experiment-nav .mobile-picker select { padding-left: 10px; }
+  .experiment-heading #experiment-question { font-size: 16px; }
+  .experiment-controls { padding-inline: 4px; }
+  .experiment-frame .uiux-behavior-controls select { padding-inline: 6px 22px; background-position: right 6px center; }
+  .uiux-behavior-stage .bh-fitts-field { min-height: 138px; }
+  .uiux-behavior-stage .bh-stimulus { min-height: 72px; width: 84px; font-size: 52px; }
+  .experiment-stage .pc-experiment .pc-canvas { height: 27svh; }
+  .uiux-behavior-stage .bh-shop { padding: 8px; }
+}
+@media (max-height: 660px) {
+  .experiment-frame .experiment-stage:has(.pc-hierarchy), .experiment-frame .experiment-controls { position: static; }
+}
+@media (min-width: 540px) and (max-width: 980px) and (max-height: 560px) {
+  body[data-lab="uiux"] .uiux-heading, .mobile-picker label { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .uiux-workspace { display: grid; grid-template-columns: minmax(168px, 30%) minmax(0,1fr); gap: 0 14px; }
+  .experiment-page { display: contents; }
+  .experiment-page > * { min-width: 0; grid-column: 1 / -1; }
+  .experiment-page > .experiment-heading { grid-column: 2; align-self: center; margin: 0; }
+  .experiment-heading #experiment-question { font-size: 15px; }
+  .experiment-nav { margin: 6px 0; }
+  .experiment-nav .mobile-picker select { padding-inline: 8px 24px; font-size: 14px; }
+  .experiment-nav [data-lab-expand] { display: none !important; }
+  .experiment-layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(212px,32%); gap: 10px; }
+  .experiment-frame .experiment-stage:has(.pc-experiment) { min-height: 0; padding: 4px; }
+  .experiment-frame .pc-experiment .pc-canvas { height: calc(100svh - 145px); max-height: 100%; }
+  .experiment-frame .uiux-behavior-controls { display: block; }
+  .experiment-frame .uiux-behavior-controls .control-group { margin-bottom: 8px; }
+  .experiment-frame .experiment-controls { padding: 4px; }
+  .experiment-controls .control-group { margin-bottom: 10px; }
+  .uiux-behavior-stage { padding: 10px 12px; }
+  .uiux-behavior-stage .bh-experiment, .uiux-behavior-stage .bh-choice-grid { gap: 6px; }
+  .uiux-behavior-stage .bh-menu-item { padding-inline: 3px; font-size: 13px; }
+  .uiux-behavior-stage .bh-stimulus { min-height: 56px; width: 72px; font-size: 42px; }
+  .uiux-behavior-stage .bh-choice { padding: 4px 2px; min-height: 44px; gap: 4px; font-size: 21px; }
+  .uiux-behavior-stage .bh-key { padding: 2px; min-width: 16px; font-size: 12px; }
+  .uiux-behavior-stage .readout { font-size: 14px; min-height: 42px; }
+  .uiux-behavior-stage .bh-fitts-field { min-height: 128px; }
+  .uiux-behavior-stage .bh-shop { padding: 12px; gap: 8px; }
+  .uiux-behavior-stage .bh-menu-item { min-height: 56px; padding: 4px 0; }
+  .uiux-behavior-stage .bh-jakob-menu { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 2px; }
+  .uiux-behavior-stage .bh-digits { font-size: clamp(20px, 3.6vw, 28px); letter-spacing: 0; }
+  .uiux-behavior-stage .bh-shop-content { display: none; }
+}
+@media (max-height: 480px) {
+  .experiment-frame .experiment-stage:has(.pc-experiment) { position: static; }
+  body[data-lab="uiux"] .lab-sheet[open] .lab-sheet-preview { height: 100%; }
+  .lab-sheet[open] .pc-experiment .pc-canvas { height: 62dvh; }
 }
 @media (max-width: 420px) {
   .uiux-behavior-stage .bh-choice { flex-direction: column; gap: 4px; }
@@ -178,8 +259,3 @@ body[data-lab="uiux"] :is(input, select):focus-visible { outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   body[data-lab="uiux"] *, body[data-lab="uiux"] *::before, body[data-lab="uiux"] *::after { transition: none !important; scroll-behavior: auto; }
 }
-
-.experiment-number[hidden],#experiment-kicker[hidden],#frame-position[hidden],.pc-caption[hidden]{display:none}
-.experiment-frame-head{justify-content:flex-end;padding-block:8px}
-.observation-prompt{margin:16px 0 20px;padding:0;border:0;background:none;align-items:baseline}
-#experiment-question{font-size:16px;line-height:1.65}

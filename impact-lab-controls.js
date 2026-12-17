@@ -26,7 +26,7 @@
     const empty=document.createElement('p');empty.className='deck-empty';empty.dataset.i18n=name==='active'?'deck.empty':'deck.full';empty.textContent=t(empty.dataset.i18n);
     zone.setAttribute('aria-labelledby',title.id);zone.append(title,list,empty);zones[name]={zone,list,empty};
   }
-  // Deck choice → cards in use → available cards; the comparison study follows the editor.
+  // Keep both sets mounted so cards can be dragged between them.
   const activeHead=document.createElement('div');activeHead.className='deck-zone-head';
   activeHead.append(zones.active.zone.querySelector('h3'),$('.deck-help'));
   zones.active.zone.prepend(activeHead);
@@ -34,6 +34,48 @@
   $('#effects').replaceChildren(zones.active.zone,zones.library.zone);
   $('.attack-presets').after($('#preset-description'));
   $('#effects').after($('#impact-study'));
+  const panel=$('#effect-panel');
+  const jumpBar=$('.deck-nav');
+  const study=$('#impact-study');
+  const jumpButtons=[...jumpBar.querySelectorAll('[data-jump]')];
+  const innerScroll=()=>getComputedStyle(panel).overflowY==='auto';
+  $('#zone-active').tabIndex=-1;
+  $('#zone-library').tabIndex=-1;
+
+  // The editor scrolls in the side panel on wide screens, or under the pinned arena on phones.
+  function jumpToSection(name){
+    const editor=name==='editor';
+    if(name==='study')study.open=true;
+    const target=editor?$('.lab-modes'):name==='study'?study:zones[name].zone;
+    const nested=innerScroll();
+    const top=nested?panel.getBoundingClientRect().top:$('.play-area').getBoundingClientRect().height;
+    const offset=target.getBoundingClientRect().top-top-(editor?8:jumpBar.offsetHeight+6);
+    const scroller=nested?panel:window;
+    scroller.scrollBy({top:offset,behavior:'instant'});
+    const focus=editor?$('[data-preset][aria-selected="true"]'):name==='study'?study.querySelector('summary'):$('#zone-'+name);
+    focus.focus({preventScroll:true});
+    updateJumpBar();
+  }
+  document.querySelectorAll('[data-jump]').forEach(button=>button.addEventListener('click',()=>jumpToSection(button.dataset.jump)));
+  function updateJumpBar(){
+    if($('#free-lab').hidden||!jumpBar.getClientRects().length)return;
+    const edge=jumpBar.getBoundingClientRect().bottom+32;
+    const studyTop=study.getBoundingClientRect().top;
+    const atEnd=innerScroll()?panel.scrollTop+panel.clientHeight>=panel.scrollHeight-2:scrollY+innerHeight>=document.documentElement.scrollHeight-2;
+    const current=studyTop<=edge||(atEnd&&study.open)?'study':zones.library.zone.getBoundingClientRect().top<=edge||atEnd?'library':'editor';
+    jumpButtons.forEach(button=>{
+      if(button.dataset.jump===current)button.setAttribute('aria-current','location');
+      else button.removeAttribute('aria-current');
+    });
+  }
+  let jumpFrame;
+  function scheduleJumpBar(){
+    if(!jumpFrame)jumpFrame=requestAnimationFrame(()=>{jumpFrame=0;updateJumpBar();});
+  }
+  for(const scroller of [window,panel])scroller.addEventListener('scroll',scheduleJumpBar,{passive:true});
+  const jumpObserver=new ResizeObserver(scheduleJumpBar);
+  for(const element of [jumpBar,$('#free-lab'),zones.active.zone,zones.library.zone,study])jumpObserver.observe(element);
+
   const presets = window.impactPresets;
   const icons = {
     all:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
@@ -103,9 +145,8 @@
     button.addEventListener('click',()=>browseFan(direction));
   }
   fanCount.setAttribute('role','status');fanCount.setAttribute('aria-live','polite');
-  // Browsing is by swipe, drag, hover and keyboard; only the position counter remains below the hand.
-  fanNav.append(fanCount);
-  zones.library.zone.insertBefore(fanHelp,fan);zones.library.zone.append(fanNav);
+  fanNav.append(fanPrevious,fanCount,fanNext);
+  zones.library.zone.append(fanNav,fanHelp);
   const categories=choices('category',['all',...Object.keys(presets.categories)],key=>{
     if(filters[model.active]===key)return;
     filters[model.active]=key;
@@ -134,7 +175,21 @@
   };
   fan.addEventListener('animationend',dealt);
   fan.addEventListener('animationcancel',dealt);
-  fanHelp.before(categories);
+  const handHeading=document.createElement('div');
+  handHeading.className='hand-heading';
+  const categorySelect=document.createElement('select');
+  categorySelect.className='hand-category';
+  categorySelect.dataset.i18nAriaLabel='category.label';
+  categorySelect.setAttribute('aria-label',t('category.label'));
+  for(const button of categories.children){
+    const key=button.dataset.category;
+    const option=new Option(t('category.'+key),key);
+    option.dataset.i18n='category.'+key;
+    categorySelect.add(option);
+  }
+  categorySelect.addEventListener('change',()=>categories.children[categorySelect.selectedIndex].click());
+  handHeading.append($('#zone-library'),categorySelect);
+  fan.before(handHeading,categories);
   const matchesFilter=id=>filters[model.active]==='all'||categoryOf[id]===filters[model.active];
   const libraryIds=()=>deck().order.filter(id=>!deck().effects[id].on && matchesFilter(id));
   function selectFan(id,focus=false){
@@ -154,6 +209,7 @@
     if(!ids.includes(fanSelection[model.active]))fanSelection[model.active]=ids[Math.min(2,ids.length-1)]||null;
     const selected=ids.indexOf(fanSelection[model.active]);
     const filter=filters[model.active];
+    categorySelect.value=filter;
     for(const button of categories.children)button.setAttribute('aria-pressed',String(button.dataset.category===filter));
     zones.library.empty.hidden=ids.length>0;
     zones.library.empty.textContent=t(filter==='all'?'deck.full':'category.empty');
@@ -185,7 +241,7 @@
       }
     });
     const front=fan.querySelector('.fan-selected');
-    if(front&&front.offsetHeight)fan.style.height=(front.offsetHeight+72)+'px';
+    if(front&&front.offsetHeight)fan.style.setProperty('--hand-height',front.offsetHeight+'px');
     fan.querySelectorAll('.fan-peek').forEach(tile=>{if(tile.classList.contains('fan-away')||tile.hidden)tile.classList.remove('fan-peek');});
     fan.hidden=!ids.length;fanHelp.hidden=!ids.length;fanNav.hidden=ids.length<2;
     fanPrevious.disabled=fanNext.disabled=ids.length<2;
@@ -257,10 +313,10 @@
     const panel=$('#effect-panel'), panelBox=panel.getBoundingClientRect();
     if(panel.scrollHeight>panel.clientHeight&&getComputedStyle(panel).overflowY!=='visible'){
       if(drag.py>Math.min(innerHeight,panelBox.bottom)-34)panel.scrollTop+=7;
-      else if(drag.py<panelBox.top+34)panel.scrollTop-=7;
+      else if(drag.py<jumpBar.getBoundingClientRect().bottom+32)panel.scrollTop-=7;
     }else{
       if(drag.py>innerHeight-34)window.scrollBy(0,7);
-      else if(drag.py<34)window.scrollBy(0,-7);
+      else if(drag.py<jumpBar.getBoundingClientRect().bottom+32)window.scrollBy(0,-7);
     }
     drag.frame=requestAnimationFrame(paintDrag);
   }
@@ -328,8 +384,8 @@
     if(!motionAllowed()){clone.remove();return;}
     const to=tile.getBoundingClientRect(), panel=$('#effect-panel').getBoundingClientRect();
     // Keep distant destinations at the visible edge; never scroll away from the user's controls.
-    const mobile=innerWidth<=900, play=$('.play-area').getBoundingClientRect();
-    const top=Math.max(0,mobile?play.bottom:panel.top)+8;
+    const mobile=!innerScroll(), play=$('.play-area').getBoundingClientRect();
+    const top=Math.max(0,mobile?play.bottom:panel.top,jumpBar.getBoundingClientRect().bottom)+8;
     const bottom=Math.min(innerHeight,panel.bottom)-8;
     const visible=to.top>=top&&to.bottom<=bottom;
     const endX=Math.max(Math.max(8,panel.left),Math.min(to.left,Math.min(innerWidth,panel.right)-from.width));

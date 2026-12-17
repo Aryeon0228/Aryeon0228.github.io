@@ -42,12 +42,16 @@
 .pc-unaligned .pc-booking-details > div:nth-child(2) { margin-left: 14px; }
 .pc-unaligned .pc-booking-bottom > p { align-self: flex-end; max-width: 92%; }
 .pc-unaligned .pc-booking-action { width: calc(100% - 32px); margin-left: 32px; }
-@media (max-width: 600px) {
+@media (max-width: 760px) {
   .pc-experiment { min-height: 320px; }
   .pc-canvas { min-height: 230px; }
   .pc-caption { margin: 8px 14px 20px; }
-  .pc-booking { width: calc(100% - 16px); margin-top: 12px; padding: 22px 18px; border-radius: 18px; }
-  .pc-booking-details > div { grid-template-columns: 74px minmax(0, 1fr); gap: 8px; }
+  .pc-booking { width: min(100%, 490px); margin: 0; padding: 14px; border-radius: 8px; gap: calc(var(--pc-section-gap) * .66); font-size: 14px; }
+  .pc-booking-kicker, .pc-booking-bottom p { font-size: 14px; }
+  .pc-booking-bottom { gap: 10px; }
+  .pc-booking .pc-booking-title { font-size: calc(var(--pc-title-size) * .9); }
+  .pc-booking-action { min-height: 44px; padding: 8px 12px; border-radius: 8px; }
+  .pc-booking-details > div { grid-template-columns: 62px minmax(0, 1fr); gap: 6px; }
   .pc-unaligned .pc-booking-heading { margin-left: 16px; }
   .pc-unaligned .pc-booking-details > div:nth-child(2) { margin-left: 6px; }
 }

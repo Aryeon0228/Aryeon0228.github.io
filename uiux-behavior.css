@@ -67,10 +67,6 @@
 .uiux-behavior-stage .bh-recall-row input { flex: 1; width: 0; }
 .uiux-behavior-stage .bh-recall-row button { flex: 0 0 auto; }
 .uiux-behavior-stage .bh-memory-solution { font-size: 20px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; text-align: center; word-break: normal; }
-.uiux-behavior-stage .bh-stage-actions { display: none; }
-@media (max-width: 700px) {
-  .uiux-behavior-stage .bh-stage-actions:not([hidden]) { display: flex; justify-content: center; margin: 0 0 18px; }
-}
 @media (max-width: 620px) {
   .uiux-behavior-stage .bh-choice-grid { gap: 8px; }
   .uiux-behavior-stage .bh-choice { gap: 5px; padding: 8px 3px; font-size: 24px; }

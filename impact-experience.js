@@ -71,7 +71,7 @@ window.setupImpactExperience = ({applyMix, clearFlights, motionAllowed, activeDe
     applyMix(stages[step]);
     paint(previous);
   }
-  function setMode(next) {
+  function setMode(next, remember = true) {
     if (guided === next) return;
     clearFlights();
     guided = next;
@@ -89,6 +89,8 @@ window.setupImpactExperience = ({applyMix, clearFlights, motionAllowed, activeDe
       applyMix();
     }
     $('#effect-panel').scrollTop = 0;
+    if (!remember) return;
+    if (!guided && location.hash === '#guide') history.replaceState(history.state, '', location.pathname + location.search);
     try { localStorage.setItem(modeKey, guided ? 'guide' : 'free'); } catch {}
   }
   modes.forEach(button => button.addEventListener('click',()=>setMode(button.dataset.mode==='guide')));
@@ -111,5 +113,6 @@ window.setupImpactExperience = ({applyMix, clearFlights, motionAllowed, activeDe
   });
   let startGuided = true;
   try { startGuided = localStorage.getItem(modeKey) !== 'free'; } catch {}
-  setMode(startGuided);
+  // Previewing the home card's guide should not overwrite a saved free-play preference.
+  setMode(location.hash === '#guide' || startGuided, false);
 };

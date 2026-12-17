@@ -3,7 +3,14 @@ import {fitExposure} from './lighting-physics.mjs';
 import {SOURCES} from './light-sources.mjs';
 
 export function initRoomLab(showRoom){
- const $=id=>document.getElementById(id);let state=roomDefaults(),queued=false,drag=null,viewer=null,loading=false,failed=false;
+ // The home card shows an incandescent lamp 3 m above the sensor.
+ // The original classroom example still opens with one candle at 1 m.
+ const initial=roomDefaults();
+ if(new URLSearchParams(location.search).get('scene')==='window-lamp'){
+  initial.lamp='incandescent';initial.distance=3;
+ }
+ const $=id=>document.getElementById(id);
+ let state={...initial},queued=false,drag=null,viewer=null,loading=false,failed=false;
  const canvases=[$('room-left-canvas'),$('room-right-canvas')];
  function error(message){failed=true;$('room-render-status').hidden=false;$('room-render-status').textContent=message;document.querySelectorAll('.room-lamp-handle,.room-sensor-label').forEach(el=>el.hidden=true);}
  function draw(){
@@ -17,6 +24,8 @@ export function initRoomLab(showRoom){
  function queueDraw(){if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;draw();});}}
  const visibility=new MutationObserver(queueDraw);visibility.observe($('room-panel'),{attributes:true,attributeFilter:['hidden']});
  const fmt=x=>x===0?'0':x>=1000?x.toLocaleString('en-US',{maximumFractionDigits:2}):x>=.01?x.toLocaleString('en-US',{maximumFractionDigits:3}):x.toLocaleString('en-US',{maximumSignificantDigits:3});
+ const first=roomContributions(initial);
+ $('room-starting-light').textContent=`처음에는 창빛 ${fmt(first.windowLux)} lx에 ${initial.distance} m 위의 ${SOURCES[initial.lamp].name}이 ${fmt(first.lampLux)} lx를 더합니다.`;
  function update(){
   const r=roomContributions(state);
   $('room-outside').value=state.outside;$('room-lamp').value=state.lamp;$('room-outside-art').src='assets/'+SOURCES[state.outside].image+'.png';$('room-lamp-art').src='assets/'+SOURCES[state.lamp].image+'.png';
@@ -50,7 +59,7 @@ export function initRoomLab(showRoom){
   if(previous?.canvas.hasPointerCapture(previous.id))previous.canvas.releasePointerCapture(previous.id);
   update();
  }
- const resetView=()=>{finishDrag();const defaults=roomDefaults();apply({viewYaw:defaults.viewYaw,viewPitch:defaults.viewPitch});};
+ const resetView=()=>{finishDrag();apply({viewYaw:initial.viewYaw,viewPitch:initial.viewPitch});};
  for(const canvas of canvases){
   canvas.addEventListener('pointerdown',e=>{
    if(drag||e.isPrimary===false||(e.pointerType==='mouse'&&e.button!==0))return;
@@ -83,11 +92,18 @@ export function initRoomLab(showRoom){
    apply({lampAzimuth:((state.lampAzimuth+(e.key==='ArrowLeft'?-10:e.key==='ArrowRight'?10:0)+540)%360)-180,lampElevation:Math.min(90,Math.max(2,state.lampElevation+(e.key==='ArrowUp'?5:e.key==='ArrowDown'?-5:0)))});
   });
  }
- function resetLamp(){finishDrag();const d=roomDefaults();apply({distance:d.distance,lampAzimuth:d.lampAzimuth,lampElevation:d.lampElevation});}
+ function resetLamp(){finishDrag();apply({distance:initial.distance,lampAzimuth:initial.lampAzimuth,lampElevation:initial.lampElevation});}
  $('room-lamp-reset').onclick=resetLamp;
  window.addEventListener('pagehide',e=>{if(!e.persisted){visibility.disconnect();viewer?.dispose();}},{once:true});
  $('room-view-reset').onclick=resetView;
- function reset(){finishDrag();state=roomDefaults();update();}$('room-reset').onclick=reset;$('reset').addEventListener('click',reset);update();
+ function reset(){finishDrag();state={...initial};update();}$('room-reset').onclick=reset;update();
+ const sizeButton=$('room-size');
+ sizeButton.onclick=()=>{
+  const large=$('room-panel').classList.toggle('large-rooms');
+  sizeButton.setAttribute('aria-pressed',String(large));
+  sizeButton.textContent=large?'나란히 보기':'크게 보기';
+  document.querySelector('.room-views').scrollIntoView({block:'start'});
+ };
  const context=document.modelContext;
  if(context?.registerTool){const lifecycle=new AbortController();try{Promise.resolve(context.registerTool({name:'configure_window_room',description:'Configure the window-room experiment and show its tab. Both views share one exposure: window light alone versus the same room with a local light. reach is an illustrative receiving-surface fraction, not glass transmission. viewYaw and viewPitch are shared camera angles in degrees; rotating never moves the lights or receiver. lampAzimuth and lampElevation position the draggable point light about the floor sensor. Lux includes inverse-square falloff, cosine incidence and object occlusion. indirect enables a finite-patch one-bounce diffuse approximation from floor and walls. Returns direct lux, estimated indirect lux and their totals separately. bloom changes the display only. Returns lux contributions after updating.',inputSchema:roomSchema,annotations:{readOnlyHint:false,untrustedContentHint:false},async execute(input){const result=apply(input);showRoom();await new Promise(requestAnimationFrame);return result;}},{signal:lifecycle.signal})).catch(()=>{});}catch{}window.addEventListener('pagehide',()=>lifecycle.abort(),{once:true});}
  return {reset};

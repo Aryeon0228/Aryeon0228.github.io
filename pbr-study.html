@@ -4,15 +4,17 @@
 <link rel="icon" href="assets/penumbra.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="fonts-kr.css?v=f5f1e4258488">
 <link rel="stylesheet" href="penumbra-ui.css?v=164270ef4933">
-<link rel="stylesheet" href="lab-navigation.css?v=23e1ca38f9a8">
-<link rel="stylesheet" href="lab-kit.css?v=e7c48e751e1f">
+<link rel="stylesheet" href="lab-navigation.css?v=92bb80db9502">
+<link rel="stylesheet" href="lab-kit.css?v=7156ae9e3ed6">
 <link rel="stylesheet" href="lab-typography.css?v=20628783388b">
-<link rel="stylesheet" href="lab-interface.css?v=ec559c44f771">
-<link rel="stylesheet" href="shader-lab.css?v=f8a82e9bae6e">
+<link rel="stylesheet" href="lab-interface.css?v=998a54355e5c">
+<link rel="stylesheet" href="shader-lab.css?v=3fc5a0c33817">
 <script src="penumbra-ui.js?v=6fe9293ba561" defer></script>
-<script src="lab-navigation.js?v=904e15b6ff99" defer></script>
+<script src="lab-navigation.js?v=263f95e71844" defer></script>
 <script src="home-theme.js?v=067958733775" defer></script>
-<script type="module" src="pbr-study.mjs?v=0db37c2d3960"></script><script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script><link rel="stylesheet" href="pbr-study.css?v=19c8de1e7c4e"></head>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+<script type="module" src="pbr-study.mjs?v=0db37c2d3960"></script>
+<link rel="stylesheet" href="pbr-study.css?v=19c8de1e7c4e"></head>
 <body data-lab="shader"><a class="skip-link" href="#study">실험으로 건너뛰기</a>
 <div class="site-header"><nav class="site-nav nav-wrap" aria-label="주 메뉴">
   <a class="wordmark" href="https://studio-penumbra.com/#home" aria-label="Studio Penumbra 처음으로"><span class="brand-orbit" aria-hidden="true"><svg viewBox="0 0 36 28" focusable="false"><defs><linearGradient id="brand-limb" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0" stop-color="#ddd"/><stop offset=".52" stop-color="#999" stop-opacity=".3"/><stop offset="1" stop-color="#777" stop-opacity=".12"/></linearGradient><linearGradient id="brand-crescent" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0" stop-color="#eee" stop-opacity=".3"/><stop offset=".3" stop-color="#fff"/><stop offset=".65" stop-color="#ddd" stop-opacity=".8"/><stop offset="1" stop-color="#999" stop-opacity=".08"/></linearGradient><linearGradient id="brand-ring-shadow" gradientUnits="userSpaceOnUse" x1="1" y1="14" x2="35" y2="14"><stop offset="0" stop-color="#999"/><stop offset=".38" stop-color="#bbb"/><stop offset=".53" stop-color="#999" stop-opacity=".65"/><stop offset=".63" stop-color="#777" stop-opacity="0"/><stop offset=".74" stop-color="#777" stop-opacity="0"/><stop offset=".88" stop-color="#999" stop-opacity=".8"/><stop offset="1" stop-color="#aaa"/></linearGradient></defs><ellipse cx="18" cy="14" rx="17" ry="4" fill="none" stroke="#777"/><circle cx="18" cy="14" r="10.5" fill="#000" stroke="url(#brand-limb)"/><path d="M18 3.5A10.5 10.5 0 0 0 18 24.5" fill="none" stroke="url(#brand-crescent)" stroke-width="1.6"/><path d="M1 14A17 4 0 0 0 35 14" fill="none" stroke="url(#brand-ring-shadow)"/></svg></span><span><small>STUDIO</small>PENUMBRA</span></a>
@@ -25,7 +27,7 @@
 <div class="study-grid"><section class="result-column" aria-label="비교 결과">
 <h2 id="study-question">같은 색인데 반사는 왜 다를까요?</h2><p id="study-description"></p>
 <div class="pair-labels"><strong id="left-label"></strong><strong id="right-label"></strong></div>
-<div id="study-view" tabindex="0" aria-label="두 재질 비교. 드래그하면 두 화면의 시점이 함께 움직입니다."></div>
+<div id="study-view" role="group" tabindex="0" aria-label="두 재질 비교. 드래그하면 두 화면의 시점이 함께 움직입니다."></div>
 <p class="view-hint">드래그 회전 · 스크롤 확대 · 두 화면의 시점과 조명은 같습니다.</p>
 <div class="study-actions"><button id="reset-camera">시점 초기화</button><button id="save-baseline">현재값을 기준으로 저장</button><button id="compare-baseline" aria-pressed="false" disabled>기준과 비교</button><button id="restore-baseline" disabled>기준값 복원</button></div>
 <p id="compare-note" class="muted"></p><p id="render-error" role="alert" hidden></p>

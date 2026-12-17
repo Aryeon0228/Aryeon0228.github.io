@@ -1,6 +1,6 @@
-import {perceptionModules} from './uiux-perception.mjs?v=5bdfbc488422';
-import {behaviorModules} from './uiux-behavior.mjs?v=fedd388ead8d';
-import {reviewModules} from './uiux-review.mjs?v=282dc6746934';
+import {perceptionModules} from './uiux-perception.mjs?v=b8e2e313330b';
+import {behaviorModules} from './uiux-behavior.mjs?v=97d1a45fffe3';
+import {reviewModules} from './uiux-review.mjs?v=1c62aaa0ad99';
 import {createExperimentSession} from './uiux-session.mjs?v=3ba308e9f6f1';
 export const modules=[...perceptionModules,...behaviorModules,...reviewModules];
 const $=id=>document.getElementById(id);
@@ -26,7 +26,7 @@ function buildNavigation(){
  for(const [title,items] of groups){const group=document.createElement('div');group.className='nav-group';const h=document.createElement('h2');h.textContent=title;group.append(h);const options=document.createElement('optgroup');options.label=title;
   for(const item of items){group.append(navLink(item,modules.indexOf(item)));const option=document.createElement('option');option.value=item.id;option.textContent=item.title;options.append(option);}container.append(group);select.append(options);
  }
- select.addEventListener('change',()=>location.hash=select.value);mobile.append(label,select);nav.append(mobile,container);const foot=document.createElement('p');foot.className='nav-footnote';foot.textContent='한 조건을 바꾼 뒤, 무엇이 달라졌는지 설명해보세요.';container.append(foot);
+ select.addEventListener('change',()=>location.hash=select.value);mobile.append(label,select);nav.prepend(mobile,container);const foot=document.createElement('p');foot.className='nav-footnote';foot.textContent='한 조건을 바꾼 뒤, 무엇이 달라졌는지 설명해보세요.';container.append(foot);
 }
 function updateApplication(){if(active)$('application-copy').textContent=active.applications?.[context]||'';}
 function renderModule(){
@@ -35,13 +35,16 @@ function renderModule(){
  if(active)drafts[active.id]=$('reflection').value;
  rememberExperiment();controller?.abort();cleanup?.();controller=new AbortController();cleanup=null;snapshot=null;active=module;
  const index=modules.indexOf(module);
- $('experiment-number').textContent=String(index+1).padStart(2,'0');$('frame-position').textContent=String(index+1).padStart(2,'0')+' / '+String(modules.length).padStart(2,'0');$('experiment-page').dataset.experiment=module.id;
+ $('experiment-page').dataset.experiment=module.id;
  document.title=module.title+' · UI/UX Lab | Studio Penumbra';
- $('experiment-kicker').textContent=module.category+' / '+module.en;
  $('experiment-heading').textContent=module.title;
  $('experiment-summary').textContent=module.summary;
  $('experiment-question').textContent=module.prompt;
- $('experiment-stage').replaceChildren();$('experiment-controls').replaceChildren();
+ const stage=$('experiment-stage'),controls=$('experiment-controls');
+ stage.replaceChildren();controls.replaceChildren();
+ // Timed exercises begin with a setup step. Keep the tab order consistent with it.
+ if(behaviorModules.includes(module))stage.before(controls);
+ else stage.after(controls);
  // Feature classes belong to the mounted module and must not leak to the next experiment.
  $('experiment-stage').className='experiment-stage';$('experiment-controls').className='experiment-controls';
  try{const mounted=module.mount({stage:$('experiment-stage'),controls:$('experiment-controls'),signal:controller.signal,announce,state:experimentSession.get(module.id)});cleanup=typeof mounted==='function'?mounted:mounted?.cleanup;snapshot=mounted?.getState||null;}catch(error){console.error(error);const p=document.createElement('p');p.className='lab-error';p.textContent='실험을 열지 못했어요. 실험 초기화를 눌러 다시 시작해주세요.';$('experiment-stage').replaceChildren(p);}
@@ -55,9 +58,19 @@ function renderModule(){
  $('experiment-counter').textContent=String(index+1).padStart(2,'0')+' / '+String(modules.length).padStart(2,'0');updateApplication();
 }
 buildNavigation();renderModule();
-document.querySelector('.skip-link')?.addEventListener('click',event=>{event.preventDefault();$('experiment-heading').focus();$('experiment-heading').scrollIntoView({block:'start'});});
-window.addEventListener('hashchange',()=>{renderModule();$('experiment-heading').focus({preventScroll:true});});
-$('reset-experiment').addEventListener('click',()=>{const id=active.id;drafts[id]=$('reflection').value;experimentSession.clear(id);active=null;renderModule();announce('현재 실험을 처음 상태로 되돌렸어요.');});
+function revealExperiment(){
+ const heading=$('experiment-heading');
+ const first=$('mobile-experiment').getClientRects().length?$('mobile-experiment'):heading;
+ first.focus({preventScroll:true});
+ first.scrollIntoView({block:'start',behavior:'instant'});
+}
+document.querySelector('.skip-link')?.addEventListener('click',event=>{event.preventDefault();revealExperiment();});
+window.addEventListener('hashchange',()=>{
+ const previous=active;
+ renderModule();
+ if(active!==previous)revealExperiment();
+});
+$('reset-experiment').addEventListener('click',()=>{const id=active.id;drafts[id]=$('reflection').value;experimentSession.clear(id);active=null;renderModule();revealExperiment();announce('현재 실험을 처음 상태로 되돌렸어요.');});
 $('copy-link').addEventListener('click',async()=>{const selected=active.id,url=new URL(location.href);url.hash=active.id;if(active.id!=='heuristics')url.searchParams.delete('rule');try{await navigator.clipboard.writeText(url.href);if(active.id!==selected)return;resetCopy();$('copy-link').dataset.feedback='copied';$('copy-link').textContent='복사 완료';copyTimer=setTimeout(resetCopy,4000);}catch{if(active.id!==selected)return;announce('주소창의 링크를 복사해주세요. 현재 실험 주소가 표시되어 있어요.');history.replaceState(null,'',url);}});
 document.querySelectorAll('[data-context]').forEach(button=>button.addEventListener('click',()=>{context=button.dataset.context;document.querySelectorAll('[data-context]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));updateApplication();}));
 $('reflection').addEventListener('input',()=>{drafts[active.id]=$('reflection').value;updateNoteStatus();});

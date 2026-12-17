@@ -3,6 +3,7 @@
   function createImpactGame(canvas, options = {}) {
   if (!canvas) throw new TypeError('A canvas is required.');
   const tr = (key, values) => window.impactI18n.t(key, values);
+  const coarsePointer = window.matchMedia('(pointer: coarse)');
   const passive = !!options.passive;
   const manual = !!options.manual;
   let muted = options.silent === undefined ? passive : !!options.silent;
@@ -482,7 +483,7 @@
       ctx.beginPath();ctx.arc(0,0,145,-.6,.12);ctx.strokeStyle='#bcf5ff';ctx.lineWidth=12*(1-t)+3;ctx.stroke();
       ctx.beginPath();ctx.arc(0,0,128,-.8,0);ctx.strokeStyle='#28bbff';ctx.lineWidth=3;ctx.stroke();ctx.restore();
     }
-    if(!shots&&!auto&&!comparisonScene){label(tr('canvas.you'),x,y+61,worldText(13),'#c6c6c6','center',500);}
+    if(!shots&&!auto&&!comparisonScene){label(tr('canvas.you'),x,y+(coarsePointer.matches&&cssH<275?-72:61),worldText(13),'#c6c6c6','center',500);}
   }
   function draw(){
     if(disposed)return;
@@ -547,18 +548,18 @@
     if(comparisonScene)return;
     // HUD is drawn in screen pixels, outside the shaken and zoomed scene, so it stays readable at every size.
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    const pad=cssW<600?12:20, top=pad+12, count=String(hits).padStart(3,'0');
+    const pad=cssW<600?12:20, top=cssH<245?14:pad+12, count=String(hits).padStart(3,'0');
     const textWidth=(text,size)=>ctx.measureText?.(text)?.width??text.length*size*.6;
     label(count,pad,top,cssW<600?20:24,'#ffffff','left',500,true);
     label(tr('canvas.hits'),pad+textWidth(count,cssW<600?20:24)+8,top+1,13,'#a4a4a4');
-    label(tr('canvas.destroyed', {count:destroyed}),cssW-pad,top+1,13,'#a4a4a4','right');
+    label(tr('canvas.destroyed', {count:destroyed}),cssW-pad,top+1,cssH<245?12:13,'#a4a4a4','right');
     if(combo>1)label(tr('canvas.combo', {count:combo}),cssW/2,cssH-pad-12,16,'#ffad63','center',500);
     const badge=(text,color)=>{
       label(text,-9999,-9999,13,color);const w=textWidth(text,13)+32;
       round(cssW/2-w/2,top+20,w,32,6,'#101010','rgba(255,255,255,.22)');label(text,cssW/2,top+36,13,color,'center');
     };
     // Narrow screens show the same guidance below the canvas instead.
-    if(!shots&&!auto&&!paused&&cssW>=600)badge(tr('canvas.hint'),'#b9b9b9');
+    if(!shots&&!auto&&!paused&&!coarsePointer.matches&&cssW>=600)badge(tr('canvas.hint'),'#b9b9b9');
     if(auto&&!paused)badge(tr('canvas.auto'),'#b9b9b9');
     if(paused){
       ctx.fillStyle='rgba(0,0,0,.76)';ctx.fillRect(0,0,cssW,cssH);

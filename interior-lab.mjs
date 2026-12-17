@@ -36,9 +36,35 @@ for(const [id,key,out,scale,format] of [['depth','depth','dV',100,v=>v.toFixed(1
 }
 for(const [id,key] of [['bRefl','reflOn'],['bDust','dustOn']])$(id).addEventListener('click',()=>{state[key]=!state[key];$(id).setAttribute('aria-checked',String(state[key]));requestRender();});
 $('bReset').addEventListener('click',resetView);
-$('bShuffle').addEventListener('click',()=>{previousSeed=state.seed;nextSeed+=13;currentSeed=nextSeed;state.seed=currentSeed;$('bCompare').disabled=false;$('bCompare').setAttribute('aria-pressed','false');$('announce').textContent='새 실내 구성을 만들었습니다. 이전 구성과 비교할 수 있어요.';requestRender();});
-$('bCompare').addEventListener('click',()=>{if(previousSeed===null)return;const compare=$('bCompare').getAttribute('aria-pressed')!=='true';state.seed=compare?previousSeed:currentSeed;$('bCompare').setAttribute('aria-pressed',String(compare));$('announce').textContent=compare?'이전 실내 구성입니다. 다시 누르면 새 구성으로 돌아갑니다.':'새 실내 구성입니다.';requestRender();});
-$('bMode').addEventListener('click',()=>{state.mode=1-state.mode;$('bMode').setAttribute('aria-pressed',String(!!state.mode));$('bMode').textContent=state.mode?'재질 보기':'면 구분 보기';$('legend').classList.toggle('visible',!!state.mode);requestRender();});
+$('bShuffle').addEventListener('click',()=>{
+ previousSeed=state.seed;
+ nextSeed+=13;
+ currentSeed=nextSeed;
+ state.seed=currentSeed;
+ $('bCompare').disabled=false;
+ $('bCompare').setAttribute('aria-pressed','false');
+ $('announce').textContent='새 구성입니다. 이전 구성과 비교해보세요.';
+ requestRender();
+});
+$('bCompare').addEventListener('click',()=>{
+ if(previousSeed===null)return;
+ const compare=$('bCompare').getAttribute('aria-pressed')!=='true';
+ state.seed=compare?previousSeed:currentSeed;
+ $('bCompare').setAttribute('aria-pressed',String(compare));
+ $('announce').textContent=compare?'이전 구성입니다. 다시 누르면 새 구성으로 돌아가요.':'새 구성입니다.';
+ requestRender();
+});
+function setFaceView(enabled){
+ state.mode=Number(enabled);
+ $('bMode').setAttribute('aria-pressed',String(enabled));
+ $('bMaterial').setAttribute('aria-pressed',String(!enabled));
+ $('legend').classList.toggle('visible',enabled);
+ $('glass-controls').hidden=enabled;
+ $('glass-note').hidden=!enabled;
+ requestRender();
+}
+$('bMode').addEventListener('click',()=>setFaceView(true));
+$('bMaterial').addEventListener('click',()=>setFaceView(false));
 const lights={day:{value:1,label:'주간'},dusk:{value:.34,label:'해질녘'},night:{value:.035,label:'야간'}};
 function showLight(key){$('sceneName').textContent=lights[key].label;for(const button of document.querySelectorAll('[data-light]'))button.setAttribute('aria-pressed',String(button.dataset.light===key));}
 for(const button of document.querySelectorAll('[data-light]'))button.addEventListener('click',()=>{state.day=lights[button.dataset.light].value;showLight(button.dataset.light);requestRender();});
@@ -49,7 +75,7 @@ const TOUR_LIGHTS=[[0,'dusk'],[9,'night'],[18,'day'],[27,'dusk']],TOUR_PERIOD=36
 const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
 const hintText=$('canvasHint').textContent;
 let touring=false,tourFrame=0,tourStart=0,tourBeat=-1,pausedAt=0,onScreen=true,from={yaw:0,pitch:0},dayFrom=state.day,dayTo=state.day,dayAt=0;
-function tourButton(){$('bTour').setAttribute('aria-pressed',String(touring));$('bTour').textContent=touring?'자동 둘러보기 ❚❚':'자동 둘러보기 ▶';$('canvasHint').textContent=touring?'자동 둘러보기 중 · 드래그하거나 조절하면 멈춥니다':hintText;}
+function tourButton(){$('bTour').setAttribute('aria-pressed',String(touring));$('bTour').textContent=touring?'자동 둘러보기 ❚❚':'자동 둘러보기 ▶';$('canvasHint').textContent=touring?'직접 조절하면 자동 이동이 멈춰요.':hintText;}
 function tourTick(now){
  tourFrame=0;if(!touring)return;
  if(!onScreen||document.hidden){pausedAt=pausedAt||now;return;}
