@@ -126,7 +126,6 @@ export const english = {
   "AI콘텐츠시스템설계": "AI Content System Design",
   "주 3시수": "3 contact hours/week",
   "바이브코딩": "Vibe Coding",
-  "2026년 2학기–현재": "Fall 2026–Present",
   "백석예술대학교": "Baekseok Arts University",
   "영상학부 게임그래픽디자인전공 · 강사": "Game Graphic Design, Division of Visual Media · Lecturer",
   "강사": "Lecturer",
