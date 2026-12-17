@@ -2430,7 +2430,7 @@
           $('recoveryTitle').textContent = title
           $('driverHelp').hidden = !graphics
           $('caseCode').textContent = [
-            'v0.38.5',
+            'v0.38.6',
             lite ? '가벼운 화질' : '일반 화질',
             phases[c.dataset.boot] || '페이지 준비',
             detail,
@@ -10471,13 +10471,15 @@ vec2 projectedPane(vec3 w) {
       float spill=glow((abs(W.x)-4.65)*1.77)*uWarning;
       vec3 c=C.rgb;
       float alpha=1.;
+      vec2 brushFrame=faceFrame(p,n)*vec2(.211,.462);
+      float brushLoad=.98;
       ${t?M2:N2}
       if(uBaked>.5&&uMode==0.&&C.w<3.5)c+=C.rgb*.235*bounceTint(indirectAt(W,n));
       if(uMode==1.)c=vec3(.33,.34,.37)+vec3(.39*up+.23*sun+.12*sat(dot(n,vec3(.3,.55,.64))));
       if(uMode==2.)c=C.rgb;
       strokeNormal=n;
       gl_FragColor=vec4(grade(waterWash(c,vec2(p.x-.54*p.z,p.y+.62*p.z)*vec2(.19,.36),.98,.5+.5*n.y,
-     faceFrame(p,n)*vec2(.211,.462),length(cameraPosition.yz-W.yz),false,vec2(1.35,1.72),.81,0.,0.,.98)),alpha);
+        brushFrame,length(cameraPosition.yz-W.yz),false,vec2(1.35,1.72),.81,0.,0.,brushLoad)),alpha);
     }`})}var M2=`
   if(uPaneGain>0. && uMode==0. && C.w!=9.) {
     ${m2}
@@ -10511,6 +10513,20 @@ vec2 projectedPane(vec3 w) {
   }
 `,N2=`
   float f=C.w;
+  #ifdef POLY_FORM
+  // The side is built one window bay at a time. Carry one wash across the
+  // painted shell, leaving the frame, glazing and seats on their own guides.
+  bool longRoof=f==1. && abs(vForm.z-1.)<.5;
+  if(uForm>.5 && uProcess>.5 && uWatercolour.x>.5 &&
+     (f==0. || f==9. || longRoof)){
+    preserveForm=1.;
+    // Stay in carriage space even when reversing. Wrap the curved shoulder
+    // without switching projection, and skew slightly to break tile repeats.
+    vec2 panel=longRoof ? vec2(p.x,p.y-.69*abs(p.z)) : faceFrame(p,n);
+    brushFrame=panel*vec2(.132,.49)+vec2(0.,panel.x*.009);
+    brushLoad=.74;
+  }
+  #endif
   glintAccess=villageGloss(W,n,1.,.16);
   vec3 env=mix(vec3(.94,.869,.866),vec3(.47,.56,.79),uBlue);
   vec3 key=vec3(1.,.61,.33)*sun*warm;
