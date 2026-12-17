@@ -1,7 +1,7 @@
 // Focus Lab: move the plane of focus through a desk and watch what lands as a point.
-import {SUBJECTS,sharpZone,stopsBetween,focusToScale,scaleToFocus,blurDisc,isSharp,formatLength,formatFocusRange,formatAperture,FOCUS_MIN,FOCUS_MAX} from './focus-optics.mjs?v=59306f6569d2';
+import {APERTURES,SUBJECTS,sharpZone,stopsBetween,focusToScale,scaleToFocus,isSharp,formatLength,formatFocusRange,formatAperture,FOCUS_MIN,FOCUS_MAX} from './focus-optics.mjs?v=59306f6569d2';
 import {explain} from './focus-why.mjs?v=013b4ac808ff';
-import {createSideView,SUBJECT_COLORS} from './focus-side.mjs?v=77d2d9e3577e';
+import {createSideView} from './focus-side.mjs?v=27688bf1cd39';
 
 const $=id=>document.getElementById(id);
 const INITIAL={s:.8,N:2};
@@ -11,17 +11,36 @@ const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
 const clampFocus=d=>Math.min(FOCUS_MAX,Math.max(FOCUS_MIN,d));
 const segments=parts=>parts.map(part=>{if(!part.strong)return part.text;const b=document.createElement('strong');b.textContent=part.text;return b;});
 const drawSide=createSideView($('side'));
+const spots=[...document.querySelectorAll('[data-spot]')];
+for(const N of APERTURES)$('lens-aperture').add(new Option(formatAperture(N),N));
 const frameButtons=[...document.querySelectorAll('.fl-frame-btn')];
-let photo=null,points=[],rack=null,frame=0,thumbsAperture=null,activeTab='focus';
+let photo=null,rack=null,frame=0,thumbsAperture=null,activeTab='focus';
+let selectedFrame=null;
+
+function showFrame(button){
+ if(!button||button===selectedFrame||!button.offsetWidth)return;
+ selectedFrame=button;
+ const strip=button.parentElement;
+ if(strip.scrollWidth<=strip.clientWidth)return;
+ const item=button.getBoundingClientRect(),box=strip.getBoundingClientRect();
+ strip.scrollLeft+=item.left+item.width/2-box.left-box.width/2;
+}
 
 // ---------------------------------------------------------------- what the page says
 function syncControls(){
  const {s,N}=state,zone=sharpZone(s,N),slider=$('focus');
- slider.step='any';slider.value=focusToScale(s)*1000;$('focus-out').value=formatLength(s);
+ const sharp=SUBJECTS.find(S=>isSharp(S.distance,s,N));
+ slider.value=focusToScale(s)*1000;
+ // The exact cm input observes this output. Replace the text node even when
+ // the rounded label is unchanged at the end of a rack (e.g. 40.4 → 40.0).
+ $('focus-out').replaceChildren(formatLength(s));
  slider.setAttribute('aria-valuetext',`${formatLength(s)}, 선명 범위 ${formatLength(zone.depth)}`);
+ $('plane').value=slider.value;
+ $('plane').setAttribute('aria-valuetext',slider.getAttribute('aria-valuetext'));
+ $('lens-aperture').value=String(N);
  const left=focusToScale(Math.max(zone.near,FOCUS_MIN)),right=Number.isFinite(zone.far)?focusToScale(Math.min(zone.far,FOCUS_MAX)):1;
- $('zone-band').style.left=(left*100)+'%';$('zone-band').style.width=Math.max(.8,(Math.min(1,right)-left)*100)+'%';
- for(const b of document.querySelectorAll('[data-subject]')){const S=SUBJECTS.find(x=>x.id===b.dataset.subject);b.setAttribute('aria-pressed',String(Math.abs(Math.log(S.distance/s))<.02));}
+ $('zone-band').style.left=(left*100)+'%';$('zone-band').style.width=Math.max(0,(Math.min(1,right)-left)*100)+'%';
+ for(const b of document.querySelectorAll('[data-subject]')){const S=SUBJECTS.find(x=>x.id===b.dataset.subject);b.setAttribute('aria-pressed',String(S.id===sharp?.id));}
  for(const b of document.querySelectorAll('[data-aperture]'))b.setAttribute('aria-pressed',String(+b.dataset.aperture===N));
  const stops=stopsBetween(2,N);
  $('r-zone').textContent=formatFocusRange(zone);
@@ -29,22 +48,18 @@ function syncControls(){
  $('r-hyper').textContent=formatLength(zone.hyperfocal);
  $('r-light').textContent=N===2?'기준':`−${stops.toFixed(1)} 스톱`;
  $('hud-lens').textContent=formatAperture(N);
- $('hud-focus').textContent='초점 '+formatLength(s);
- $('hud-depth').textContent='선명 범위 '+$('r-depth').textContent;
+ $('hud-focus').textContent=(sharp?sharp.name+' ':'초점 ')+formatLength(s);
+ $('hud-depth').textContent='깊이 '+$('r-depth').textContent;
  $('why').replaceChildren(...segments(explain(s,N)));
  drawSide(s,N);
  let nearest=0;frameButtons.forEach((b,i)=>{if(Math.abs(Math.log(+b.dataset.focus/s))<Math.abs(Math.log(+frameButtons[nearest].dataset.focus/s)))nearest=i;});
  frameButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===nearest&&Math.abs(Math.log(+b.dataset.focus/s))<.06)));
+ if(!rack&&activeTab==='focus')showFrame(frameButtons[nearest]);
  $('strip-aperture').textContent=formatAperture(N);
- updateTags();
-}
-function updateTags(){
- const box=$('tags');if(!photo||!points.length){box.replaceChildren();return;}
- if(box.children.length!==SUBJECTS.length)box.replaceChildren(...SUBJECTS.map(S=>{const t=document.createElement('span');t.className='fl-tag';t.dataset.id=S.id;const i=document.createElement('i');i.style.background=SUBJECT_COLORS[S.id];t.append(i,document.createElement('b'));return t;}));
- for(const tag of box.children){
-  const S=SUBJECTS.find(x=>x.id===tag.dataset.id),p=points.find(x=>x.id===S.id),sharp=isSharp(S.distance,state.s,state.N);
-  tag.style.left=(p.x*100)+'%';tag.style.top=(p.y*100)+'%';tag.classList.toggle('is-soft',!sharp);
-  tag.lastChild.textContent=sharp?`${S.name} · 선명`:`${S.name} · ${Math.abs(blurDisc(S.distance,state.s,state.N)).toFixed(2)} mm`;
+ for(const spot of spots){
+  const active=spot.dataset.spot===sharp?.id;
+  spot.setAttribute('aria-pressed',String(active));
+  spot.firstElementChild.classList.toggle('is-soft',!active);
  }
 }
 
@@ -114,7 +129,7 @@ function compareEqual(focus=false){
 function openLink(){
  const target=location.hash.slice(1).replace(/^panel-/,'');
  if(target==='compare')compareEqual();
- else if(!target)selectTab('focus',false,false);
+ else if(!target||target==='lens')selectTab('focus',false,false);
  else if(tabs.includes(target))selectTab(target,false,false);
 }
 $('compare-equal').addEventListener('click',()=>compareEqual(true));
@@ -122,9 +137,43 @@ $('cmp-subject').addEventListener('change',()=>setFocus(+$('cmp-subject').value)
 window.addEventListener('hashchange',openLink);
 
 // ---------------------------------------------------------------- controls
-$('focus').addEventListener('input',e=>setFocus(scaleToFocus(+e.target.value/1000)));
-$('focus').addEventListener('change',announce);
-for(const b of document.querySelectorAll('[data-subject]'))b.addEventListener('click',()=>{setFocus(SUBJECTS.find(S=>S.id===b.dataset.subject).distance,true);setTimeout(announce,700);});
+for(const slider of [$('focus'),$('plane')]){
+ slider.addEventListener('input',()=>{stopTour();setFocus(scaleToFocus(+slider.value/1000));});
+ slider.addEventListener('change',announce);
+}
+$('lens-aperture').addEventListener('change',e=>{stopTour();setAperture(+e.target.value);setTimeout(announce,50);});
+function pickSubject(id){
+ stopTour();
+ setFocus(SUBJECTS.find(S=>S.id===id).distance,true);
+ setTimeout(announce,700);
+}
+for(const b of document.querySelectorAll('[data-subject]'))b.addEventListener('click',()=>pickSubject(b.dataset.subject));
+for(const b of spots)b.addEventListener('click',()=>pickSubject(b.dataset.spot));
+
+// A short tap near a dot lands exactly on its subject. A drag retains the
+// full logarithmic scale, including distances between subjects.
+let planeTap=null;
+const plane=$('plane');
+plane.addEventListener('pointerdown',e=>{if(e.isPrimary)planeTap=[e.clientX,e.clientY];});
+plane.addEventListener('pointermove',e=>{
+ if(planeTap&&Math.hypot(e.clientX-planeTap[0],e.clientY-planeTap[1])>5)planeTap=null;
+});
+plane.addEventListener('pointercancel',()=>{planeTap=null;});
+// A native range on touch screens can finish without firing click.
+plane.addEventListener('pointerup',e=>{
+ if(!e.isPrimary||!planeTap)return;
+ const [x,y]=planeTap;
+ planeTap=null;
+ if(Math.hypot(e.clientX-x,e.clientY-y)>5)return;
+ const box=plane.getBoundingClientRect();
+
+ const subject=SUBJECTS.find(S=>Math.abs(box.right-8-(box.width-16)*focusToScale(S.distance)-x)<=11);
+ if(subject)pickSubject(subject.id);
+});
+$('discs').addEventListener('click',e=>{
+ const disc=e.target.closest('[data-disc]');
+ if(disc)pickSubject(disc.dataset.disc);
+});
 for(const b of document.querySelectorAll('[data-aperture]'))b.addEventListener('click',()=>{setAperture(+b.dataset.aperture);setTimeout(announce,50);});
 for(const b of frameButtons)b.addEventListener('click',()=>{setFocus(+b.dataset.focus,true);setTimeout(announce,700);});
 $('cmp-aperture').addEventListener('change',()=>{updateLocation();requestDraw();});
@@ -157,9 +206,19 @@ function fillGuideTable(){
 fillGuideTable();
 syncControls();
 openLink();
+function unavailable(error){
+ console.error('Focus Lab photo:',error);
+ photo=null;
+ stopTour();
+ $('tags').hidden=true;
+ $('tour').hidden=true;
+ $('photo-error').hidden=false;
+ $('compare-error').hidden=false;
+}
 try{
- const {createFocusPhoto}=await import('./focus-photo.mjs?v=3cc49525e6e0');
- photo=createFocusPhoto($('photo'));
+ const {createFocusPhoto}=await import('./focus-photo.mjs?v=1f856b98bf4c');
+ photo=await createFocusPhoto($('photo'));
+ $('tags').hidden=false;
  const frameEl=$('frame');
  // A deep link can start with the focus photo hidden. Prepare a 3:2 render
  // for both comparison canvases before the first layout of the focus tab.
@@ -167,10 +226,22 @@ try{
   photo.resize($('cmp-a').width,$('cmp-a').height,1);
   requestDraw();
  }
- const fit=()=>{const w=frameEl.clientWidth,h=frameEl.clientHeight;if(!w||!h)return;const ratio=Math.min(devicePixelRatio||1,1.5,Math.sqrt(1.8e6/(w*h)));photo.resize(w,h,ratio);points=photo.subjectPoints();thumbsAperture=null;requestDraw();};
+ const fit=()=>{const w=frameEl.clientWidth,h=frameEl.clientHeight;if(!w||!h)return;const ratio=Math.min(Math.max(devicePixelRatio||1,1.25),2,Math.sqrt(1.8e6/(w*h)));photo.resize(w,h,ratio);thumbsAperture=null;requestDraw();};
  new ResizeObserver(fit).observe(frameEl);fit();
- $('photo').addEventListener('webglcontextlost',e=>{e.preventDefault();stopTour();$('photo-error').hidden=false;$('compare-error').hidden=false;});
+ $('photo').addEventListener('webglcontextlost',async e=>{
+  e.preventDefault();
+  stopTour();
+  const next=e.currentTarget.cloneNode(false);
+  e.currentTarget.replaceWith(next);
+  photo?.dispose();
+  photo=null;
+  try{
+   photo=await createFocusPhoto(next,true);
+   thumbsAperture=null;
+   requestDraw();
+  }catch(error){unavailable(error);}
+ },{once:true});
  new IntersectionObserver(entries=>{onScreen=entries[0].isIntersecting;}).observe(frameEl);
  $('tour').hidden=false;tourButton();
 
-}catch(error){console.error('Focus Lab photo:',error);photo=null;$('photo-error').hidden=false;$('compare-error').hidden=false;}
+}catch(error){unavailable(error);}

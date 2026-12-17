@@ -1,63 +1,204 @@
-import {SUBJECTS,blurDisc,isSharp,sharpZone,focusToScale,formatLength} from './focus-optics.mjs?v=59306f6569d2';
-// The side view: subjects on a logarithmic distance axis, the lens and its iris, the sensor.
-// Behind the lens everything is only millimetres apart, so the drawing is exaggerated: each disc on
-// the sensor is drawn in proportion to its true size (DISC_SCALE px per mm, capped), and the rays
-// simply run from the iris edges to the disc edges, crossing before the sensor for far subjects.
+import {SUBJECTS,blurDisc,isSharp,sharpZone,focusToScale,formatLength,formatAperture} from './focus-optics.mjs?v=59306f6569d2';
 
-export const SUBJECT_COLORS={cactus:'#7cc47f',mug:'#8fc3e8',bear:'#e0a46a'};
-const NS='http://www.w3.org/2000/svg',AXIS=130,LENS_X=440,SENSOR_X=560,NEAR_X=375,FAR_X=24,DISC_SCALE=30,DISC_MAX=86;
-const xOf=d=>NEAR_X-(NEAR_X-FAR_X)*Math.min(1,Math.max(0,focusToScale(d)));
-function el(name,attrs,parent){const e=document.createElementNS(NS,name);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);parent?.append(e);return e;}
+const colors={cactus:'#87deb0',mug:'#89caff',bear:'#ffbb85'};
+const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
 
-// Labels keep one reading size (LABEL_PX on screen) whatever width the drawing is shown at.
-const LABEL_PX=14,VIEW_W=720;
-function keepLabelSize(svg){
- const fit=()=>{const w=svg.getBoundingClientRect().width;if(w>0)svg.style.setProperty('--sv-type',(LABEL_PX*VIEW_W/w).toFixed(2)+'px');};
- if(typeof ResizeObserver==='function')new ResizeObserver(fit).observe(svg);
- fit();
+// A log axis for object space. Sensor distances are deliberately magnified.
+// All the traces use the same scale. In particular, keep the sign of the
+// blur until AFTER drawing the rays so a far ray crosses before the sensor.
+export function traceGeometry(w,h,s,N){
+ const lens=Math.round(w*.665),sensor=w-(w<420?24:39);
+ const far=w<420?18:34,near=lens-(w<420?23:54);
+ const x=d=>near-clamp(focusToScale(d),0,1)*(near-far);
+ const narrow=w<470,mid=Math.round(h/2)-(narrow?5:0);
+ const radius=mid-(narrow?49:56),opening=radius*2/N;
+ const zone=sharpZone(s,N);
+ const points=SUBJECTS.map(subject=>{
+  const diameter=blurDisc(subject.distance,s,N);
+  return {...subject,x:x(subject.distance),offset:diameter*radius/6.25,
+   diameter:Math.abs(diameter),sharp:isSharp(subject.distance,s,N)};
+ });
+ return {w,h,lens,sensor,far,near,mid,radius,opening,
+  start:x(zone.far),end:x(zone.near),plane:x(s),points};
+}
+
+const ns='http://www.w3.org/2000/svg';
+function attrs(node,values){
+ for(const [name,value] of Object.entries(values))node.setAttribute(name,value);
+ return node;
+}
+function add(parent,tag,values={},text){
+ const node=attrs(document.createElementNS(ns,tag),values);
+ if(text)node.textContent=text;
+ parent.append(node);
+ return node;
+}
+function label(parent,x,y,text,cls='sv-caption'){
+ return add(parent,'text',{class:cls,x,y,'text-anchor':'middle'},text);
+}
+function makeButton(subject){
+ const button=document.createElement('button');
+ button.type='button';
+ button.dataset.disc=subject.id;
+ button.style.setProperty('--trace',colors[subject.id]);
+ const disc=document.createElement('span');
+ disc.className='fl-disc';
+ disc.setAttribute('aria-hidden','true');
+ const name=document.createElement('span');
+ name.textContent=subject.name;
+ const dist=document.createElement('small');
+ dist.textContent=formatLength(subject.distance);
+ name.append(dist);
+ const size=document.createElement('b');
+ button.append(disc,name,size);
+ document.getElementById('discs').append(button);
+ return {button,disc,size};
+}
+
+function makeIris(svg){
+ const blades=Array.from({length:7},(_,i)=>add(svg,'path',{
+  fill:'#9ea7b4',stroke:'#13161b','stroke-width':1,'stroke-linejoin':'round',
+  transform:`rotate(${360*i/7})`
+ }));
+ const t=2*Math.PI/7;
+ let aperture;
+ return N=>{
+  if(N===aperture)return;
+  aperture=N;
+  const r=14*2/N,a=.18+(1-r/14)*.86;
+  // Seven identical rotating leaves surround a hole proportional to 1/N.
+  const edge=`M ${r} 0 L ${19*Math.cos(a)} ${19*Math.sin(a)} A19 19 0 0 1 ${19*Math.cos(a+t)} ${19*Math.sin(a+t)} L ${r*Math.cos(t)} ${r*Math.sin(t)} Z`;
+  for(const blade of blades)blade.setAttribute('d',edge);
+ };
+}
+
+function build(svg,g){
+ const {w,h,far,near,lens,sensor,mid,radius,points}=g;
+ const narrow=w<470,top=mid-radius-8,bottom=mid+radius+8;
+ const planeInput=document.getElementById('plane');
+ // Native 16 px thumb aligns at both ends of the reversed distance scale.
+ planeInput.style.left=far-8+'px';
+ planeInput.style.width=near-far+16+'px';
+ attrs(svg,{viewBox:`0 0 ${w} ${h}`});
+ svg.innerHTML=`<defs>
+  <linearGradient id="fl-glaze" x1="0" x2="1">
+   <stop stop-color="#e1fcff" stop-opacity=".8"/>
+   <stop offset=".22" stop-color="#9be8ff" stop-opacity=".27"/>
+   <stop offset=".52" stop-color="#709abc" stop-opacity=".12"/>
+   <stop offset=".85" stop-color="#b6d7ff" stop-opacity=".38"/>
+   <stop offset="1" stop-color="#dffaff" stop-opacity=".75"/>
+  </linearGradient>
+  <linearGradient id="fl-steel">
+   <stop stop-color="#6a7587"/><stop offset=".45" stop-color="#e6effd"/>
+   <stop offset=".61" stop-color="#a9b4c7"/><stop offset="1" stop-color="#525c6c"/>
+  </linearGradient>
+  <linearGradient id="fl-sharp" x2="0" y2="1">
+   <stop stop-color="#e7f9ff" stop-opacity="0"/><stop offset=".48" stop-color="#e7f9ff" stop-opacity=".23"/>
+   <stop offset="1" stop-color="#e7f9ff" stop-opacity="0"/>
+  </linearGradient>
+  <pattern id="fl-grid" patternUnits="userSpaceOnUse" width="20" height="20">
+   <circle cx="1" cy="1" r=".84" fill="#deedff" fill-opacity=".125"/>
+  </pattern>
+ </defs>`;
+ add(svg,'rect',{width:w,height:h,fill:'url(#fl-grid)'});
+ const zone=add(svg,'rect',{y:top,height:bottom-top,fill:'url(#fl-sharp)'});
+ add(svg,'path',{d:`M${far-10} ${mid} H${sensor+10}`,stroke:'#8798b7','stroke-opacity':.48,'stroke-dasharray':'4 5'});
+ const planes=add(svg,'g');
+ const rays=add(svg,'g');
+ const glass=add(svg,'g');
+ const rim=narrow?12:17,ry=radius+6;
+ add(glass,'ellipse',{cx:lens,cy:mid,rx:rim,ry,fill:'url(#fl-glaze)',stroke:'#c4edff','stroke-width':1.25});
+ add(glass,'ellipse',{cx:lens,cy:mid,rx:rim*.7,ry:ry*.9,fill:'none',stroke:'#ccedff','stroke-opacity':.26});
+ const blades=[-1,1].map(()=>add(glass,'rect',{x:lens-4,width:8,rx:2,fill:'url(#fl-steel)',stroke:'#061020','stroke-width':.65}));
+ add(svg,'rect',{x:sensor-3,y:top+3,width:6,height:bottom-top-6,rx:3,fill:'url(#fl-steel)'});
+ add(svg,'line',{x1:sensor-3,x2:sensor-3,y1:top+6,y2:bottom-6,stroke:'#fff'});
+ label(svg,lens,25,'렌즈');
+ label(svg,sensor,25,'센서');
+ const plane=add(planes,'g');
+ add(plane,'path',{d:`M0 ${top} V${bottom}`,stroke:'#fcfdff','stroke-width':1.3,'stroke-dasharray':'4 4'});
+ for(const [y,dy] of [[top,6],[bottom,-6]]){
+  add(plane,'path',{d:`M-5 ${y} h10 L0 ${y+dy} Z`,fill:'#f7fcff'});
+ }
+ const focusLabel=label(svg,0,25,'','sv-focus');
+ const dots=add(svg,'g');
+ if(w>=630){
+  for(const [x,text] of [[far,'10 m'],[near,'25 cm']]){
+   add(dots,'path',{d:`M${x} ${mid-4}v8`,stroke:'#8798b7'});
+   attrs(label(dots,x,h-18,text,'sv-distance'),{fill:'#afbbcf'});
+  }
+ }
+ const marks=points.map(({id,x,distance},i)=>{
+  const color=colors[id];
+  const beam=add(rays,'g',{fill:color,stroke:color});
+  const tint=add(beam,'path',{stroke:'none'});
+  const edge=add(beam,'path',{fill:'none','stroke-linecap':'round','stroke-linejoin':'round'});
+  const end=add(dots,'line',{stroke:color,'stroke-width':3.5,'stroke-linecap':'round'});
+  const halo=add(dots,'circle',{cx:x,cy:mid,r:10,fill:color,'fill-opacity':.2,stroke:color});
+  add(dots,'circle',{cx:x,cy:mid,r:5,fill:color,stroke:'#0c1521','stroke-width':1.4});
+  const labelY=narrow?h-(i===1?11:33):h-18;
+  const dx=narrow?clamp(x+(i===2?-6:i===0?6:0),23,lens-22):x;
+  add(dots,'path',{d:`M${x} ${mid+13} V${labelY-17}`,stroke:color,'stroke-opacity':.36,'stroke-dasharray':'2 4'});
+  const title=label(dots,dx,labelY,formatLength(distance),'sv-distance');
+  title.setAttribute('fill',color);
+  return {edge,tint,beam,end,halo};
+ });
+ return {zone,plane,focusLabel,blades,marks,rays,top,bottom};
 }
 
 export function createSideView(svg){
- svg.replaceChildren();
- keepLabelSize(svg);
- const zone=el('rect',{class:'sv-zone',y:36,height:188},svg);
- const axis=el('g',{class:'sv-axis'},svg);
- el('line',{x1:FAR_X-10,x2:SENSOR_X+100,y1:AXIS,y2:AXIS},axis);
- for(const [d,label] of [[.25,'25 cm'],[.5,'50 cm'],[1,'1 m'],[2,'2 m'],[5,'5 m'],[10,'10 m']]){
-  el('line',{x1:xOf(d),x2:xOf(d),y1:AXIS-4,y2:AXIS+4},axis);el('text',{x:xOf(d),y:250,'text-anchor':'middle'},axis).textContent=label;
- }
- const rays=el('g',{class:'sv-rays'},svg);
- const plane=el('line',{class:'sv-plane',y1:30,y2:230},svg),planeLabel=el('text',{class:'sv-plane-label',y:24,'text-anchor':'middle'},svg);
- el('ellipse',{class:'sv-lens',cx:LENS_X,cy:AXIS,rx:9,ry:92},svg);
- const irisTop=el('rect',{class:'sv-iris',x:LENS_X-3,width:6,y:30},svg),irisBottom=el('rect',{class:'sv-iris',x:LENS_X-3,width:6},svg);
- el('line',{class:'sv-sensor',x1:SENSOR_X,x2:SENSOR_X,y1:40,y2:220},svg);
- el('text',{class:'sv-caption',x:SENSOR_X,y:24,'text-anchor':'middle'},svg).textContent='상면(센서)';
- el('text',{class:'sv-caption',x:LENS_X,y:24,'text-anchor':'middle'},svg).textContent='렌즈 · 조리개';
- const marks=el('g',{},svg),discs=el('g',{},svg);
- const subjects=SUBJECTS.map((S,i)=>{
-  const g=el('g',{class:'sv-subject'},marks);el('circle',{cx:xOf(S.distance),cy:AXIS,r:4.5,fill:SUBJECT_COLORS[S.id]},g);
-  el('text',{x:xOf(S.distance),y:AXIS+24+i*19,'text-anchor':'middle',fill:SUBJECT_COLORS[S.id]},g).textContent=`${S.name} ${formatLength(S.distance)}`;
-  const dx=SENSOR_X+(i-1)*6;   // side by side on the sensor so a small disc is never hidden behind a larger one
-  const disc=el('line',{class:'sv-disc',x1:dx,x2:dx,stroke:SUBJECT_COLORS[S.id]},discs);
-  const label=el('text',{class:'sv-disc-label',x:SENSOR_X+12,y:58+i*20,fill:SUBJECT_COLORS[S.id]},discs);
-  return {S,disc,label};
- });
- return function update(s,N){
-  const a=88*2/N,z=sharpZone(s,N),farX=Number.isFinite(z.far)?xOf(z.far):FAR_X-10;
-  zone.setAttribute('x',farX);zone.setAttribute('width',Math.max(1.5,xOf(z.near)-farX));
-  plane.setAttribute('x1',xOf(s));plane.setAttribute('x2',xOf(s));planeLabel.setAttribute('x',xOf(s));planeLabel.textContent='초점면 '+formatLength(s);
-  irisTop.setAttribute('height',Math.max(0,AXIS-a-30));irisBottom.setAttribute('y',AXIS+a);irisBottom.setAttribute('height',Math.max(0,230-AXIS-a));
-  rays.replaceChildren();
-  for(const {S,disc,label} of subjects){
-   const color=SUBJECT_COLORS[S.id],sharp=isSharp(S.distance,s,N),x0=xOf(S.distance),mmSigned=blurDisc(S.distance,s,N);
-   const half=Math.min(DISC_MAX,Math.abs(mmSigned)*DISC_SCALE/2),opacity=sharp?.95:.5,sign=mmSigned>=0?1:-1;
-   for(const side of [-1,1]){
-    const ya=AXIS+side*a,ys=AXIS+side*sign*half;       // nearer subjects meet behind the sensor: same side; farther ones cross first
-    el('line',{x1:x0,y1:AXIS,x2:LENS_X,y2:ya,stroke:color,'stroke-opacity':opacity*.7},rays);
-    el('line',{x1:LENS_X,y1:ya,x2:SENSOR_X,y2:ys,stroke:color,'stroke-opacity':opacity},rays);
-   }
-   disc.setAttribute('y1',AXIS-Math.max(1.5,half));disc.setAttribute('y2',AXIS+Math.max(1.5,half));disc.classList.toggle('is-point',sharp);
-   label.textContent=`${S.name} ${sharp?'· 점':Math.abs(mmSigned).toFixed(2)+' mm'}`;
+ const controls=SUBJECTS.map(makeButton);
+ const iris=makeIris(document.getElementById('iris'));
+ const advice=document.getElementById('lens-why');
+ let w=0,h=0,currentS=.8,currentN=2,nodes;
+ function update(s,N){
+  currentS=s;currentN=N;
+  iris(N);
+  const g=traceGeometry(w||640,h||280,s,N);
+  const {mid,lens,sensor,opening,plane,points}=g;
+  const target=points.find(p=>p.sharp);
+  const message=target
+   ? target.diameter<1e-6?`${target.name}의 빛이 센서 위 한 점에 모여요.`:`${target.name}의 원반이 작아서 선명하게 보여요.`
+   :'세 물체의 빛이 모두 센서에서 원반으로 퍼져 보여요.';
+  advice.textContent=message;
+  attrs(svg,{'aria-label':`초점면 ${formatLength(s)}, 조리개 ${formatAperture(N)}. ${message}`});
+  for(const [i,p] of points.entries()){
+   const {button,disc,size}=controls[i];
+   const mm=p.diameter.toFixed(2)+' mm';
+   button.setAttribute('aria-pressed',String(p.sharp));
+   button.setAttribute('aria-label',`${p.name}에 초점 맞추기. ${formatLength(p.distance)}, 원반 지름 ${mm}${p.sharp?', 선명':''}`);
+   size.textContent=p.sharp?'선명':mm;
+   disc.style.setProperty('--diameter',Math.max(4,p.diameter*6.8)+'px');
   }
- };
+  if(!nodes)return;
+  const {zone,plane:line,focusLabel,blades,marks,rays,top,bottom}=nodes;
+  attrs(zone,{x:g.start,width:Math.max(1,g.end-g.start)});
+  line.setAttribute('transform',`translate(${plane},0)`);
+  focusLabel.setAttribute('x',clamp(plane,62,lens-76));
+  focusLabel.textContent='초점면 '+formatLength(s);
+  attrs(blades[0],{y:top,height:mid-opening-top});
+  attrs(blades[1],{y:mid+opening,height:bottom-mid-opening});
+  for(const [i,p] of points.entries()){
+   const {beam,tint,edge,end,halo}=marks[i];
+   const y1=mid-opening,y2=mid+opening,off=p.offset;
+   const first=`M${p.x} ${mid} L${lens} ${y1} L${sensor} ${mid-off}`;
+   const second=`M${p.x} ${mid} L${lens} ${y2} L${sensor} ${mid+off}`;
+   attrs(edge,{d:first+' '+second,'stroke-width':p.sharp?2:1.35,opacity:p.sharp ? .98 : target ? .63 : .88});
+   attrs(tint,{d:first+` V${mid+off} L${lens} ${y2} Z`,opacity:p.sharp ? .115 : .037});
+   halo.setAttribute('opacity',p.sharp?'1':'0');
+   // Stagger the tiny footprints to keep the sharp point visible on top.
+   const x=sensor+(i-1)*3;
+   attrs(end,{x1:x,x2:x,y1:mid-Math.abs(off),y2:mid+Math.abs(off),'stroke-width':p.sharp?6:3});
+   if(p.sharp&&beam!==rays.lastElementChild)rays.append(beam);
+  }
+ }
+ function measure(){
+  const width=svg.clientWidth,height=svg.clientHeight;
+  if(!width||!height||(width===w&&height===h))return;
+  w=width;h=height;
+  nodes=build(svg,traceGeometry(w,h,currentS,currentN));
+  update(currentS,currentN);
+ }
+ new ResizeObserver(measure).observe(svg);
+ measure();
+ return update;
 }

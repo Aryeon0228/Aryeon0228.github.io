@@ -7,11 +7,13 @@
 <link rel="icon" type="image/png" href="assets/penumbra.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@200;300;400;500;600&display=swap"><link rel="stylesheet" href="fonts-kr.css?v=f5f1e4258488">
-<link rel="stylesheet" href="penumbra-ui.css?v=164270ef4933"><link rel="stylesheet" href="lab-navigation.css?v=92bb80db9502"><link rel="stylesheet" href="lab-shell.css?v=478189637747"><link rel="stylesheet" href="lab-kit.css?v=7156ae9e3ed6"><link rel="stylesheet" href="focus-lab.css?v=7c63352f9fb2">
+<link rel="stylesheet" href="penumbra-ui.css?v=164270ef4933"><link rel="stylesheet" href="lab-navigation.css?v=92bb80db9502"><link rel="stylesheet" href="lab-shell.css?v=478189637747"><link rel="stylesheet" href="lab-kit.css?v=7156ae9e3ed6"><link rel="stylesheet" href="focus-lab.css?v=3c3c52492e8b">
 <script src="penumbra-ui.js?v=6fe9293ba561" defer></script>
+<link rel="preload" href="assets/focus/starfall.webp?v=80b4afdd514c" as="image" crossorigin="anonymous">
+<link rel="preload" href="assets/focus/starfall-depth.webp?v=73ba47c5bd2c" as="image" crossorigin="anonymous">
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
 <script src="lab-shell.js?v=b794c3fe6da1" defer></script>
-<script type="module" src="focus-lab.mjs?v=4f0dae45387c"></script>
+<script type="module" src="focus-lab.mjs?v=cf21477476bf"></script>
 <script src="lab-navigation.js?v=263f95e71844" defer></script>
 <link rel="stylesheet" href="lab-polish.css?v=4d06a4dd47ce">
 <script type="module" src="lab-polish.mjs?v=249bc5c1e046"></script>
@@ -28,31 +30,57 @@
 <header class="study-heading lab-heading"><h1>Focus <b>Lab</b></h1></header>
 <div class="fl-toolbar"><div class="fl-tabs" role="tablist" aria-label="실험과 설명"><button type="button" role="tab" id="tab-focus" aria-selected="true" aria-controls="panel-focus">포커스 실험</button><button type="button" role="tab" id="tab-exposure" aria-selected="false" aria-controls="panel-exposure" tabindex="-1">조리개와 노출</button><button type="button" role="tab" id="tab-guide" aria-selected="false" aria-controls="panel-guide" tabindex="-1">원리와 설명</button></div>
 <div class="fl-quick">
-  <button type="button" id="compare-equal" aria-controls="panel-exposure">같은 밝기로 f/2 · f/16 비교 <span aria-hidden="true">↗</span></button>
+  <button type="button" id="compare-equal" aria-controls="panel-exposure" aria-label="같은 밝기로 f/2 · f/16 비교"><span class="fl-long">같은 밝기로</span> f/2 · f/16 비교<span aria-hidden="true" class="fl-go">↗</span></button>
+  <a class="fl-jump" href="#lens">렌즈 보기 <span aria-hidden="true">↓</span></a>
   <button type="button" data-lab-expand>전체 화면</button>
 </div>
 </div>
 
 <section id="panel-focus" role="tabpanel" aria-labelledby="tab-focus">
 <div class="fl-workbench">
-<figure class="fl-photo"><div class="fl-frame" data-lab-preview id="frame"><canvas id="photo" role="img" aria-label="책상 위 선인장, 머그컵, 곰 인형을 50 mm 렌즈로 찍은 사진"></canvas><div class="fl-tags" id="tags" aria-hidden="true"></div><div class="fl-hud" aria-hidden="true"><span id="hud-lens">f/2</span><span id="hud-focus">초점 80 cm</span><span id="hud-depth"></span></div><p class="fl-error" id="photo-error" hidden>이 브라우저에서는 사진을 그릴 수 없어요. 그래픽 가속을 켜거나 다른 브라우저에서 열어주세요. 측면도와 설명은 그대로 쓸 수 있어요.</p></div>
+<figure class="fl-photo"><div class="fl-frame" data-lab-preview id="frame"><canvas id="photo" role="img" aria-label="책상 위 선인장, 머그컵, 곰 인형을 50 mm 렌즈로 찍은 사진"></canvas><div class="fl-tags" id="tags" role="group" aria-label="사진에서 눌러 초점 맞추기" hidden>
+  <button type="button" data-spot="cactus" aria-label="선인장에 초점 맞추기 · 40 cm"><span class="fl-tag"></span></button>
+  <button type="button" data-spot="bear" aria-label="곰 인형에 초점 맞추기 · 2 m"><span class="fl-tag"></span></button>
+  <button type="button" data-spot="mug" aria-label="머그컵에 초점 맞추기 · 80 cm"><span class="fl-tag"></span></button>
+</div><div class="fl-hud" aria-hidden="true"><span id="hud-lens">f/2</span><span id="hud-focus">초점 80 cm</span><span id="hud-depth"></span></div><p class="fl-error" id="photo-error" hidden>사진을 불러오지 못했어요. 새로고침해 주세요. 렌즈 그림과 설명은 계속 볼 수 있어요.</p></div>
 <figcaption class="fl-why" id="why"></figcaption></figure>
 <aside class="fl-controls" aria-label="초점과 조리개 조절" data-lab-sheet="초점과 조리개">
-<section class="fl-subjects"><h2 class="fl-control-title">어디에 초점을 맞출까요?</h2><div class="fl-seg fl-presets" role="group" aria-label="초점 맞출 물체"><button type="button" data-subject="cactus" aria-pressed="false">선인장<small>40 cm</small></button><button type="button" data-subject="mug" aria-pressed="true">머그컵<small>80 cm</small></button><button type="button" data-subject="bear" aria-pressed="false">곰 인형<small>2 m</small></button></div></section>
+<section class="fl-subjects"><h2 class="fl-control-title">어디에 초점을 맞출까요?</h2><div class="fl-seg fl-presets" role="group" aria-label="초점 맞출 물체"><button type="button" data-subject="cactus" aria-pressed="false"><img src="assets/focus/cactus.webp?v=d0e1b3bf52d1" alt="" width="44" height="44"><span>선인장<small>40 cm</small></span></button><button type="button" data-subject="mug" aria-pressed="true"><img src="assets/focus/mug.webp?v=a88bc528860f" alt="" width="44" height="44"><span>머그컵<small>80 cm</small></span></button><button type="button" data-subject="bear" aria-pressed="false"><img src="assets/focus/bear.webp?v=8d2007561ca4" alt="" width="44" height="44"><span>곰 인형<small>2 m</small></span></button></div></section>
 <section class="fl-aperture-control"><h2 class="fl-control-title">조리개</h2><div class="fl-seg fl-apertures" role="group" aria-label="조리개 f값"><button type="button" data-aperture="2" aria-pressed="false">f/2</button><button type="button" data-aperture="2.8" aria-pressed="false">f/2.8</button><button type="button" data-aperture="4" aria-pressed="false">f/4</button><button type="button" data-aperture="5.6" aria-pressed="false">f/5.6</button><button type="button" data-aperture="8" aria-pressed="false">f/8</button><button type="button" data-aperture="11" aria-pressed="false">f/11</button><button type="button" data-aperture="16" aria-pressed="false">f/16</button></div></section>
 <section class="fl-manual">
 <label class="fl-slider-label" for="focus">초점을 맞출 거리 <output id="focus-out" for="focus">80 cm</output></label>
-<div class="fl-range"><div class="fl-zone" id="zone-band" aria-hidden="true"></div><input type="range" id="focus" min="0" max="1000" step="1" value="0"></div>
-<div class="fl-scale" aria-hidden="true"><span>25 cm</span><span>1 m</span><span>10 m</span></div>
-<p class="fl-note">밝은 띠가 선명하게 보이는 범위예요.</p></section>
+<div class="fl-range"><div class="fl-ruler" aria-hidden="true"><div class="fl-zone" id="zone-band"></div></div><input type="range" id="focus" min="0" max="1000" step="any" value="0"></div>
+<div class="fl-scale" aria-hidden="true"><span>25 cm</span><span>50 cm</span><span>1 m</span><span>2 m</span><span>5 m</span><span>10 m</span></div>
+<p class="fl-note">밝은 띠 안의 거리가 선명하게 보여요.</p></section>
 <div class="fl-tools"><button type="button" class="fl-quiet" id="tour" aria-pressed="false" hidden>초점 자동 비교 ▶</button><button type="button" class="fl-quiet" id="reset">초기화 ↺</button></div>
 <dl class="fl-readout"><div><dt>선명 범위</dt><dd id="r-zone">—</dd></div><div><dt>깊이</dt><dd id="r-depth">—</dd></div><div><dt>과초점 거리</dt><dd id="r-hyper">—</dd></div><div><dt>f/2 대비 빛</dt><dd id="r-light">—</dd></div></dl>
 <p class="fl-note fl-conditions">50 mm 렌즈 · 풀프레임(36×24 mm) · 허용 착란원 0.03 mm</p>
 </aside>
 </div>
-<section class="fl-examples" aria-label="초점 거리별 사진과 측면도">
-<div class="fl-strip-block"><p class="fl-label">같은 장면, 초점만 다르게 <span id="strip-aperture">f/2</span></p><div class="fl-strip" role="group" aria-label="초점을 맞출 거리별 사진. 누르면 그 거리로 초점을 옮깁니다."><button type="button" class="fl-frame-btn" data-focus="0.3" aria-pressed="false"><canvas width="240" height="160" aria-hidden="true"></canvas><span>가까이 · 30 cm</span></button><button type="button" class="fl-frame-btn" data-focus="0.4" aria-pressed="false"><canvas width="240" height="160" aria-hidden="true"></canvas><span>선인장 · 40 cm</span></button><button type="button" class="fl-frame-btn" data-focus="0.8" aria-pressed="false"><canvas width="240" height="160" aria-hidden="true"></canvas><span>머그컵 · 80 cm</span></button><button type="button" class="fl-frame-btn" data-focus="2" aria-pressed="false"><canvas width="240" height="160" aria-hidden="true"></canvas><span>곰 인형 · 2 m</span></button><button type="button" class="fl-frame-btn" data-focus="10" aria-pressed="false"><canvas width="240" height="160" aria-hidden="true"></canvas><span>멀리 · 10 m</span></button></div></div>
-<figure class="fl-side"><figcaption><span class="fl-label">측면도</span><span class="fl-side-note">렌즈 뒤쪽은 과장해서 그렸습니다. 상면의 원반은 실제 크기에 비례합니다.</span></figcaption><div class="fl-side-scroll" role="group" tabindex="0" aria-label="측면도, 좁은 화면에서는 옆으로 밀어서 봅니다"><svg id="side" viewBox="0 0 720 260" role="img" aria-label="물체에서 나온 빛이 렌즈와 조리개를 지나 상면에 모이는 모습"></svg></div></figure>
+<section class="fl-examples" aria-label="렌즈와 초점 거리별 사진">
+<figure class="fl-side" id="lens" tabindex="-1" aria-labelledby="lens-title">
+  <figcaption>
+    <h2 id="lens-title">렌즈와 초점면</h2>
+    <a class="fl-jump" href="#panel-focus">사진으로 <span aria-hidden="true">↑</span></a>
+  </figcaption>
+  <div class="fl-optics">
+    <div class="fl-glass">
+      <svg id="side" role="img" aria-label="세 물체의 빛이 렌즈를 지나 센서에 맺히는 모습"></svg>
+      <input id="plane" type="range" min="0" max="1000" step="any" value="0" dir="rtl"
+        aria-label="렌즈 그림에서 초점면 이동" aria-describedby="lens-help">
+    </div>
+    <div class="fl-discs">
+      <div class="fl-lens-tools">
+        <label for="lens-aperture"><svg id="iris" viewBox="-20 -20 40 40" width="36" height="36" aria-hidden="true"></svg>조리개</label><select id="lens-aperture"></select>
+      </div>
+      <div class="fl-results" id="discs" role="group" aria-label="물체를 눌러 센서에 맺히는 원반 비교"></div>
+    </div>
+  </div>
+  <p class="fl-lens-why" id="lens-why"></p>
+  <p class="fl-note" id="lens-help">점선을 끌거나 물체를 눌러 보세요. 숫자는 센서에 맺힌 원반의 지름이에요.</p>
+</figure>
+<div class="fl-strip-block"><p class="fl-label">거리별 초점 비교 <span id="strip-aperture">f/2</span></p><div class="fl-strip" role="group" aria-label="거리를 눌러 사진의 초점 바꾸기"><button type="button" class="fl-frame-btn" data-focus="0.3" aria-pressed="false"><canvas width="240" height="160" aria-hidden="true"></canvas><span>가까이 · 30 cm</span></button><button type="button" class="fl-frame-btn" data-focus="0.4" aria-pressed="false"><canvas width="240" height="160" aria-hidden="true"></canvas><span>선인장 · 40 cm</span></button><button type="button" class="fl-frame-btn" data-focus="0.8" aria-pressed="false"><canvas width="240" height="160" aria-hidden="true"></canvas><span>머그컵 · 80 cm</span></button><button type="button" class="fl-frame-btn" data-focus="2" aria-pressed="false"><canvas width="240" height="160" aria-hidden="true"></canvas><span>곰 인형 · 2 m</span></button><button type="button" class="fl-frame-btn" data-focus="10" aria-pressed="false"><canvas width="240" height="160" aria-hidden="true"></canvas><span>멀리 · 10 m</span></button></div></div>
+
 
 </section>
 
@@ -67,7 +95,7 @@
     <option value="custom" hidden disabled>직접 조절</option>
   </select></label>
 </div>
-<p class="fl-error" id="compare-error" role="alert" hidden>사진을 그릴 수 없어요. 브라우저의 그래픽 가속을 확인해 주세요.</p>
+<p class="fl-error" id="compare-error" role="alert" hidden>비교 사진을 불러오지 못했어요. 새로고침해 주세요.</p>
 <div class="fl-compare"><figure><canvas id="cmp-a" width="720" height="480" role="img" aria-label="f/2로 찍은 사진"></canvas><figcaption><b>f/2</b> <span id="cmp-a-note">기준 노출</span></figcaption></figure><figure><canvas id="cmp-b" width="720" height="480" role="img" aria-labelledby="cmp-b-cap"></canvas><figcaption id="cmp-b-cap"><b id="cmp-b-name">f/16</b> <span id="cmp-b-note"></span></figcaption></figure></div>
 <div class="fl-exposure-controls"><label class="fl-slider-label" for="cmp-aperture">비교할 조리개</label><select id="cmp-aperture"><option value="2.8">f/2.8</option><option value="4">f/4</option><option value="5.6">f/5.6</option><option value="8">f/8</option><option value="11">f/11</option><option value="16" selected>f/16</option></select>
 <div class="fl-seg" role="group" aria-label="노출 보정"><button type="button" data-compensate="0" aria-pressed="true">셔터·ISO 고정</button><button type="button" data-compensate="1" aria-pressed="false">같은 밝기로 보정</button></div></div>
@@ -76,11 +104,11 @@
 </section>
 
 <section class="fl-guide" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
-<article><h2>초점은 점이 아니라 면입니다</h2><p>렌즈는 한 거리에 있는 점만 상면(센서) 위의 한 점으로 모읍니다. 그 거리에 놓인 모든 점이 이루는 얇은 면이 <b>초점면</b>입니다. 초점 링을 돌리면 렌즈 알이 앞뒤로 움직이며 이 면이 가까워지거나 멀어집니다. 가까이 맞출수록 렌즈는 센서에서 멀어집니다(앞으로 나옵니다).</p></article>
-<article><h2>흐림은 원반입니다 — 착란원</h2><p>초점면보다 가까운 점의 빛은 센서 뒤에서, 먼 점의 빛은 센서 앞에서 모입니다. 그래서 센서에는 점 대신 작은 원반이 맺힙니다. 이 원반이 <b>착란원</b>이고, 원반이 클수록 흐립니다. 원반이 허용치(풀프레임 기준 0.03 mm)보다 작으면 선명하다고 봅니다.</p><p class="fl-formula">원반 지름 = f² ÷ (N × (s − f)) × |s − d| ÷ d<br><small>f 렌즈 초점거리 · N f값 · s 초점을 맞출 거리 · d 물체 거리</small></p></article>
-<article><h2>조리개를 조이면 선명 범위가 깊어집니다</h2><p>조리개는 렌즈 가운데의 구멍입니다. f값이 클수록 구멍이 작아 빛의 원뿔이 가늘어지고, 모든 원반이 f값에 반비례해 작아집니다. 그만큼 허용치 안에 드는 거리, 즉 <b>선명 범위(심도)</b>가 깊어집니다. 과초점 거리 H = f² ÷ (N × c) + f에 맞추면 H의 절반부터 무한대까지 선명합니다.</p><div class="fl-table-wrap"><table class="fl-table" id="dof-table"><caption>초점을 맞출 거리별 선명 범위의 깊이 (50 mm, c = 0.03 mm)</caption></table></div><p>책상처럼 가까운 거리에서는 f/16으로 조여도 선명 범위가 수십 cm에 그칩니다. 가까이 찍을수록 심도가 얕아지는 이유입니다.</p></article>
+<article><h2>초점면이란 무엇일까요?</h2><p>초점을 맞춘 거리에 있는 물체의 각 점에서 온 빛은 센서 위에서 한 점씩 맺힙니다. 이렇게 선명하게 보이는 점들을 이은 면을 <b>초점면</b>이라고 합니다. 이 실험의 얇은 렌즈 모델에서는 초점을 가까운 물체에 맞출수록 렌즈와 센서 사이가 멀어집니다.</p></article>
+<article><h2>흐림은 원반입니다 — 착란원</h2><p>초점면보다 가까운 점의 빛은 센서 뒤에서, 먼 점의 빛은 센서 앞에서 모입니다. 그래서 센서에는 점 대신 작은 원반이 맺힙니다. 이 원반이 <b>착란원</b>이고, 원반이 클수록 흐립니다. 원반이 허용치(이 실험에서는 0.03 mm) 이하면 선명하다고 봅니다.</p><p class="fl-formula">원반 지름 = f² ÷ (N × (s − f)) × |s − d| ÷ d<br><small>f 렌즈 초점거리 · N f값 · s 초점을 맞출 거리 · d 물체 거리</small></p></article>
+<article><h2>조리개를 조이면 선명 범위가 깊어집니다</h2><p>조리개는 렌즈에서 빛이 통과하는 구멍의 크기를 조절합니다. f값이 클수록 구멍이 작아 빛의 원뿔이 가늘어지고, 모든 원반이 f값에 반비례해 작아집니다. 그만큼 허용치 안에 드는 거리, 즉 <b>선명 범위(심도)</b>가 깊어집니다. 과초점 거리 H = f² ÷ (N × c) + f에 맞추면 H의 절반부터 무한대까지 선명합니다.</p><div class="fl-table-wrap"><table class="fl-table" id="dof-table"><caption>초점을 맞출 거리별 선명 범위의 깊이 (50 mm, c = 0.03 mm)</caption></table></div><p>책상처럼 가까운 거리에서는 f/16으로 조여도 선명 범위가 수십 cm에 그칩니다. 가까이 찍을수록 심도가 얕아지는 이유입니다.</p></article>
 <article><h2>조리개는 밝기도 바꿉니다</h2><p>f값이 √2배가 될 때마다 구멍의 넓이가 절반이 되어 빛이 1스톱 줄어듭니다. f/2에서 f/16까지는 6스톱, 빛의 양으로 64분의 1입니다. 같은 밝기를 얻으려면 셔터를 64배 길게 열거나 ISO를 올려야 합니다. 그래서 풍경은 f/11처럼 조여 깊게, 인물은 f/2처럼 열어 배경을 흐리게 찍습니다.</p></article>
-<article><h2>가정과 한계</h2><p>얇은 렌즈 모델입니다. 수차와 비네팅, 회절은 다루지 않습니다. 실제로는 f/16 이상에서 회절 때문에 전체가 다시 조금 흐려집니다. 사진의 흐림은 픽셀마다 위 공식으로 계산한 원반 크기만큼 주변을 모으는 방식이라, 물체 가장자리에서는 실제 렌즈와 조금 다를 수 있습니다.</p><p class="fl-note">참고: Ryan Sael, <a href="https://lens.lab.sael.net/" rel="noopener">The Plane of Focus</a> — 초점면을 눈에 보이게 만든다는 아이디어에서 출발했습니다.</p></article>
+<article><h2>가정과 한계</h2><p>그림에서는 물체까지의 거리를 로그 눈금으로 표시하고, 렌즈 뒤쪽을 확대했어요. 광학 계산은 얇은 렌즈를 가정합니다. 수차와 비네팅, 회절은 다루지 않습니다. 실제로는 f/16 이상에서 회절 때문에 전체가 다시 조금 흐려집니다. 사진의 흐림은 픽셀마다 위 공식으로 계산한 원반 크기만큼 주변을 모으는 방식이라, 물체 가장자리에서는 실제 렌즈와 조금 다를 수 있습니다.</p><p>사진은 블렌더에서 만든 장면입니다. 물체의 표면까지 거리를 따로 저장해 두고, 초점과 조리개를 바꿀 때마다 흐림을 다시 계산합니다. 그래픽 가속을 쓸 수 없을 때는 흐림을 간단히 계산해 전구의 모양이나 가장자리가 조금 달라질 수 있어요.</p><p class="fl-note">참고: Ryan Sael, <a href="https://lens.lab.sael.net/" rel="noopener">The Plane of Focus</a> — 초점면을 눈에 보이게 만든다는 아이디어에서 출발했습니다.</p></article>
 </section>
 <p class="sr-only" id="announce" aria-live="polite"></p>
 </main>
