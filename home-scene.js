@@ -9,12 +9,10 @@
   const toggle=header.querySelector('.menu-toggle');
   const panel=header.querySelector('.site-links');
   const label=toggle.querySelector('.menu-toggle-label');
-  const mobile=window.matchMedia('(max-width:1399px)');
+  const mobile=window.matchMedia('(max-width:1099px)');
   const links=Array.from(panel.querySelectorAll('[data-section]'));
   const sections=links.map(link=>document.getElementById(link.dataset.section));
   const locationLinks=Array.from(header.querySelectorAll('[data-section]'));
-  const location=header.querySelector('.nav-location');
-  location.hidden=false;
   function setOpen(open){
     open=mobile.matches && open;
     header.classList.toggle('menu-open',open);
@@ -30,8 +28,10 @@
     }
   });
   document.addEventListener('click',event=>{if(!header.contains(event.target))setOpen(false);});
-  header.addEventListener('focusout',()=>{
-    requestAnimationFrame(()=>{if(!header.contains(document.activeElement))setOpen(false);});
+  // A WebKit tap can blur a focused toggle before its click. Only a real
+  // destination outside the menu should dismiss it during keyboard navigation.
+  document.addEventListener('focusin',event=>{
+    if(header.classList.contains('menu-open') && !header.contains(event.target))setOpen(false);
   });
   mobile.addEventListener('change',()=>setOpen(false));
   setOpen(false);
@@ -42,10 +42,6 @@
     let active=-1;
     sections.forEach((section,i)=>{if(section.getBoundingClientRect().top<=threshold)active=i;});
     const activeId=active>=0 ? links[active].dataset.section : null;
-    location.textContent=activeId ? ({career:'Career',lab:'Lab',research:'Research',education:'Education',awards:'Awards',about:'Contact'}[activeId]) : 'Lab';
-    location.href='#'+(activeId || 'lab');
-    if(activeId)location.setAttribute('aria-current','location');
-    else location.removeAttribute('aria-current');
     locationLinks.forEach(link=>{
       if(link.dataset.section===activeId)link.setAttribute('aria-current','location');
       else link.removeAttribute('aria-current');
@@ -1790,12 +1786,13 @@
     camera.aspect = w/h;
     camera.updateProjectionMatrix();
     // Keep the crescent clear of the title, including tablet-width previews.
-    var mobile = w <= 600;
+    var mobile = w <= 600 && h >= w;
     var viewHeight = 2 * camera.position.z * Math.tan(camera.fov*Math.PI/360);
     var centerFraction = w <= 1040 ? 0.71 : 0.69;
     rig.position.x = mobile ? 0.08 : (centerFraction-0.5)*viewHeight*camera.aspect;
     rig.position.y = mobile ? -0.56 : 0.08;
-    var scale = mobile ? 0.51 : Math.min(1.0,w/1200);
+    // Keep the planet easy to grab in the short, side-by-side landscape layout.
+    var scale = mobile ? 0.51 : Math.min(1.0, w / (h < 540 ? 900 : 1200));
     rig.scale.setScalar(scale);
     camera.updateMatrixWorld();
     dragCenter.copy(rig.position).project(camera);

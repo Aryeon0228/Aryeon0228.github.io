@@ -9,7 +9,7 @@
   --gb-pixel: #dedede;
   --gb-cell: #292929;
   position:relative;max-width:800px;margin:116px auto -32px 0;padding:0 0 12px;color:var(--w);font-family:var(--f-ko);scroll-margin-top:100px}
-html[data-theme="day"] .pn-guestbook{--gb-paper:#eef3fb;--gb-ink:#30486b;--gb-muted:#596e8b;--gb-cover:#8ca5cc;--gb-line:#bac9df;--gb-pixel:#637fac;--gb-cell:#dde6f3}
+html[data-theme="day"] .pn-guestbook{--gb-paper:#eef3fb;--gb-ink:#30486b;--gb-muted:#596e8b;--gb-cover:#8ca5cc;--gb-line:#bac9df;--gb-pixel:#49638b;--gb-cell:#dde6f3}
 .pn-guestbook *{box-sizing:border-box}
 .pn-guestbook [hidden]{display:none!important}
 .pn-guestbook button,.pn-guestbook input,.pn-guestbook textarea{font:inherit;color:inherit}

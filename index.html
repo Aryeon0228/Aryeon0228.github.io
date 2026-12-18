@@ -9,10 +9,10 @@
 <script src="home-motion.js?v=6ed2def4e36e"></script>
 
 <title>김소연 | Studio Penumbra</title>
-<meta name="description" content="김소연 포트폴리오 · Studio Penumbra — 컴퓨터 그래픽스 연구와 인터랙티브 웹 데모.">
+<meta name="description" content="김소연의 게임 아트와 인터랙티브 3D 작품, 그래픽스 실습과 연구를 소개합니다.">
     <meta property="og:site_name" content="Studio Penumbra">
     <meta property="og:title" content="김소연 | Studio Penumbra">
-    <meta property="og:description" content="김소연 포트폴리오 · Studio Penumbra — 컴퓨터 그래픽스 연구와 인터랙티브 웹 데모.">
+    <meta property="og:description" content="김소연의 게임 아트와 인터랙티브 3D 작품, 그래픽스 실습과 연구를 소개합니다.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://studio-penumbra.com/">
     <meta property="og:image" content="https://studio-penumbra.com/Penumbra_Pavicon.png">
@@ -85,7 +85,7 @@ h1,h2,h3,h4{ margin:0; text-wrap:balance; font-weight:400; }
 /* ============================================================
    HERO
    ============================================================ */
-.hero{ position:relative; min-height:760px; display:flex; flex-direction:column; align-items:stretch; overflow:hidden; }
+.hero{ position:relative; min-height:clamp(610px,calc(100svh - 77px),920px); display:flex; flex-direction:column; align-items:stretch; overflow:hidden; }
 #gl{ position:absolute; inset:0; width:100%; height:100%; display:block; z-index:0; }
 #meteor-sky{ position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none; }
 #meteor-trail{ position:absolute; inset:0; width:100%; height:100%; z-index:4; pointer-events:none; }
@@ -132,63 +132,43 @@ html[data-motion="off"] #meteor-trail,html[data-motion="off"] #meteor-sky{ displ
 .frame span:nth-child(3){ bottom:0; left:0; border-right:0; border-top:0; }
 .frame span:nth-child(4){ bottom:0; right:0; border-left:0; border-top:0; }
 
-.hero-inner{ position:relative; z-index:2; flex:1; width:100%; display:flex; align-items:center; padding-top:clamp(72px,9vw,96px); padding-bottom:48px; }
+.hero-inner{ position:relative; flex:1; width:100%; display:flex; align-items:center; }
 
-.hero-inner > .wrap{ width:100%; max-width:1400px; }
+.hero-inner > .wrap{ width:100%; }
 
-.hero-mark{ display:flex; align-items:center; gap:12px; margin-bottom:26px; width:fit-content; max-width:100%; }
+.hero-mark{ display:flex; align-items:center; width:fit-content; max-width:100%; }
 .hero-mark .dot{ width:5px; height:5px; background:var(--w); border-radius:50%; animation:blip 2.6s ease-in-out infinite; }
 @keyframes blip{ 0%,100%{opacity:1} 50%{opacity:.25} }
 
 .hero-name{
   width:fit-content; max-width:100%;
   font-family:'Manrope',var(--f-lat); font-weight:200;
-  font-size:clamp(50px,9.6vw,116px); line-height:1.02; letter-spacing:.015em;
 }
-.hero-name .given-name{ font-family:'Raleway','Manrope',var(--f-lat); font-weight:150; }
-.hero-name b{ font-weight:inherit; display:block; }
+.hero-name .given-name{ display:block; font-family:'Raleway','Manrope',var(--f-lat); font-weight:150; }
+.hero-name b{ font-weight:inherit; display:inline-block; }
 .hero-name .ko{
   font-family:'Noto Sans KR',var(--f-ko); font-weight:200;
-  display:block; font-size:.24em; letter-spacing:.14em; color:var(--w); margin-top:24px; line-height:1.5;
+  display:inline-block; font-size:clamp(17px,.21em,24px); letter-spacing:.1em; color:var(--w); line-height:1.4;
 }
-.hero-role{ color:var(--g2); max-width:40ch; margin:26px 0 0; font-size:15px; }
-.hero-role b{ color:var(--w); font-weight:500; }
-
 /* ---------- 조작 콘솔 ----------
    애니메이션과 음악 버튼만 작게 모아 둔다. */
 .console{
-  position:relative; z-index:3; width:100%; max-width:1400px; margin:0 auto; padding:0 var(--pad) 24px;
-  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px 24px;
+  position:relative; z-index:3; width:100%; margin:0 auto; padding-inline:var(--pad);
+  display:flex; align-items:center; justify-content:space-between;
 }
 .rack{ position:relative; min-width:0; max-width:100%; padding:8px; background:rgba(0,0,0,.9); border:1px solid var(--ln2); backdrop-filter:blur(6px); }
 .rack-bar{ min-width:0; }
 
 /* ---------- 텔레메트리 ---------- */
-.tele{ display:flex; flex-wrap:wrap; align-items:center; margin-left:auto; gap:12px 28px; padding:0; }
-.tele .lbl{ color:var(--g2); font-size:12px; }
 .tele div{ display:grid; gap:3px; }
 .tele b{ font-family:var(--f-mono); font-size:13px; font-weight:500; color:var(--w); font-variant-numeric:tabular-nums; }
 
-/* Keep the secondary readout compact on narrower screens. */
-@media(max-width:1200px){
-  .tele div:last-child{ display:none; }
-}
 @media(max-width:1040px){
-  .hero-role{ max-width:35ch; }
-  .hero-name{ font-size:clamp(52px,9.6vw,96px); }
-  .hero-inner{ align-items:flex-start; }
-  .hero{ min-height:680px; }
   .hero-veil{ background:linear-gradient(90deg,rgba(0,0,0,.70),transparent 64%); }
 }
 @media(max-width:600px){
-  .hero{ min-height:800px; }
-  .hero-inner{ padding-top:58px; }
-  .hero-name{ font-size:clamp(50px,16vw,66px); }
-  .hero-role{ margin-top:20px; font-size:14px; max-width:30ch; }
   .hero-veil{ background:linear-gradient(180deg,#000 0%,rgba(0,0,0,.42) 27%,transparent 43%); }
   .hero-fb::before{ left:56%; top:64%; width:310px; }
-  .console{ padding-bottom:20px; gap:16px; }
-  .tele{ flex-basis:100%; margin-left:0; gap:18px; }
   .frame{ opacity:.18; }
 }
 
@@ -277,7 +257,7 @@ footer div{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:12p
 html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="off"] *::after{ animation:none !important; transition:none !important; }
 html[data-motion="off"]{ scroll-behavior:auto; }
 /* Portfolio navigation and content */
-html{scroll-behavior:smooth;scroll-padding-top:96px}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
 .site-header{position:sticky;top:0;z-index:30;background:rgba(0,0,0,.92);border-bottom:1px solid var(--ln);backdrop-filter:blur(16px)}
 .site-nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .site-nav a,.portfolio-section a,.portfolio-footer a{color:inherit;text-decoration:none}
@@ -293,16 +273,13 @@ html{scroll-behavior:smooth;scroll-padding-top:96px}
 .nav-shortcuts{display:none}
 .nav-shortcuts a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 6px;color:var(--g2);font:400 13px var(--f-lat);white-space:nowrap}
 .nav-shortcuts a:hover,.nav-shortcuts a[aria-current]{color:var(--w);text-decoration:underline;text-underline-offset:7px}
-.nav-number,.nav-korean,.menu-toggle{display:none}
+.nav-korean,.menu-toggle{display:none}
 .skip-link{position:fixed;top:12px;left:16px;z-index:50;background:white;color:black;padding:10px 16px;transform:translateY(-160%)}
 .skip-link:focus{transform:none}
-a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #eee;outline-offset:5px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--w);outline-offset:5px}
 .portfolio-section{padding-block:clamp(72px,9vw,112px);border-top:1px solid var(--ln);scroll-margin-top:0}
 .portfolio-section:focus,#main-content:focus{outline:none}
-.content-heading{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:48px;align-items:start}
 .content-kicker{font:400 12px/1.6 var(--f-mono);letter-spacing:.02em;color:var(--g2)}
-.content-heading h2{font:300 clamp(38px,5vw,60px)/1.1 var(--f-lat);letter-spacing:-.035em}
-.content-heading p{margin:16px 0 0;color:var(--copy);font-size:15px}
 .work-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .work-card{display:flex;flex-direction:column;min-width:0;padding:30px;border:1px solid var(--ln);background:linear-gradient(145deg,#0b0b0b,#030303);transition:border-color .25s}
 .work-card:hover{border-color:#555}
@@ -352,7 +329,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ee
 .tool-tags{display:flex;flex-wrap:wrap;gap:10px;padding:4px 0 30px}.tool-tags span{font-size:12px;color:#bbb;border:1px solid #333;padding:6px 12px}
 .portfolio-footer{padding:28px 0;border-top:0;color:var(--g2);font:12px/1.6 var(--f-mono)}
 .portfolio-footer>.wrap{display:flex;justify-content:space-between;gap:20px}
-@media(max-width:1399px){
+@media(max-width:1099px){
  .site-nav{height:66px}
  .site-header .nav-shortcuts{display:flex;align-items:center;gap:18px;order:2;margin-left:auto}
  .site-header .menu-toggle{margin-left:0;min-width:44px;justify-content:flex-end}
@@ -362,27 +339,22 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ee
  .menu-open .menu-toggle-icon::after{content:'';position:absolute;inset:-1px 0 0;border-top:1px solid;transform:rotate(90deg)}
  .site-links{position:absolute;top:100%;left:0;right:0;background:#070707;border-bottom:1px solid #333;display:none;padding:20px var(--pad) 30px;max-height:calc(100dvh - 66px);overflow-y:auto}
  .menu-open .site-links{display:block}
- .site-links>a{display:grid;grid-template-columns:28px 1fr auto;gap:12px;padding:16px 0;font-size:23px;border-bottom:1px solid var(--ln);white-space:normal}
+ .site-links>a{display:grid;grid-template-columns:1fr auto;gap:12px;padding:14px 0;font-size:19px;border-bottom:1px solid var(--ln);white-space:normal}
  .site-links>a[data-section]::after{display:none}
- .site-links>a[aria-current] .nav-number{color:#fff}
- .nav-number{display:block;font:12px var(--f-mono);color:var(--g2)}.nav-korean{display:block;font:12px var(--f-ko);color:var(--g2)}
+ .nav-korean{display:block;font:12px var(--f-ko);color:var(--g2)}
 }
 .site-links[hidden]{display:none}
 @media(max-width:640px){
- html{scroll-padding-top:86px}
- .content-heading{grid-template-columns:1fr;gap:16px;margin-bottom:32px}
+ html{scroll-padding-top:66px}
  .work-grid,.compact-grid{grid-template-columns:1fr}
  .work-card{padding:24px}.work-card-top{margin-bottom:24px}
  .detail-row{grid-template-columns:1fr;gap:10px;padding:26px 0}.detail-row>.content-actions{grid-column:1}
  .detail-row h3{font-size:17px}.about-copy{font-size:15px}
  .portfolio-footer>.wrap{flex-direction:column;gap:12px}
- .site-links>a{font-size:21px}.nav-korean{font-size:12px}
+ .site-links>a{font-size:18px}.nav-korean{font-size:12px}
  .content-fold summary{font-size:16px;gap:12px}
- .nav-shortcuts a[data-section="career"]{display:none}
- .site-header .nav-shortcuts{gap:8px}
 }
 
-@media(max-width:420px){.nav-shortcuts a[data-section="about"]{display:none}}
 
 .publication-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.publication-tags span{font-size:12px;color:#bbb;border:1px solid #444;padding:3px 8px}.detail-row p.position-role{color:#ccc;font-size:12px;margin-top:7px}
 /* Compact capability list below each simulator introduction. */
@@ -416,21 +388,19 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ee
 </style>
 <link rel="stylesheet" href="home-tactile.css?v=8048446d6a6e">
 <link rel="stylesheet" href="home-theme-toggle.css?v=e1ad7655453a">
-<link rel="stylesheet" href="home-theme.css?v=585e376e28e8">
-<link rel="stylesheet" href="home-lab.css?v=34c13b8fd81b">
+<link rel="stylesheet" href="home-theme.css?v=5781572ebde4">
+<link rel="stylesheet" href="home-lab.css?v=9c8079cab20a">
 <link rel="stylesheet" href="home-theme-reveal.css?v=2096c866a116">
 <script src="home-theme-reveal.js?v=d1a5832ea84d" defer></script>
 <script src="home-theme.js?v=067958733775" defer></script>
 <style>
-/* The teaching materials link has its own page; keep it outside section tracking. */
-.site-nav.wrap{max-width:1400px}
-@media(max-width:1399px){.site-header .site-links{margin-left:0}html[data-theme="day"] .site-header .site-links{background:#f3f6fa;border-bottom-color:var(--ln)}}
+@media(max-width:1099px){.site-header .site-links{margin-left:0}html[data-theme="day"] .site-header .site-links{background:#f3f6fa;border-bottom-color:var(--ln)}}
 </style>
-<link rel="stylesheet" href="home-interface.css?v=b137bf361450">
-<link rel="stylesheet" href="home-guestbook.css?v=7a62b8fa78aa">
+<link rel="stylesheet" href="home-interface.css?v=56d3b28c9d4d">
+<link rel="stylesheet" href="home-guestbook.css?v=716e8b88b5c1">
 <link rel="stylesheet" href="home-music.css?v=6328d8b0b0f4">
 <link rel="stylesheet" href="home-space.css?v=579ddf950936">
-<link rel="stylesheet" href="home-diorama.css?v=4e6b529a735b">
+<link rel="stylesheet" href="home-portfolio.css?v=9bcb940b6acf">
 </head>
 <body>
 <svg class="action-symbols" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -442,11 +412,19 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ee
 
 <a class="skip-link" href="#main-content">본문으로 건너뛰기</a>
 <div class="site-header"><nav class="site-nav wrap" aria-label="주 메뉴">
-  <a class="wordmark" href="#home" aria-label="Studio Penumbra 처음으로"><span class="brand-orbit" aria-hidden="true"><svg viewBox="0 0 36 28" focusable="false"><defs><linearGradient id="brand-limb" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0" stop-color="#ddd"/><stop offset=".52" stop-color="#999" stop-opacity=".3"/><stop offset="1" stop-color="#777" stop-opacity=".12"/></linearGradient><linearGradient id="brand-crescent" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0" stop-color="#eee" stop-opacity=".3"/><stop offset=".3" stop-color="#fff"/><stop offset=".65" stop-color="#ddd" stop-opacity=".8"/><stop offset="1" stop-color="#999" stop-opacity=".08"/></linearGradient><linearGradient id="brand-ring-shadow" gradientUnits="userSpaceOnUse" x1="1" y1="14" x2="35" y2="14"><stop offset="0" stop-color="#999"/><stop offset=".38" stop-color="#bbb"/><stop offset=".53" stop-color="#999" stop-opacity=".65"/><stop offset=".63" stop-color="#777" stop-opacity="0"/><stop offset=".74" stop-color="#777" stop-opacity="0"/><stop offset=".88" stop-color="#999" stop-opacity=".8"/><stop offset="1" stop-color="#aaa"/></linearGradient></defs><ellipse cx="18" cy="14" rx="17" ry="4" fill="none" stroke="#777"/><circle cx="18" cy="14" r="10.5" fill="#000" stroke="url(#brand-limb)"/><path d="M18 3.5A10.5 10.5 0 0 0 18 24.5" fill="none" stroke="url(#brand-crescent)" stroke-width="1.6"/><path d="M1 14A17 4 0 0 0 35 14" fill="none" stroke="url(#brand-ring-shadow)"/></svg></span><span><small>STUDIO</small>PENUMBRA</span></a>
-  <div class="nav-shortcuts" role="group" aria-label="주요 메뉴"><a class="nav-location" href="#lab" hidden>Lab</a><a href="#career" data-section="career">Career</a><a href="#lab" data-section="lab">Lab</a><a href="#about" data-section="about">Contact</a></div>
-  <div class="language-switch" role="group" aria-label="언어"><button type="button" data-language="ko" aria-pressed="true" lang="ko" aria-label="한국어" title="한국어">한</button><button type="button" data-language="en" aria-pressed="false" lang="en" aria-label="English" title="English">EN</button></div>
+  <a class="wordmark" href="#home" aria-label="Studio Penumbra 처음으로"><span class="brand-orbit" aria-hidden="true"><svg viewBox="0 0 36 28" focusable="false"><defs><linearGradient id="brand-limb" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0" stop-color="#ddd"/><stop offset=".52" stop-color="#999" stop-opacity=".3"/><stop offset="1" stop-color="#777" stop-opacity=".12"/></linearGradient><linearGradient id="brand-crescent" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0" stop-color="#eee" stop-opacity=".3"/><stop offset=".3" stop-color="#fff"/><stop offset=".65" stop-color="#ddd" stop-opacity=".8"/><stop offset="1" stop-color="#999" stop-opacity=".08"/></linearGradient><linearGradient id="brand-ring-shadow" gradientUnits="userSpaceOnUse" x1="1" y1="14" x2="35" y2="14"><stop offset="0" stop-color="#999"/><stop offset=".38" stop-color="#bbb"/><stop offset=".53" stop-color="#999" stop-opacity=".65"/><stop offset=".63" stop-color="#777" stop-opacity="0"/><stop offset=".74" stop-color="#777" stop-opacity="0"/><stop offset=".88" stop-color="#999" stop-opacity=".8"/><stop offset="1" stop-color="#aaa"/></linearGradient></defs><ellipse cx="18" cy="14" rx="17" ry="4" fill="none" stroke="#777"/><circle cx="18" cy="14" r="10.5" fill="#000" stroke="url(#brand-limb)"/><path d="M18 3.5A10.5 10.5 0 0 0 18 24.5" fill="none" stroke="url(#brand-crescent)" stroke-width="1.6"/><path d="M1 14A17 4 0 0 0 35 14" fill="none" stroke="url(#brand-ring-shadow)"/></svg></span><span><small>STUDIO</small> PENUMBRA</span></a>
+  <div class="nav-shortcuts" role="group" aria-label="주요 메뉴"><a href="#selected" data-section="selected">대표작</a><a href="#lab" data-section="lab">Lab</a><a href="#career" data-section="career">경력</a><a href="#about" data-section="about">연락</a></div>
+  <div class="language-switch" role="group" aria-label="언어"><button type="button" data-language="ko" aria-pressed="true" lang="ko" aria-label="한국어" title="한국어">한</button><button type="button" data-language="en" aria-pressed="false" lang="en" aria-label="EN · English" title="English">EN</button></div>
   <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="site-menu"><span class="menu-toggle-label">메뉴</span><span class="menu-toggle-icon" aria-hidden="true"></span></button>
-  <div class="site-links" id="site-menu"><a href="#career" data-section="career"><span class="nav-number" aria-hidden="true">01</span><span>Career</span><span class="nav-korean">회사 · 강의 경력</span></a><a href="#lab" data-section="lab"><span class="nav-number" aria-hidden="true">02</span><span>Lab</span><span class="nav-korean">실험 · 제작 도구</span></a><a href="#research" data-section="research"><span class="nav-number" aria-hidden="true">03</span><span>Research</span><span class="nav-korean">논문 · 연구</span></a><a href="#education" data-section="education"><span class="nav-number" aria-hidden="true">04</span><span>Education</span><span class="nav-korean">학력 · 학위</span></a><a href="#awards" data-section="awards"><span class="nav-number" aria-hidden="true">05</span><span>Awards</span><span class="nav-korean">수상 내역</span></a><a href="#about" data-section="about"><span class="nav-number" aria-hidden="true">06</span><span>About / Contact</span><span class="nav-korean">소개 · 연락처</span></a></div>
+  <div class="site-links" id="site-menu">
+    <a href="#selected" data-section="selected"><span>대표작</span><span class="nav-korean" aria-hidden="true">게임 · 인터랙티브 웹</span></a>
+    <a href="#lab" data-section="lab"><span>Lab</span><span class="nav-korean" aria-hidden="true">실험 · 제작 도구</span></a>
+    <a href="#career" data-section="career"><span>경력</span><span class="nav-korean" aria-hidden="true">게임 · 강의 · 멘토링</span></a>
+    <a href="#research" data-section="research"><span>연구</span><span class="nav-korean" aria-hidden="true">논문 · 학술대회</span></a>
+    <a href="#education" data-section="education"><span>학력</span><span class="nav-korean" aria-hidden="true">전공 · 학위</span></a>
+    <a href="#awards" data-section="awards"><span>수상</span><span class="nav-korean" aria-hidden="true">BIC · 한국게임학회</span></a>
+    <a href="#about" data-section="about"><span>소개 · 연락</span><span class="nav-korean" aria-hidden="true">이력서 · 방명록</span></a>
+  </div>
 </nav></div>
 
 <!-- ======================= HERO ======================= -->
@@ -464,7 +442,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ee
     <div class="wrap">
       <div class="hero-mark">
         <i class="dot"></i>
-        <span class="lbl">Studio Penumbra / Portfolio / 2026</span>
+        <span class="lbl">Game Artist &amp; AI Creative Technologist</span>
       </div>
 
       <h1 class="hero-name">
@@ -473,12 +451,16 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ee
       </h1>
 
       <div class="hero-role">
-        <p class="hero-specialty">Game Artist &amp; AI Creative Technologist</p>
+        <p class="hero-intro">게임 아트를 만들고, 만드는 법을 가르칩니다.</p>
+        <div class="hero-cta">
+          <a class="primary-action" href="#selected">대표작 보기 <svg class="portfolio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18 M4 13l8 8 8-8"/></svg></a>
+          <a href="#lab">랩 둘러보기 <svg class="portfolio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18 M4 13l8 8 8-8"/></svg></a>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- 조작 콘솔: 애니메이션 · 음악 · 테마 -->
+  <!-- 애니메이션 · 음악 · 테마 · 장면 정보 -->
   <div class="console">
     <div class="rack">
       <div class="rack-bar">
@@ -507,273 +489,79 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ee
       </div>
     </div>
     <p class="scene-status" id="scene-status" role="status" hidden></p>
-    <div class="tele">
+    <details class="scene-data">
+      <summary>장면 정보 <span aria-hidden="true"></span></summary>
+      <div class="tele">
       <div><span class="lbl">Rotation</span><b id="t-rot">0.0°</b></div>
       <div><span class="lbl">Incidence</span><b id="t-inc">0.0°</b></div>
       <div><span class="lbl">Render</span><b id="t-fps">60 fps</b></div>
       <div><span class="lbl">Renderer</span><b id="t-eng">THREE</b></div>
-    </div>
+      </div>
+    </details>
   </div>
 </header>
 
 <main id="main-content" tabindex="-1"><span class="legacy-anchor" id="portfolio" aria-hidden="true"></span><span class="legacy-anchor" id="work" aria-hidden="true"></span>
-<section class="portfolio-section career-section" id="career" tabindex="-1" aria-labelledby="career-title">
-<div class="wrap">
-<div class="content-heading"><div><h2 class="star-heading" id="career-title"><span class="career-star section-heading-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>Career</h2></div></div>
-<div class="career-timeline">
-<section class="career-track career-track--company" aria-labelledby="career-company-title"><h3 class="career-track-title" id="career-company-title" tabindex="-1">회사 경력</h3>
-<article class="career-entry">
-<span class="career-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>
-<span class="legacy-anchor" id="work-lemegeton" aria-hidden="true"></span><span class="legacy-anchor" id="career-wildplan" aria-hidden="true"></span><div class="career-entry-meta"><span class="career-kind">회사 경력</span><span class="career-date" title="2025.12.17–2026.11.30"><time datetime="2025-12-17">2025.12</time>–<time datetime="2026-11-30">2026.11</time></span></div>
-<h4>와일드플랜</h4><p class="career-role">아트팀</p>
-<p class="career-project">레메게톤 (다크 판타지 액션 로그라이크) / Unity</p>
-<p class="career-tasks">배경 모델링 · 레벨 디자인 · 셰이더 · 이펙트 · 애니메이션</p>
-<a class="career-project-link" href="https://store.steampowered.com/app/3728770/Lemegeton/" target="_blank" rel="noopener noreferrer">Steam <span aria-hidden="true">↗</span></a>
-</article>
-<article class="career-entry">
-<span class="career-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>
-<span class="legacy-anchor" id="work-animoca" aria-hidden="true"></span><span class="legacy-anchor" id="career-animoca" aria-hidden="true"></span><div class="career-entry-meta"><span class="career-kind">회사 경력</span><span class="career-date">2023.08–2025.07</span></div>
-<h4>애니모카게임즈</h4><p class="career-role">아트팀</p>
-<p class="career-project">Cosmic Bomber (글로벌 블록체인 게임) / Unity</p>
-<p class="career-tasks">모델링 · 레벨 디자인 · 이펙트</p>
-<template data-career-preview>
-<figure class="career-preview-card">
-<img data-src="assets/work/animoca-3d-preview.png" width="539" height="293" alt="Cosmic Bomber 3D 버전: 눈 덮인 건물과 얼음 바닥으로 구성한 플레이 맵">
-<figcaption>Cosmic Bomber · 3D 버전</figcaption>
-</figure>
-</template>
-</article>
-<article class="career-entry">
-<span class="career-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>
-<span class="legacy-anchor" id="work-ableane" aria-hidden="true"></span><span class="legacy-anchor" id="career-ableane" aria-hidden="true"></span><div class="career-entry-meta"><span class="career-kind">회사 경력</span><span class="career-date">2021.12–2023.09</span></div>
-<h4>이한크리에이티브 · 에이블에이앤이</h4><p class="career-role">AD</p>
-<p class="career-project">듀윙 · 롯데월드 메타버스 등 / Unity</p>
-<p class="career-tasks">아트 디렉팅 · 모델링 · 이펙트</p>
-<template data-career-preview>
-<figure class="career-preview-card">
-<img data-src="assets/work/ihan-career-preview.png" width="768" height="416" alt="유리 천장과 식물, 건물로 구성한 메타버스 실내 공간">
-<figcaption>이한크리에이티브 · 메타버스 작업</figcaption>
-</figure>
-</template>
-</article>
-<article class="career-entry">
-<span class="career-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>
-<span class="legacy-anchor" id="work-darong" aria-hidden="true"></span><span class="legacy-anchor" id="career-darong" aria-hidden="true"></span><div class="career-entry-meta"><span class="career-kind">회사 경력</span><span class="career-date">2018.11–2021.09</span></div>
-<h4>다롱스튜디오</h4><p class="career-role">AD</p>
-<p class="career-project">Colorzzle (퍼즐 · 59만 다운로드) · RainbowTrees (클리커) / Unity</p>
-<p class="career-tasks">아트 디렉팅 · 모델링 · 이펙트 · UI</p>
-<template data-career-preview>
-<figure class="career-preview-card">
-<img data-src="assets/work/darong-career-preview.png" width="2048" height="1152" alt="Colorzzle의 다채로운 색상과 기하학적 형태로 구성한 퍼즐 장면들">
-<figcaption>Colorzzle · 아트 작업</figcaption>
-</figure>
-</template>
-</article>
-<article class="career-entry">
-<span class="career-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>
-<span class="legacy-anchor" id="work-lineplay" aria-hidden="true"></span><span class="legacy-anchor" id="career-lineplay" aria-hidden="true"></span><div class="career-entry-meta"><span class="career-kind">회사 경력</span><span class="career-date">2017.01–2017.02</span></div>
-<h4>라인플레이</h4><p class="career-role">개발3실 · 선임</p>
-<p class="career-project">MMORPG 프로젝트 / Unreal</p>
-<p class="career-tasks">배경 모델링 · 레벨 디자인</p>
-<template data-career-preview>
-<figure class="career-preview-card">
-<img data-src="assets/work/lineplay-career-preview.png" width="806" height="409" alt="라인플레이 MMORPG 개발 당시 작업한 석조 포털">
-<figcaption>라인플레이 · MMORPG 개발 당시</figcaption>
-</figure>
-</template>
-</article>
-<article class="career-entry">
-<span class="career-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>
-<span class="legacy-anchor" id="work-neowiz" aria-hidden="true"></span><span class="legacy-anchor" id="career-neowiz" aria-hidden="true"></span><div class="career-entry-meta"><span class="career-kind">회사 경력</span><span class="career-date">2013.10–2017.01</span></div>
-<h4>네오위즈게임즈</h4><p class="career-role">로키스튜디오 · AD</p>
-<p class="career-project">TapSonic Top · Animal Symphony 등 / Unity</p>
-<p class="career-tasks">아트 디렉팅 · 배경 모델링 · 레벨 디자인 · 이펙트 · 애니메이션</p>
-<template data-career-preview>
-<figure class="career-preview-card">
-<img data-src="assets/work/neowiz-career-preview.png" width="797" height="448" alt="네오위즈에서 작업한 붉은 벽과 체크무늬 바닥의 3D 실내">
-<figcaption>네오위즈 · 배경 작업</figcaption>
-</figure>
-</template>
-</article>
-<article class="career-entry">
-<span class="career-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>
-<span class="legacy-anchor" id="work-r2" aria-hidden="true"></span><span class="legacy-anchor" id="career-webzen" aria-hidden="true"></span><div class="career-entry-meta"><span class="career-kind">회사 경력</span><span class="career-date">2011.10–2013.06</span></div>
-<h4>웹젠</h4><p class="career-role">레인보우스튜디오 · 대리</p>
-<p class="career-project">R2 (MMORPG)</p>
-<p class="career-tasks">배경 모델링 · 레벨 디자인</p>
-<template data-career-preview>
-<figure class="career-preview-card">
-<img data-src="assets/work/webzen-career-preview.jpg" width="960" height="640" alt="R2의 석조 실내 배경과 오브젝트 작업">
-<figcaption>R2 · 배경 작업</figcaption>
-</figure>
-</template>
-</article>
-<article class="career-entry">
-<span class="career-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>
-<span class="legacy-anchor" id="work-eyasoft" aria-hidden="true"></span><span class="legacy-anchor" id="career-eyasoft" aria-hidden="true"></span><div class="career-entry-meta"><span class="career-kind">회사 경력</span><span class="career-date">2009.01–2011.09</span></div>
-<h4>이야소프트</h4><p class="career-role">개발5팀</p>
-<p class="career-project">에다전설 (쿼터뷰 MMORPG)</p>
-<p class="career-tasks">배경 모델링 · 레벨 디자인 · 이펙트</p>
-<template data-career-preview>
-<figure class="career-preview-card">
-<img data-src="assets/work/eyasoft-career-preview.jpg" width="960" height="640" alt="에다전설의 건물과 지형을 배치한 3D 마을 작업">
-<figcaption>에다전설 · 배경 작업</figcaption>
-</figure>
-</template>
-</article>
-</section>
-<div class="career-track career-track--teaching">
-<section class="career-teaching-group" aria-labelledby="career-teaching-title"><h3 class="career-track-title" id="career-teaching-title" tabindex="-1">강의 경력</h3>
-<article class="career-entry">
-<span class="career-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>
-<div class="career-entry-meta"><span class="career-kind">강의</span><span class="career-date">2027년 1학기</span></div>
-<h4>서울사이버대학교</h4><p class="career-role">AI융합대학 AI크리에이터학과</p>
-<p class="career-project">AI인터랙티브콘텐츠제작 강의 예정</p>
-</article>
-<article class="career-entry">
-<span class="career-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>
-<span class="legacy-anchor" id="teaching" aria-hidden="true"></span><div class="career-entry-meta"><span class="career-kind">강의</span><span class="career-date">2026.09–현재</span></div>
-<h4>신구대학교</h4><p class="career-role">정보미디어학부 게임콘텐츠과 · 겸임교수</p>
-<div class="career-term"><div class="career-term-heading"><h5>2026년 2학기<span class="career-term-role">겸임교수</span></h5><p class="career-load"><span>주당 합계</span><strong>6시수</strong></p></div>
-<dl class="career-courses"><div><dt>AI콘텐츠시스템설계</dt><dd>주 3시수</dd></div><div><dt>바이브코딩</dt><dd>주 3시수</dd></div></dl></div>
-</article>
-<article class="career-entry">
-<span class="career-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>
-<div class="career-entry-meta"><span class="career-kind">강의</span><span class="career-date">2026.09–현재</span></div>
-<h4>백석예술대학교</h4><p class="career-role">영상학부 게임그래픽디자인전공 · 강사</p>
-<div class="career-term"><div class="career-term-heading"><h5>2026년 2학기<span class="career-term-role">강사</span></h5><p class="career-load"><span>주당 합계</span><strong>9시수</strong></p></div>
-<dl class="career-courses"><div><dt>UI/UX디자인<span class="career-course-note">3개 분반 합계</span></dt><dd>주 9시수</dd></div></dl></div>
-</article>
-<article class="career-entry">
-<span class="career-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>
-<div class="career-entry-meta"><span class="career-kind">강의</span><span class="career-date">2025.08–2026.12</span></div>
-<h4>경기게임마이스터고등학교</h4><p class="career-role">산학교사</p>
-<p class="career-project">미술 기초 ~ 포트폴리오 지도</p>
-<dl class="career-courses"><div><dt>정규수업</dt><dd>월요일 · 화요일</dd></div><div><dt>방과후 수업</dt><dd>월요일 · 화요일</dd></div></dl>
-<!-- 주당 시수는 최근 시간표와 과거 기록 확인 후 기재. -->
-</article>
-<article class="career-entry">
-<span class="career-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>
-<div class="career-entry-meta"><span class="career-kind">강의</span><span class="career-date">2022.03–2023.08</span></div>
-<h4>청강문화산업대학교</h4><p class="career-role">게임스쿨 · 강사 및 겸임교수</p>
-<div class="career-term"><div class="career-term-heading"><h5>2023년 1학기<span class="career-term-role">겸임교수</span></h5><p class="career-load"><span>주당 합계</span><strong>9시수</strong></p></div>
-<dl class="career-courses"><div><dt>3D게임그래픽연출</dt><dd>주 6시수</dd></div><div><dt>3D모델링기초</dt><dd>주 3시수</dd></div></dl></div>
-<div class="career-term"><div class="career-term-heading"><h5>2022년 2학기<span class="career-term-role">강사</span></h5><p class="career-load"><span>주당 합계</span><strong>6시수</strong></p></div>
-<dl class="career-courses"><div><dt>2D게임그래픽포트폴리오</dt><dd>주 6시수</dd></div></dl></div>
-<div class="career-term"><div class="career-term-heading"><h5>2022년 1학기<span class="career-term-role">강사</span></h5><p class="career-load"><span>주당 합계</span><strong>6시수</strong></p></div>
-<dl class="career-courses"><div><dt>3D게임그래픽연출</dt><dd>주 6시수</dd></div></dl></div>
-</article>
-<article class="career-entry">
-<span class="career-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>
-<!-- 시작 시점과 수강 대상은 확인 후 기재. 날짜순 경력과 구분하여 하단에 배치. -->
-<div class="career-entry-meta"><span class="career-kind">강의</span><span class="career-date">온라인 강의</span></div>
-<h4>SBS게임아카데미</h4>
-<dl class="career-courses"><div><dt>게임 배경 그래픽</dt><dd>주 1회 · 4시간</dd></div></dl>
-</article>
 
-</section>
-<section class="career-mentoring-group" aria-labelledby="career-mentoring-title"><h3 class="career-track-title" id="career-mentoring-title" tabindex="-1">멘토링</h3>
-<article class="career-entry">
-<span class="career-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>
-<div class="career-entry-meta"><span class="career-kind">멘토링</span><span class="career-date">2026.05–2026.10</span></div>
-<h4>경기콘텐츠진흥원</h4><p class="career-role">경기게임아카데미 · 아트파트 멘토</p>
-<p class="career-project">인디게임팀 대상 아트 멘토링</p>
-</article>
-<article class="career-entry">
-<span class="career-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>
-<div class="career-entry-meta"><span class="career-kind">멘토링</span><span class="career-date">2025.07–현재</span></div>
-<h4>청강문화산업대학교</h4><p class="career-role">멘토</p>
-<p class="career-project">졸업생 특화 프로그램 포트폴리오 멘토링</p>
-</article>
-</section>
-</div>
-</div>
-<p class="career-order">시수는 학교·학기별 주당 담당 시수이며, 누적 강의시간과 구분합니다.</p>
-<div class="teaching-offer" id="teaching-offer">
-<details class="teaching-fold content-fold">
-<summary><h3 id="teaching-production-title">제작 분야</h3></summary>
-<div class="teaching-fold-body"><table class="teaching-course-tools" aria-labelledby="teaching-production-title">
-<tbody>
-<tr><th scope="row">게임 모델링</th><td>3ds Max · Blender · ZBrush</td></tr>
-<tr><th scope="row">텍스처링 · 재질 제작</th><td>Substance 3D Painter · Substance 3D Designer · Photoshop</td></tr>
-<tr><th scope="row">UV 작업</th><td>RizomUV</td></tr>
-<tr><th scope="row">게임 이펙트/엔진</th><td>Unity · Unreal Engine</td></tr>
-<tr><th scope="row">게임 UI/UX</th><td>Photoshop</td></tr>
-<tr><th scope="row">AI 게임 아트 제작</th><td>Tripo AI · Meshy AI · Higgsfield · Midjourney</td></tr>
-<tr><th scope="row">바이브코딩·웹게임·앱 제작</th><td>ChatGPT · Claude</td></tr>
-</tbody>
-</table></div>
-</details>
-<details class="teaching-fold content-fold">
-<summary><h3 id="teaching-direction-title">디렉팅 · 피드백</h3></summary>
-<div class="teaching-fold-body"><dl class="teaching-feedback-list">
-<div><dt>원화 · 3D 비주얼</dt><dd>콘셉트에 맞는 색감·구도·형태와 스타일의 일관성</dd></div>
-<div><dt>게임 애니메이션</dt><dd>동작·타이밍·연출 피드백</dd></div>
-</dl></div>
-</details>
-<details class="teaching-fold content-fold">
-<summary><h3 id="teaching-mentoring-title">멘토링</h3></summary>
-<div class="teaching-fold-body"><dl class="teaching-feedback-list">
-<div><dt>포트폴리오 지도</dt><dd>작품 선정·구성, 표현과 전달 방식 피드백</dd></div>
-<div><dt>프로젝트 멘토링</dt><dd>게임 아트의 방향 설정과 제작 과정 피드백</dd></div>
-</dl></div>
-</details>
-<div class="teaching-inquiry"><a href="#about">강의 문의 <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a></div>
-</div>
-</div></section><span class="legacy-anchor" id="vibe" aria-hidden="true"></span><section class="portfolio-section" id="lab" tabindex="-1" aria-labelledby="lab-title">
+<section id="selected" class="portfolio-section" tabindex="-1" aria-labelledby="selected-title">
 <div class="wrap">
-<div class="content-heading">
-<div><h2 class="star-heading" id="lab-title"><span class="career-star section-heading-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>Lab</h2>
+<div class="content-heading"><h2 class="star-heading" id="selected-title"><span class="career-star section-heading-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>대표작</h2><a class="section-jump" href="#career">경력 바로 보기 <svg class="portfolio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18 M4 13l8 8 8-8"/></svg></a></div>
+<div class="selected-grid">
+  <article class="feature feature-game" id="colorzzle">
+    <div class="feature-image"><img src="assets/work/colorzzle-preview.webp?v=d0c823607aa0" alt="색 블록 위에 꽃과 나무가 자란 Colorzzle의 스테이지 완료 화면" width="960" height="444" loading="lazy" decoding="async"></div>
+    <p class="feature-kind">게임 아트 · 다롱스튜디오</p>
+    <h3><a href="#paper-colorzzle" data-open-case aria-haspopup="dialog">Colorzzle <svg class="portfolio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M13 4l8 8-8 8"/></svg></a></h3>
+    <p>같은 색을 맞추면 나무가 자라는 퍼즐 게임입니다.</p>
+    <p class="feature-role">아트 디렉팅 · 모델링 · 이펙트 · UI</p>
+    <div class="feature-result"><span>59만 다운로드</span><span>BIC 2018 캐주얼 부문 수상</span></div>
+  </article>
+  <article class="feature feature-train" id="lab-showcases">
+    <div class="feature-image"><img src="assets/work/crossing-preview.webp?v=cfbf53251be4" alt="분식집과 바다슈퍼 사이로 기차가 지나가고 젖은 비탈길에 차창 불빛이 비친다." width="1600" height="900" loading="lazy" decoding="async"></div>
+    <p class="feature-kind">인터랙티브 3D 웹</p>
+    <h3><a href="crossing/" aria-label="저녁을 싣고 오는 기차 열기 (새 탭)" target="_blank" rel="noopener noreferrer">저녁을 싣고 오는 기차 <svg class="portfolio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></h3>
+    <p><span class="copy-sentence">비 갠 골목 끝, 기차가 바다를 가립니다.</span> <span class="copy-sentence">마지막 칸이 지나면 어선에 불이 켜집니다.</span></p>
+    <p class="feature-role">Blender 모델링 · Three.js · 공간 음향</p>
+    <a href="crossing/#album" class="feature-more" aria-label="마을 사진첩 보기 (새 탭)" target="_blank" rel="noopener noreferrer">사진첩 보기 <svg class="portfolio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+  </article>
 </div>
+<dialog class="work-viewer" id="colorzzle-view" aria-labelledby="colorzzle-view-title">
+  <div class="viewer-bar">
+    <span>대표작 · 게임 아트</span>
+    <button type="button" class="actual-size" aria-pressed="false" hidden>원본 크기</button>
+    <button type="button" data-close-viewer aria-label="닫기" autofocus><svg class="portfolio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="viewer-body">
+    <h2 id="colorzzle-view-title">Colorzzle</h2>
+    <p>다롱스튜디오 · 아트 디렉터</p>
+    <div class="viewer-image"><img src="assets/work/colorzzle-preview.webp?v=d0c823607aa0" alt="색 블록 위에 꽃과 나무가 자란 Colorzzle의 스테이지 완료 화면" width="960" height="444" loading="lazy" decoding="async"></div>
+    <h3>색으로 퍼즐의 규칙을 보여주려면?</h3>
+    <p>같은 색을 맞추면 나무가 자라고 꽃이 핍니다. 플레이어는 달라진 풍경을 보면서 어디까지 풀었는지 알 수 있습니다.</p>
+    <dl>
+      <div><dt>담당</dt><dd>아트 디렉팅 · 모델링 · 이펙트 · UI</dd></div>
+      <div><dt>성과</dt><dd><span>59만 다운로드</span><br>BIC 2018 Excellence in Casual</dd></div>
+    </dl>
+    <h3>작업에서 연구로</h3>
+    <p>10개월간의 개발 일지와 버전별 게임을 비교해, 색을 맞추는 규칙이 첫 시제품부터 출시까지 어떻게 달라졌는지 연구했습니다.</p>
+    <div class="viewer-links">
+      <a href="https://scholar.kyobobook.co.kr/article/detail/4010071796900" target="_blank" rel="noopener noreferrer">Colorzzle 개발 과정 논문 <svg class="portfolio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      <a href="https://apps.apple.com/kr/app/colorzzle/id1320446970" target="_blank" rel="noopener noreferrer">App Store에서 보기 <svg class="portfolio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </div>
+  </div>
+</dialog>
 </div>
-<div class="lab-feature-group">
-<article id="lab-showcases" class="work-card work-card--game diorama-card crossing-card">
-<h3 class="lab-card-title diorama-title">Interactive 3D Web <span>&lt;저녁을 싣고 오는 기차&gt;</span></h3>
-<a class="game-preview diorama-stage" href="crossing/" target="_blank" rel="noopener noreferrer" aria-label="저녁을 싣고 오는 기차 열기 (새 탭)"><img src="assets/work/crossing-preview.webp" width="1600" height="900" loading="lazy" decoding="async" alt="분식집과 바다슈퍼 사이로 기차가 지나가고 젖은 비탈길에 차창 불빛이 비친다."></a>
-<div class="diorama-body">
-<div class="work-description"><p><span class="copy-sentence">비 갠 골목 끝, 기차가 바다를 가립니다.</span> <span class="copy-sentence">마지막 칸이 지나면 어선에 불이 켜집니다.</span></p>
-<p class="crossing-instructions"><span class="copy-sentence">눌러서 기차를 보내고, 끌어서 저녁을 되감으세요.</span> <span class="copy-sentence">분식집과 포구를 오가며 소리도 들어 보세요.</span></p>
-<p class="diorama-tech">Blender 모델링 · Three.js · 공간 음향</p>
-</div>
-<div class="content-actions"><a class="lab-launch" href="crossing/" target="_blank" rel="noopener noreferrer" aria-label="저녁을 싣고 오는 기차 열기 (새 탭)">작품 열기 <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a><a class="lab-secondary-link" href="crossing/#album" target="_blank" rel="noopener noreferrer" aria-label="마을 사진첩 보기 (새 탭)">사진첩 보기 <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a></div>
-</div>
-</article>
-<article class="lab-feature" id="prompt-lab" aria-labelledby="prompt-feature-title">
-<div class="lab-feature-copy">
-<h3 id="prompt-feature-title">Prompt Lab</h3>
-<p class="lab-feature-description">질문에 답하며 장면 아이디어를 제작용 프롬프트로 정리합니다. 조건을 정하는 이유도 함께 살펴봅니다.</p>
-<p class="lab-feature-context">웹의 기본 질문으로 시작하거나, MCP로 연결한 ChatGPT·Claude에서 대화하며 다듬습니다.</p>
-<p class="lab-feature-role">기획 · UX 설계 · MCP 연동</p>
-<div class="content-actions"><a class="lab-launch" href="https://studio-penumbra.com/prompt-coach/" target="_blank" rel="noopener noreferrer" aria-label="프롬프트 랩 열기 (새 탭)">프롬프트 랩 열기 <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a><a class="lab-secondary-link" href="diorama-island/" target="_blank" rel="noopener noreferrer" aria-label="Diorama Island 열기 (새 탭)">제작 예시 · Diorama Island <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a></div>
-</div>
-</article>
+</section>
+
+<span class="legacy-anchor" id="vibe" aria-hidden="true"></span>
+<section class="portfolio-section" id="lab" tabindex="-1" aria-labelledby="lab-title">
+<div class="wrap">
+<div class="content-heading lab-index" id="lab-toolbar" tabindex="-1">
+  <h2 class="star-heading" id="lab-title"><span class="career-star section-heading-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>Lab</h2>
+  <a class="section-jump" href="#lab-tools">제작 도구 <svg class="portfolio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18 M4 13l8 8 8-8"/></svg></a>
+  <div class="view-switch" role="group" aria-label="랩 보기 방식" hidden><button type="button" data-layout="list" aria-pressed="true">목록</button><button type="button" data-layout="cards" aria-pressed="false">미리보기</button></div>
 </div>
 <div class="work-grid lab-list" id="lab-experiments">
-<article class="work-card work-card--mini-preview">
-<h3 class="lab-card-title">Color Lab</h3>
-<figure class="lab-mini-preview lab-palette-preview" aria-label="Colorzzle 이미지와 이미지에서 고른 다섯 가지 색">
-<img src="assets/work/colorzzle-preview.webp" width="960" height="444" loading="lazy" decoding="async" alt="">
-<div class="lab-mini-swatches" aria-hidden="true"><span style="--swatch:#ff5958"></span><span style="--swatch:#ffdb5a"></span><span style="--swatch:#83ee8c"></span><span style="--swatch:#19bbff"></span><span style="--swatch:#9370ff"></span></div>
-<figcaption>이미지 → 팔레트</figcaption>
-</figure>
-<div class="work-description"><p>이미지에서 색을 뽑아 팔레트를 만들고, 배색과 명암을 조절합니다.</p>
-</div>
-<div class="content-actions"><a aria-label="팔레트 만들기 · Color Lab (새 탭)" class="lab-launch" href="https://pixel-pow.com/" target="_blank" rel="noopener noreferrer">팔레트 만들기 <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a><a class="lab-secondary-link" aria-label="Pixel Pow iOS 앱 · App Store (새 탭)" href="https://apps.apple.com/kr/app/pixel-pow/id6758751368" target="_blank" rel="noopener noreferrer"><svg class="apple-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.75 3.08.81 1.18-.24 2.31-.94 3.57-.85 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25C11.88 5.02 13.69 3.18 15.77 3c.29 2.58-2.34 4.5-3.74 4.25z"/></svg>iOS 앱 <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a>
-</div>
-</article>
-<article class="work-card work-card--mini-preview">
-<h3 class="lab-card-title">Light Lab</h3>
-<figure class="lab-mini-preview lab-scene-preview lab-light-preview">
-<div class="lab-preview-pair"><div><img src="assets/work/light-preview-window.jpg?v=76f8c22f3cd1" width="602" height="402" loading="lazy" decoding="async" alt="창빛만 들어온 방"><span>창빛만</span></div><div><img src="assets/work/light-preview-lamp.jpg?v=6b031e90de7f" width="603" height="402" loading="lazy" decoding="async" alt="같은 노출에서 백열등을 더해 밝아진 방"><span>조명 추가</span></div></div>
-<figcaption>같은 노출 · 백열등 켜기</figcaption>
-</figure>
-<div class="work-description"><p>조명을 켜고 거리를 바꿔 방이 얼마나 밝아지는지 봅니다.</p>
-</div>
-<div class="content-actions"><a aria-label="방 조명 비교 · Light Lab (새 탭)" class="lab-launch" href="https://studio-penumbra.com/lighting-lab.html?scene=window-lamp#room-panel" target="_blank" rel="noopener noreferrer">방 조명 비교 <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a>
-</div>
-</article>
-<article class="work-card work-card--mini-preview">
+<article id="focus-lab" class="work-card work-card--mini-preview">
 <h3 class="lab-card-title">Focus Lab</h3>
+<p class="lab-question">어디까지 선명하게 보일까요?</p>
 <figure class="lab-mini-preview lab-focus-preview" aria-label="Focus Lab의 조리개 비교. 같은 밝기에서 f/2는 선명한 범위가 좁고 f/16은 넓습니다.">
 <div class="lab-focus-pair"><div><img src="assets/work/focus-preview-f2.jpg?v=67abbf1cd2e8" width="555" height="370" loading="lazy" decoding="async" alt="f/2에서 고양이는 선명하고 앞쪽 화분은 흐립니다."><span>f/2</span></div><div><img src="assets/work/focus-preview-f16.jpg?v=298dee1b7a6f" width="555" height="370" loading="lazy" decoding="async" alt="f/16에서 고양이 앞의 화분이 더 또렷하게 보입니다."><span>f/16</span></div></div>
 <figcaption>같은 밝기 · 조리개 비교</figcaption>
@@ -783,27 +571,63 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ee
 <div class="content-actions"><a aria-label="조리개 비교 · Focus Lab (새 탭)" class="lab-launch" href="https://studio-penumbra.com/focus-lab.html#compare" target="_blank" rel="noopener noreferrer">조리개 비교 <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a>
 </div>
 </article>
-<article class="work-card work-card--mini-preview">
+<article id="color-lab" class="work-card work-card--mini-preview">
+<h3 class="lab-card-title">Color Lab</h3>
+<p class="lab-question">이 그림엔 어떤 색이 쓰였을까요?</p>
+<figure class="lab-mini-preview lab-palette-preview" aria-label="Colorzzle 이미지와 이미지에서 고른 다섯 가지 색">
+<img src="assets/work/colorzzle-preview.webp?v=d0c823607aa0" width="960" height="444" loading="lazy" decoding="async" alt="">
+<div class="lab-mini-swatches" aria-hidden="true"><span style="--swatch:#ff5958"></span><span style="--swatch:#ffdb5a"></span><span style="--swatch:#83ee8c"></span><span style="--swatch:#19bbff"></span><span style="--swatch:#9370ff"></span></div>
+<figcaption>이미지 → 팔레트</figcaption>
+</figure>
+<div class="work-description"><p>이미지에서 색을 뽑아 팔레트를 만들고, 배색과 명암을 조절합니다.</p>
+</div>
+<div class="content-actions"><a aria-label="팔레트 만들기 · Color Lab (새 탭)" class="lab-launch" href="https://pixel-pow.com/" target="_blank" rel="noopener noreferrer">팔레트 만들기 <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a><a class="lab-secondary-link" aria-label="Pixel Pow iOS 앱 · App Store (새 탭)" href="https://apps.apple.com/kr/app/pixel-pow/id6758751368" target="_blank" rel="noopener noreferrer"><svg class="apple-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.75 3.08.81 1.18-.24 2.31-.94 3.57-.85 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25C11.88 5.02 13.69 3.18 15.77 3c.29 2.58-2.34 4.5-3.74 4.25z"/></svg>iOS 앱 <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a>
+</div>
+</article>
+<article class="work-card prompt-card" id="prompt-lab" aria-labelledby="prompt-feature-title">
+<h3 class="lab-card-title" id="prompt-feature-title">Prompt Lab</h3>
+<p class="lab-question">머릿속 장면을 어떻게 말로 옮길까요?</p>
+<div class="work-description">
+<p class="lab-feature-description">질문에 답하면서 구도와 조명, 분위기를 정하고 제작용 프롬프트를 만듭니다.</p>
+<p class="lab-feature-context">웹의 기본 질문으로 시작하거나, MCP로 연결한 ChatGPT·Claude에서 대화하며 다듬습니다.</p>
+<p class="lab-feature-role">기획 · UX 설계 · MCP 연동</p>
+</div>
+<div class="content-actions"><a class="lab-launch" href="https://studio-penumbra.com/prompt-coach/" target="_blank" rel="noopener noreferrer" aria-label="프롬프트 랩 열기 · Prompt Lab (새 탭)">프롬프트 랩 열기 <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a><a class="lab-secondary-link" href="diorama-island/" target="_blank" rel="noopener noreferrer" aria-label="제작 예시 · Diorama Island (새 탭)">제작 예시 · Diorama Island <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a></div>
+</article>
+<article id="light-lab" class="work-card work-card--mini-preview">
+<h3 class="lab-card-title">Light Lab</h3>
+<p class="lab-question">조명을 두 배 멀리 옮기면 얼마나 어두워질까요?</p>
+<figure class="lab-mini-preview lab-scene-preview lab-light-preview">
+<div class="lab-preview-pair"><div><img src="assets/work/light-preview-window.jpg?v=76f8c22f3cd1" width="602" height="402" loading="lazy" decoding="async" alt="창빛만 들어온 방"><span>창빛만</span></div><div><img src="assets/work/light-preview-lamp.jpg?v=6b031e90de7f" width="603" height="402" loading="lazy" decoding="async" alt="같은 노출에서 백열등을 더해 밝아진 방"><span>조명 추가</span></div></div>
+<figcaption>같은 노출 · 백열등 켜기</figcaption>
+</figure>
+<div class="work-description"><p>조명을 켜고 거리를 바꿔 방이 얼마나 밝아지는지 봅니다.</p>
+</div>
+<div class="content-actions"><a aria-label="방 조명 비교 · Light Lab (새 탭)" class="lab-launch" href="https://studio-penumbra.com/lighting-lab.html?scene=window-lamp#room-panel" target="_blank" rel="noopener noreferrer">방 조명 비교 <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a>
+</div>
+</article>
+<article id="pbr-lab" class="work-card work-card--mini-preview">
+<h3 class="lab-card-title">PBR Lab</h3>
+<p class="lab-question">금속과 비금속은 왜 반사색이 다를까요?</p>
+<figure class="lab-mini-preview lab-scene-preview lab-material-preview">
+<div class="lab-preview-pair"><div><img src="assets/work/portfolio/pbr-plastic.webp?v=3a8e7b015e0f" width="380" height="380" loading="lazy" decoding="async" alt="흰 조명이 비친 붉은 플라스틱"><span>비금속</span></div><div><img src="assets/work/portfolio/pbr-metal.webp?v=65d600c240d9" width="380" height="380" loading="lazy" decoding="async" alt="같은 조명에 붉은 반사광이 보이는 금속"><span>금속</span></div></div>
+<figcaption>같은 기본 색상 · 같은 조명</figcaption>
+</figure>
+<div class="work-description"><p>표면 반사와 확산 반사를 나눠 보며 PBR 셰이더가 색을 만드는 원리를 익힙니다.</p></div>
+<div class="content-actions"><a aria-label="반사 원리 보기 · PBR Lab (새 탭)" class="lab-launch" href="https://studio-penumbra.com/brdf-viewer.html" target="_blank" rel="noopener noreferrer">반사 원리 보기 <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a></div>
+</article>
+<article id="shader-lab" class="work-card work-card--mini-preview">
 <h3 class="lab-card-title">Shader Lab</h3>
-<figure class="lab-mini-preview lab-scene-preview"><img src="assets/work/shader-noise-preview.svg" width="640" height="320" loading="lazy" alt="겹친 노이즈를 흑백 마스크로 바꾸는 과정"><figcaption>노이즈에서 마스크로</figcaption></figure>
+<p class="lab-question">노이즈에서 원하는 무늬만 골라내려면?</p>
+<figure class="lab-mini-preview lab-scene-preview"><img src="assets/work/shader-noise-preview.svg?v=c52db9e90206" width="640" height="320" loading="lazy" alt="겹친 노이즈를 흑백 마스크로 바꾸는 과정"><figcaption>노이즈에서 마스크로</figcaption></figure>
 <div class="work-description"><p>경계값을 바꿔 노이즈 무늬에서 밝은 영역을 골라냅니다.</p></div>
 <div class="content-actions"><a aria-label="경계값 바꾸기 · Shader Lab (새 탭)" class="lab-launch" href="/shader-lab.html#mask" target="_blank" rel="noopener noreferrer">경계값 바꾸기 <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a></div>
 </article>
-<article class="work-card work-card--mini-preview">
-<h3 class="lab-card-title">PBR Lab</h3>
-<figure class="lab-mini-preview lab-scene-preview lab-material-preview">
-<div class="lab-preview-pair"><div><img src="assets/work/material-preview-smooth.jpg" width="290" height="290" loading="lazy" decoding="async" alt="거칠기 0.25의 황동: 선명한 반사"><span>매끈하게</span></div><div><img src="assets/work/material-preview-rough.jpg" width="290" height="290" loading="lazy" decoding="async" alt="거칠기 0.8의 황동: 넓게 퍼진 반사"><span>거칠게</span></div></div>
-<figcaption>황동 · 거칠기 0.25와 0.80</figcaption>
-</figure>
-<div class="work-description"><p>거칠기와 금속성을 바꾸며 빛이 반사되는 모습을 비교합니다.</p>
-</div>
-<div class="content-actions"><a aria-label="거칠기 비교 · PBR Lab (새 탭)" class="lab-launch" href="https://studio-penumbra.com/brdf-viewer.html" target="_blank" rel="noopener noreferrer">거칠기 비교 <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a>
-</div>
-</article>
-<article class="work-card work-card--mini-preview">
+<article id="uv-lab" class="work-card work-card--mini-preview">
 <h3 class="lab-card-title">UV Lab</h3>
+<p class="lab-question">평면의 무늬를 입체에 어떻게 입힐까요?</p>
 <figure class="lab-mini-preview lab-scene-preview lab-uv-preview">
-<div class="lab-preview-pair"><div><img src="assets/work/uv-preview-layout.jpg" width="300" height="300" loading="lazy" decoding="async" alt="평면에 펼친 UV 조각과 테스트 무늬"><span>UV 배치</span></div><div><img src="assets/work/uv-preview-model.jpg" width="320" height="300" loading="lazy" decoding="async" alt="같은 테스트 무늬를 입힌 3D 케이스"><span>3D 적용</span></div></div>
+<div class="lab-preview-pair"><div><img src="assets/work/uv-preview-layout.jpg?v=939f59ef8f4f" width="300" height="300" loading="lazy" decoding="async" alt="평면에 펼친 UV 조각과 테스트 무늬"><span>UV 배치</span></div><div><img src="assets/work/uv-preview-model.jpg?v=0583c99d6b74" width="320" height="300" loading="lazy" decoding="async" alt="같은 테스트 무늬를 입힌 3D 케이스"><span>3D 적용</span></div></div>
 <figcaption>같은 무늬를 평면과 입체로</figcaption>
 </figure>
 <div class="work-description"><p>UV 조각의 크기와 해상도를 바꾸며 텍스처의 선명도를 비교합니다.</p>
@@ -811,10 +635,11 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ee
 <div class="content-actions"><a aria-label="UV 배치 비교 · UV Lab (새 탭)" class="lab-launch" href="https://studio-penumbra.com/uv-lab.html" target="_blank" rel="noopener noreferrer">UV 배치 비교 <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a>
 </div>
 </article>
-<article class="work-card work-card--mini-preview">
+<article id="interior-lab" class="work-card work-card--mini-preview">
 <h3 class="lab-card-title">Interior Lab</h3>
+<p class="lab-question">평평한 창문 너머로 왜 깊이가 느껴질까요?</p>
 <figure class="lab-mini-preview lab-scene-preview lab-interior-preview">
-<img src="assets/work/interior-preview.jpg" width="400" height="285" loading="lazy" decoding="async" alt="비스듬한 시점에서 창문 너머로 보이는 방과 가구">
+<img src="assets/work/interior-preview.jpg?v=d1ebbe6376ec" width="400" height="285" loading="lazy" decoding="async" alt="비스듬한 시점에서 창문 너머로 보이는 방과 가구">
 <figcaption>평평한 창문 속 깊이</figcaption>
 </figure>
 <div class="work-description"><p>시점을 옮기며 평평한 창문 뒤로 방이 보이는 원리를 살펴봅니다.</p>
@@ -822,21 +647,11 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ee
 <div class="content-actions"><a aria-label="실내 깊이 바꾸기 · Interior Lab (새 탭)" class="lab-launch" href="/interior-mapping.html" target="_blank" rel="noopener noreferrer">실내 깊이 바꾸기 <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a>
 </div>
 </article>
-<article class="work-card work-card--mini-preview">
-<h3 class="lab-card-title">Composition Lab</h3>
-<figure class="lab-mini-preview lab-scene-preview lab-composition-preview">
-<img src="assets/work/composition-preview-contrast.jpg" width="445" height="230" loading="lazy" decoding="async" alt="큰 상자와 컵, 작은 원과 연필을 배치한 구도">
-<figcaption>물건의 크기와 배치</figcaption>
-</figure>
-<div class="work-description"><p>물건을 배치해 구도를 잡고, 이미지의 명암과 여백을 분석합니다.</p>
-</div>
-<div class="content-actions"><a aria-label="컵 크기 바꾸기 · Composition Lab (새 탭)" class="lab-launch" href="https://pixel-pow.com/composition" target="_blank" rel="noopener noreferrer">컵 크기 바꾸기 <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a>
-</div>
-</article>
-<article class="work-card work-card--mini-preview">
+<article id="uiux-lab" class="work-card work-card--mini-preview">
 <h3 class="lab-card-title">UI/UX Lab</h3>
+<p class="lab-question">간격만 바꿔도 묶음이 달라 보일까요?</p>
 <figure class="lab-mini-preview lab-scene-preview lab-uiux-preview">
-<div class="lab-preview-pair"><div><img src="assets/work/uiux-preview-even.jpg" width="365" height="190" loading="lazy" decoding="async" alt="같은 간격으로 놓인 점 24개"><span>같은 간격</span></div><div><img src="assets/work/uiux-preview-grouped.jpg" width="365" height="190" loading="lazy" decoding="async" alt="간격을 벌려 세 묶음으로 보이는 같은 점 24개"><span>묶음 간격</span></div></div>
+<div class="lab-preview-pair"><div><img src="assets/work/uiux-preview-even.jpg?v=c63cb62c9665" width="365" height="190" loading="lazy" decoding="async" alt="같은 간격으로 놓인 점 24개"><span>같은 간격</span></div><div><img src="assets/work/uiux-preview-grouped.jpg?v=e12344fd797c" width="365" height="190" loading="lazy" decoding="async" alt="간격을 벌려 세 묶음으로 보이는 같은 점 24개"><span>묶음 간격</span></div></div>
 <figcaption>점 24개가 세 묶음으로</figcaption>
 </figure>
 <div class="work-description"><p>간격과 배치가 시선과 선택에 미치는 영향을 실험합니다.</p>
@@ -844,8 +659,9 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ee
 <div class="content-actions"><a aria-label="점 간격 바꾸기 · UI/UX Lab (새 탭)" class="lab-launch" href="uiux-lab.html" target="_blank" rel="noopener noreferrer">점 간격 바꾸기 <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a>
 </div>
 </article>
-<article class="work-card work-card--mini-preview">
+<article id="game-lab" class="work-card work-card--mini-preview">
 <h3 class="lab-card-title">Game Feel Lab</h3>
+<p class="lab-question">같은 공격인데 왜 타격감이 다를까요?</p>
 <figure class="lab-mini-preview lab-scene-preview lab-impact-preview">
 <img src="assets/work/impact-lab-preview.svg?v=4a41b38ddf13" width="640" height="360" loading="lazy" decoding="async" alt="어두운 연습장에서 청록색 로봇이 주황색 표적을 맞히자 빛 조각과 파동이 퍼지는 모습">
 <figcaption>같은 공격, 다른 타격감</figcaption>
@@ -855,11 +671,31 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ee
 <div class="content-actions"><a aria-label="타격감 체험 · Game Feel Lab (새 탭)" class="lab-launch" href="impact-lab.html#guide" target="_blank" rel="noopener noreferrer">타격감 체험 <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a>
 </div>
 </article>
+<article id="interactive-web" class="work-card work-card--mini-preview">
+<h3 class="lab-card-title">Interactive 3D Web</h3>
+<p class="lab-question">기차가 지나가면 무엇이 달라질까요?</p>
+<figure class="lab-mini-preview lab-scene-preview">
+<img src="assets/work/crossing-preview.webp?v=cfbf53251be4" alt="분식집과 바다슈퍼 사이로 기차가 지나가고 젖은 비탈길에 차창 불빛이 비친다." width="1600" height="900" loading="lazy" decoding="async">
+<figcaption>저녁을 싣고 오는 기차</figcaption>
+</figure>
+<div class="work-description"><p>눌러서 기차를 보내고, 끌어서 저녁을 되감으세요.</p></div>
+<div class="content-actions"><a aria-label="기차 보내기 · Interactive 3D Web (새 탭)" class="lab-launch" href="crossing/" target="_blank" rel="noopener noreferrer">기차 보내기 <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a></div>
+</article>
+<article id="composition-lab" class="work-card work-card--mini-preview">
+<h3 class="lab-card-title">Composition Lab</h3>
+<p class="lab-question">무엇이 먼저 보이나요?</p>
+<figure class="lab-mini-preview lab-scene-preview">
+<img src="assets/work/portfolio/composition-back.webp?v=0a2f150f9200" width="1002" height="618" alt="머그컵 옆에서 뒤돌아앉은 토끼와 둥근 꼬리" loading="lazy" decoding="async">
+<figcaption>물건의 크기와 배치</figcaption>
+</figure>
+<div class="work-description"><p>소품 12가지를 옮기고 돌려 보며 구도와 명암을 비교합니다.</p></div>
+<div class="content-actions"><a aria-label="구도랩 열기 · Composition Lab (새 탭)" class="lab-launch" href="https://pixel-pow.com/composition" target="_blank" rel="noopener noreferrer">구도랩 열기 <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a></div>
+</article>
 </div>
 <section id="lab-tools" class="lab-scripts" aria-labelledby="lab-scripts-title">
-<header class="lab-scripts-heading">
+<details class="script-fold"><summary class="lab-scripts-heading">
 <h3 id="lab-scripts-title">3ds Max Scripts</h3><span>도구 6종 · 버전 2가지</span>
-</header>
+</summary>
 <p class="lab-script-version-note">Qt · Python은 Max 2026용 시험판입니다. Max 2025 이하에서는 기존 MAXScript를 선택해 주세요.</p>
 <div class="lab-script-help"><p>Max의 <span>Scripting → Run Script</span>에서 <span>.ms</span> 파일을 실행하세요.</p><details><summary>Qt 버전 실행 안내</summary><p>ZIP 압축을 푼 뒤, 파일과 폴더를 옮기지 말고 안에 있는 <span>.ms</span> 파일을 실행하세요.</p></details>
 </div>
@@ -896,31 +732,294 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ee
 </article>
 </div>
 
-</section>
+</details></section>
 
 </div>
 </section>
-<section class="portfolio-section" id="research" tabindex="-1" aria-labelledby="research-title"><div class="wrap"><div class="content-heading"><div><h2 class="star-heading" id="research-title"><span class="career-star section-heading-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>Research</h2></div></div><div class="detail-list">
+
+<section class="portfolio-section career-section" id="career" tabindex="-1" aria-labelledby="career-title">
+<div class="wrap">
+<div class="content-heading"><h2 class="star-heading" id="career-title"><span class="career-star section-heading-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>경력</h2><a class="section-jump" href="#about">연락처 · 이력서 <svg class="portfolio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18 M4 13l8 8 8-8"/></svg></a></div>
+<div class="view-switch career-switch" role="group" aria-label="경력 분야" hidden><button type="button" data-track="company-work" aria-controls="company-work" aria-pressed="true">게임 · 3D</button><button type="button" data-track="teaching-work" aria-controls="teaching-work" aria-pressed="false">강의 · 멘토링</button></div>
+<dialog class="work-viewer" id="art-view" aria-labelledby="art-view-title">
+  <div class="viewer-bar">
+    <span>경력 · 작업 이미지</span>
+    <button type="button" class="actual-size" aria-pressed="false" hidden>원본 크기</button>
+    <button type="button" data-close-viewer aria-label="닫기" autofocus><svg class="portfolio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="viewer-body">
+    <h2 id="art-view-title"></h2>
+    <p class="viewer-studio"></p>
+    <div class="art-detail"></div>
+  </div>
+</dialog>
+<div class="career-timeline">
+<section id="company-work" class="career-track career-track--company" aria-labelledby="career-company-title"><h3 class="career-track-title" id="career-company-title" tabindex="-1">회사 경력</h3>
+<article class="career-entry game-entry">
+<span class="career-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>
+<span class="legacy-anchor" id="work-lemegeton" aria-hidden="true"></span><span class="legacy-anchor" id="career-wildplan" aria-hidden="true"></span>
+<div class="job-image"><span class="studio-link">Steam <svg class="portfolio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span></div>
+<div class="job-title">
+  <h4><a href="https://store.steampowered.com/app/3728770/Lemegeton/" class="practice-open" target="_blank" rel="noopener noreferrer"><span class="job-name">레메게톤</span> <span class="job-action"><span>상점 보기</span><svg class="portfolio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span></a></h4>
+  <p class="job-studio"><span>와일드플랜</span> · <span>아트팀</span></p>
+  <details class="job-more"><summary>담당 작업</summary><p class="career-project">레메게톤 (다크 판타지 액션 로그라이크) / Unity</p>
+<p class="career-tasks">배경 모델링 · 레벨 디자인 · 셰이더 · 이펙트 · 애니메이션</p></details>
+</div>
+<span class="career-date" title="2025.12.17–2026.11.30"><time datetime="2025-12-17">2025.12</time>–<time datetime="2026-11-30">2026.11</time></span>
+</article>
+<article class="career-entry game-entry">
+<span class="career-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>
+<span class="legacy-anchor" id="work-animoca" aria-hidden="true"></span><span class="legacy-anchor" id="career-animoca" aria-hidden="true"></span>
+<div class="job-image"><img src="assets/work/portfolio/animoca-thumb.webp?v=2f22e0dccb3b" alt="" width="320" height="180" loading="lazy" decoding="async"></div>
+<div class="job-title">
+  <h4><a class="practice-open" href="assets/work/animoca-3d-preview.png?v=c7ca3bf23009" data-work-art aria-haspopup="dialog"><span class="job-name">Cosmic Bomber</span> <span class="job-action"><span>작업 보기</span><svg class="portfolio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M13 4l8 8-8 8"/></svg></span></a></h4>
+  <p class="job-studio"><span>애니모카게임즈</span> · <span>아트팀</span></p>
+  <template data-work-detail>
+<div class="viewer-image"><img width="539" height="293" src="assets/work/animoca-3d-preview.png?v=c7ca3bf23009" alt="Cosmic Bomber 3D 버전: 눈 덮인 건물과 얼음 바닥으로 구성한 플레이 맵" decoding="async"></div><p class="career-project">Cosmic Bomber (글로벌 블록체인 게임) / Unity</p>
+<p class="career-tasks">모델링 · 레벨 디자인 · 이펙트</p>
+</template>
+</div>
+<span class="career-date">2023.08–2025.07</span>
+</article>
+<article class="career-entry game-entry">
+<span class="career-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>
+<span class="legacy-anchor" id="work-ableane" aria-hidden="true"></span><span class="legacy-anchor" id="career-ableane" aria-hidden="true"></span>
+<div class="job-image"><img src="assets/work/portfolio/ihan-thumb.webp?v=7c51cf021129" alt="" width="320" height="180" loading="lazy" decoding="async"></div>
+<div class="job-title">
+  <h4><a class="practice-open" href="assets/work/ihan-career-preview.png?v=14362361ab1c" data-work-art aria-haspopup="dialog"><span class="job-name">듀윙 · 롯데월드 메타버스 등</span> <span class="job-action"><span>작업 보기</span><svg class="portfolio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M13 4l8 8-8 8"/></svg></span></a></h4>
+  <p class="job-studio"><span>이한크리에이티브 · 에이블에이앤이</span> · <span>AD</span></p>
+  <template data-work-detail>
+<div class="viewer-image"><img width="768" height="416" src="assets/work/ihan-career-preview.png?v=14362361ab1c" alt="유리 천장과 식물, 건물로 구성한 메타버스 실내 공간" decoding="async"></div><p class="career-project">듀윙 · 롯데월드 메타버스 등 / Unity</p>
+<p class="career-tasks">아트 디렉팅 · 모델링 · 이펙트</p>
+</template>
+</div>
+<span class="career-date">2021.12–2023.09</span>
+</article>
+<article class="career-entry game-entry">
+<span class="career-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>
+<span class="legacy-anchor" id="work-darong" aria-hidden="true"></span><span class="legacy-anchor" id="career-darong" aria-hidden="true"></span>
+<div class="job-image"><img src="assets/work/portfolio/darong-thumb.webp?v=c8fe7743f5b9" alt="" width="320" height="180" loading="lazy" decoding="async"></div>
+<div class="job-title">
+  <h4><a class="practice-open" href="assets/work/darong-career-preview.png?v=adb990e004db" data-work-art aria-haspopup="dialog"><span class="job-name">Colorzzle · RainbowTrees</span> <span class="job-action"><span>작업 보기</span><svg class="portfolio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M13 4l8 8-8 8"/></svg></span></a></h4>
+  <p class="job-studio"><span>다롱스튜디오</span> · <span>AD</span></p>
+  <template data-work-detail>
+<div class="viewer-image" data-focus-x=".315" data-focus-y=".40"><img width="2048" height="1152" src="assets/work/darong-career-preview.png?v=adb990e004db" alt="Colorzzle의 다채로운 색상과 기하학적 형태로 구성한 퍼즐 장면들" decoding="async"></div><p class="career-project">Colorzzle (퍼즐 · 59만 다운로드) · RainbowTrees (클리커) / Unity</p>
+<p class="career-tasks">아트 디렉팅 · 모델링 · 이펙트 · UI</p>
+<a href="#paper-colorzzle" class="viewer-case" data-open-case aria-haspopup="dialog">Colorzzle 자세히 보기 <svg class="portfolio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M13 4l8 8-8 8"/></svg></a>
+</template>
+</div>
+<span class="career-date">2018.11–2021.09</span>
+</article>
+<article class="career-entry game-entry">
+<span class="career-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>
+<span class="legacy-anchor" id="work-lineplay" aria-hidden="true"></span><span class="legacy-anchor" id="career-lineplay" aria-hidden="true"></span>
+<div class="job-image"><img src="assets/work/portfolio/lineplay-thumb.webp?v=24e879350cf0" alt="" width="320" height="180" loading="lazy" decoding="async"></div>
+<div class="job-title">
+  <h4><a class="practice-open" href="assets/work/lineplay-career-preview.png?v=3b95fcc842ea" data-work-art aria-haspopup="dialog"><span class="job-name">MMORPG 프로젝트</span> <span class="job-action"><span>작업 보기</span><svg class="portfolio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M13 4l8 8-8 8"/></svg></span></a></h4>
+  <p class="job-studio"><span>라인플레이</span> · <span>개발3실 · 선임</span></p>
+  <template data-work-detail>
+<div class="viewer-image"><img width="806" height="409" src="assets/work/lineplay-career-preview.png?v=3b95fcc842ea" alt="라인플레이 MMORPG 개발 당시 작업한 석조 포털" decoding="async"></div><p class="career-project">MMORPG 프로젝트 / Unreal</p>
+<p class="career-tasks">배경 모델링 · 레벨 디자인</p>
+</template>
+</div>
+<span class="career-date">2017.01–2017.02</span>
+</article>
+<article class="career-entry game-entry">
+<span class="career-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>
+<span class="legacy-anchor" id="work-neowiz" aria-hidden="true"></span><span class="legacy-anchor" id="career-neowiz" aria-hidden="true"></span>
+<div class="job-image"><img src="assets/work/portfolio/neowiz-thumb.webp?v=beeb57748277" alt="" width="320" height="180" loading="lazy" decoding="async"></div>
+<div class="job-title">
+  <h4><a class="practice-open" href="assets/work/neowiz-career-preview.png?v=2f4dcab879f0" data-work-art aria-haspopup="dialog"><span class="job-name">TapSonic Top · Animal Symphony 등</span> <span class="job-action"><span>작업 보기</span><svg class="portfolio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M13 4l8 8-8 8"/></svg></span></a></h4>
+  <p class="job-studio"><span>네오위즈게임즈</span> · <span>로키스튜디오 · AD</span></p>
+  <template data-work-detail>
+<div class="viewer-image"><img width="797" height="448" src="assets/work/neowiz-career-preview.png?v=2f4dcab879f0" alt="네오위즈에서 작업한 붉은 벽과 체크무늬 바닥의 3D 실내" decoding="async"></div><p class="career-project">TapSonic Top · Animal Symphony 등 / Unity</p>
+<p class="career-tasks">아트 디렉팅 · 배경 모델링 · 레벨 디자인 · 이펙트 · 애니메이션</p>
+</template>
+</div>
+<span class="career-date">2013.10–2017.01</span>
+</article>
+<article class="career-entry game-entry">
+<span class="career-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>
+<span class="legacy-anchor" id="work-r2" aria-hidden="true"></span><span class="legacy-anchor" id="career-webzen" aria-hidden="true"></span>
+<div class="job-image"><img src="assets/work/portfolio/webzen-thumb.webp?v=58a22076f374" alt="" width="320" height="180" loading="lazy" decoding="async"></div>
+<div class="job-title">
+  <h4><a class="practice-open" href="assets/work/webzen-career-preview.jpg?v=f2ab97707554" data-work-art aria-haspopup="dialog"><span class="job-name">R2</span> <span class="job-action"><span>작업 보기</span><svg class="portfolio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M13 4l8 8-8 8"/></svg></span></a></h4>
+  <p class="job-studio"><span>웹젠</span> · <span>레인보우스튜디오 · 대리</span></p>
+  <template data-work-detail>
+<div class="viewer-image"><img width="960" height="640" src="assets/work/webzen-career-preview.jpg?v=f2ab97707554" alt="R2의 석조 실내 배경과 오브젝트 작업" decoding="async"></div><p class="career-project">R2 (MMORPG)</p>
+<p class="career-tasks">배경 모델링 · 레벨 디자인</p>
+</template>
+</div>
+<span class="career-date">2011.10–2013.06</span>
+</article>
+<article class="career-entry game-entry">
+<span class="career-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>
+<span class="legacy-anchor" id="work-eyasoft" aria-hidden="true"></span><span class="legacy-anchor" id="career-eyasoft" aria-hidden="true"></span>
+<div class="job-image"><img src="assets/work/portfolio/eyasoft-thumb.webp?v=c9461cf99796" alt="" width="320" height="180" loading="lazy" decoding="async"></div>
+<div class="job-title">
+  <h4><a class="practice-open" href="assets/work/eyasoft-career-preview.jpg?v=74d7352b46d7" data-work-art aria-haspopup="dialog"><span class="job-name">에다전설</span> <span class="job-action"><span>작업 보기</span><svg class="portfolio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M13 4l8 8-8 8"/></svg></span></a></h4>
+  <p class="job-studio"><span>이야소프트</span> · <span>개발5팀</span></p>
+  <template data-work-detail>
+<div class="viewer-image"><img width="960" height="640" src="assets/work/eyasoft-career-preview.jpg?v=74d7352b46d7" alt="에다전설의 건물과 지형을 배치한 3D 마을 작업" decoding="async"></div><p class="career-project">에다전설 (쿼터뷰 MMORPG)</p>
+<p class="career-tasks">배경 모델링 · 레벨 디자인 · 이펙트</p>
+</template>
+</div>
+<span class="career-date">2009.01–2011.09</span>
+</article>
+</section>
+<div id="teaching-work" class="career-track career-track--teaching">
+<span class="legacy-anchor" id="teaching" aria-hidden="true"></span>
+<section class="career-teaching-group" aria-labelledby="career-teaching-title"><h3 class="career-track-title" id="career-teaching-title" tabindex="-1">강의 경력</h3>
+<p class="career-order">시수는 학교·학기별 주당 담당 시수이며, 누적 강의시간과 구분합니다.</p>
+<article class="career-entry">
+<span class="career-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>
+<div class="career-entry-meta"><span class="career-kind">강의</span><span class="career-date">2027년 1학기</span></div>
+<h4>서울사이버대학교</h4><p class="career-role">AI융합대학 AI크리에이터학과</p>
+<p class="career-project">AI인터랙티브콘텐츠제작 강의 예정</p>
+</article>
+<article class="career-entry">
+<span class="career-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>
+<div class="career-entry-meta"><span class="career-kind">강의</span><span class="career-date">2026.09–현재</span></div>
+<h4>신구대학교</h4><p class="career-role">정보미디어학부 게임콘텐츠과 · 겸임교수</p>
+<p class="career-tasks">AI콘텐츠시스템설계 · 바이브코딩</p>
+<div class="teaching-actions">
+  <details class="course-detail"><summary>학기별 시수</summary><div class="career-term"><div class="career-term-heading"><h5>2026년 2학기<span class="career-term-role">겸임교수</span></h5><p class="career-load"><span>주당 합계</span><strong>6시수</strong></p></div>
+<dl class="career-courses"><div><dt>AI콘텐츠시스템설계</dt><dd>주 3시수</dd></div><div><dt>바이브코딩</dt><dd>주 3시수</dd></div></dl></div></details>
+  <a href="#prompt-lab"><span>관련 실습</span> · Prompt Lab <svg class="portfolio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M13 4l8 8-8 8"/></svg></a>
+</div>
+</article>
+<article class="career-entry">
+<span class="career-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>
+<div class="career-entry-meta"><span class="career-kind">강의</span><span class="career-date">2026.09–현재</span></div>
+<h4>백석예술대학교</h4><p class="career-role">영상학부 게임그래픽디자인전공 · 강사</p>
+<p class="career-tasks">UI/UX디자인</p>
+<div class="teaching-actions">
+  <details class="course-detail"><summary>학기별 시수</summary><div class="career-term"><div class="career-term-heading"><h5>2026년 2학기<span class="career-term-role">강사</span></h5><p class="career-load"><span>주당 합계</span><strong>9시수</strong></p></div>
+<dl class="career-courses"><div><dt>UI/UX디자인<span class="career-course-note">3개 분반 합계</span></dt><dd>주 9시수</dd></div></dl></div></details>
+  <a href="#uiux-lab"><span>관련 실습</span> · UI/UX Lab <svg class="portfolio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M13 4l8 8-8 8"/></svg></a>
+</div>
+</article>
+<article class="career-entry">
+<span class="career-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>
+<div class="career-entry-meta"><span class="career-kind">강의</span><span class="career-date">2025.08–2026.12</span></div>
+<h4>경기게임마이스터고등학교</h4><p class="career-role">산학교사</p>
+<p class="career-project">미술 기초 ~ 포트폴리오 지도</p>
+
+<div class="teaching-actions">
+  <details class="course-detail"><summary>수업 일정</summary><dl class="career-courses"><div><dt>정규수업</dt><dd>월요일 · 화요일</dd></div><div><dt>방과후 수업</dt><dd>월요일 · 화요일</dd></div></dl>
+<!-- 주당 시수는 최근 시간표와 과거 기록 확인 후 기재. --></details>
+  <a href="#composition-lab"><span>관련 실습</span> · Composition Lab <svg class="portfolio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M13 4l8 8-8 8"/></svg></a>
+</div>
+</article>
+<article class="career-entry">
+<span class="career-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>
+<div class="career-entry-meta"><span class="career-kind">강의</span><span class="career-date">2022.03–2023.08</span></div>
+<h4>청강문화산업대학교</h4><p class="career-role">게임스쿨 · 강사 및 겸임교수</p>
+<p class="career-tasks">3D게임그래픽연출 · 3D모델링기초 · 2D게임그래픽포트폴리오</p>
+<div class="teaching-actions">
+  <details class="course-detail"><summary>학기별 시수</summary><div class="career-term"><div class="career-term-heading"><h5>2023년 1학기<span class="career-term-role">겸임교수</span></h5><p class="career-load"><span>주당 합계</span><strong>9시수</strong></p></div>
+<dl class="career-courses"><div><dt>3D게임그래픽연출</dt><dd>주 6시수</dd></div><div><dt>3D모델링기초</dt><dd>주 3시수</dd></div></dl></div>
+<div class="career-term"><div class="career-term-heading"><h5>2022년 2학기<span class="career-term-role">강사</span></h5><p class="career-load"><span>주당 합계</span><strong>6시수</strong></p></div>
+<dl class="career-courses"><div><dt>2D게임그래픽포트폴리오</dt><dd>주 6시수</dd></div></dl></div>
+<div class="career-term"><div class="career-term-heading"><h5>2022년 1학기<span class="career-term-role">강사</span></h5><p class="career-load"><span>주당 합계</span><strong>6시수</strong></p></div>
+<dl class="career-courses"><div><dt>3D게임그래픽연출</dt><dd>주 6시수</dd></div></dl></div></details>
+  <a href="#uv-lab"><span>관련 실습</span> · UV Lab <svg class="portfolio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M13 4l8 8-8 8"/></svg></a>
+</div>
+</article>
+<article class="career-entry">
+<span class="career-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>
+<!-- 시작 시점과 수강 대상은 확인 후 기재. 날짜순 경력과 구분하여 하단에 배치. -->
+<div class="career-entry-meta"><span class="career-kind">강의</span><span class="career-date">온라인 강의</span></div>
+<h4>SBS게임아카데미</h4>
+<dl class="career-courses"><div><dt>게임 배경 그래픽</dt><dd>주 1회 · 4시간</dd></div></dl>
+</article>
+
+</section>
+<section class="career-mentoring-group" aria-labelledby="career-mentoring-title"><h3 class="career-track-title" id="career-mentoring-title" tabindex="-1">멘토링</h3>
+<article class="career-entry">
+<span class="career-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>
+<div class="career-entry-meta"><span class="career-kind">멘토링</span><span class="career-date">2026.05–2026.10</span></div>
+<h4>경기콘텐츠진흥원</h4><p class="career-role">경기게임아카데미 · 아트파트 멘토</p>
+<p class="career-project">인디게임팀 대상 아트 멘토링</p>
+</article>
+<article class="career-entry">
+<span class="career-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>
+<div class="career-entry-meta"><span class="career-kind">멘토링</span><span class="career-date">2025.07–현재</span></div>
+<h4>청강문화산업대학교</h4><p class="career-role">멘토</p>
+<p class="career-project">졸업생 특화 프로그램 포트폴리오 멘토링</p>
+</article>
+</section>
+<div class="teaching-offer" id="teaching-offer">
+<details class="teaching-fold content-fold">
+<summary><h3 id="teaching-production-title">제작 분야</h3></summary>
+<div class="teaching-fold-body"><table class="teaching-course-tools" aria-labelledby="teaching-production-title">
+<tbody>
+<tr><th scope="row">게임 모델링</th><td>3ds Max · Blender · ZBrush</td></tr>
+<tr><th scope="row">텍스처링 · 재질 제작</th><td>Substance 3D Painter · Substance 3D Designer · Photoshop</td></tr>
+<tr><th scope="row">UV 작업</th><td>RizomUV</td></tr>
+<tr><th scope="row">게임 이펙트/엔진</th><td>Unity · Unreal Engine</td></tr>
+<tr><th scope="row">게임 UI/UX</th><td>Photoshop</td></tr>
+<tr><th scope="row">AI 게임 아트 제작</th><td>Tripo AI · Meshy AI · Higgsfield · Midjourney</td></tr>
+<tr><th scope="row">바이브코딩·웹게임·앱 제작</th><td>ChatGPT · Claude</td></tr>
+</tbody>
+</table></div>
+</details>
+<details class="teaching-fold content-fold">
+<summary><h3 id="teaching-direction-title">디렉팅 · 피드백</h3></summary>
+<div class="teaching-fold-body"><dl class="teaching-feedback-list">
+<div><dt>원화 · 3D 비주얼</dt><dd>콘셉트에 맞는 색감·구도·형태와 스타일의 일관성</dd></div>
+<div><dt>게임 애니메이션</dt><dd>동작·타이밍·연출 피드백</dd></div>
+</dl></div>
+</details>
+<details class="teaching-fold content-fold">
+<summary><h3 id="teaching-mentoring-title">멘토링</h3></summary>
+<div class="teaching-fold-body"><dl class="teaching-feedback-list">
+<div><dt>포트폴리오 지도</dt><dd>작품 선정·구성, 표현과 전달 방식 피드백</dd></div>
+<div><dt>프로젝트 멘토링</dt><dd>게임 아트의 방향 설정과 제작 과정 피드백</dd></div>
+</dl></div>
+</details>
+<div class="teaching-inquiry"><a href="#about">강의 문의 <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a></div>
+</div>
+</div></div></div></section>
+<section class="portfolio-section" id="research" tabindex="-1" aria-labelledby="research-title"><div class="wrap"><div class="content-heading"><div><h2 class="star-heading" id="research-title"><span class="career-star section-heading-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>연구</h2></div></div><div class="detail-list">
 <article class="detail-row" id="paper-3dgs-modalities-2026">
   <time class="content-kicker" datetime="2026-12">2026.12</time>
   <div>
-    <h3>입력 모달리티에 따른 3DGS 망가짐 패턴과 게임 레벨 블록아웃 활용성 분석 — 남한산성 남문 사례</h3>
+    <h3>3D 스캔 자료에 따라 게임 공간의 초안은 어떻게 달라질까요?</h3>
+    <p class="paper-title">입력 모달리티에 따른 3DGS 망가짐 패턴과 게임 레벨 블록아웃 활용성 분석 — 남한산성 남문 사례</p>
     <div class="publication-tags"><span>학술대회</span></div>
     <p>한국게임학회 · 2026 추계 학술대회</p>
   </div>
 </article>
-<article class="detail-row"><span class="content-kicker">2026.07</span><div><h3>PBR 텍스처에서 사실적 표현과 양식화 표현의 인지 전환점 연구: 재질별 양식화 단계 비교를 중심으로</h3><div class="publication-tags"><span>석사학위논문</span></div><p>홍익대학교 영상·커뮤니케이션대학원 · 게임 콘텐츠 전공</p><p>A Study on Perceptual Transition Points between Realistic and Stylized Representations in PBR Textures · 지도교수 김현석</p></div><div class="content-actions"><a href="https://www.riss.kr/link?id=T17551909" target="_blank" rel="noopener noreferrer">논문 정보 · RISS <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a></div></article><article class="detail-row"><span class="content-kicker">2025.12</span><div><h3>색채 기반 모바일 퍼즐게임 개발과정 연구: Practice-Based Research를 통한 게임 메커니즘 구축 사례</h3><div class="publication-tags"><span>학술지</span></div><p>DiGRA-K · 국제디지털게임연구학회 한국지회</p><p>《디지털게임연구》 2025년 겨울호 (제1권 2호), pp.13–36</p></div><div class="content-actions"><a href="https://doi.org/10.64145/kjdgs.2025.1.2.13" target="_blank" rel="noopener noreferrer">논문 페이지 · DOI <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a></div></article><article class="detail-row"><span class="content-kicker">2025.11</span><div><h3>3DGS기반 게임 제작 교육의 실행 가능성 탐색: 게임 특성화 고등학교 사례 연구</h3><div class="publication-tags"><span>우수논문</span><span>학술대회</span></div><p>한국게임학회 · 2025 추계 학술대회</p></div><div class="content-actions"><a href="Best_Paper_Award_2025_KGS.pdf" target="_blank" rel="noopener noreferrer">PDF <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a></div></article><article class="detail-row"><span class="content-kicker">2024.11</span><div><h3>Photogrammetry와 NeRF의 비교분석을 통한 실사 오브젝트 제작 방식의 미래 방향성 제안</h3><div class="publication-tags"><span>학술대회</span></div><p>한국게임학회 · 2024 추계 학술대회</p></div><div class="content-actions"><a href="Kim_SoYeon_NeRF_Research_2024.pdf" target="_blank" rel="noopener noreferrer">PDF <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a></div></article></div></div></section><span class="legacy-anchor" id="resume" aria-hidden="true"></span><section class="portfolio-section" id="education" tabindex="-1" aria-labelledby="education-title"><div class="wrap"><div class="content-heading"><div><h2 class="star-heading" id="education-title"><span class="career-star section-heading-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>Education</h2></div></div><div class="detail-list">
+
+<article class="detail-row"><span class="content-kicker">2026.07</span><div><h3>재질은 언제부터 사실적으로 보일까요?</h3>
+    <p class="paper-title">PBR 텍스처에서 사실적 표현과 양식화 표현의 인지 전환점 연구: 재질별 양식화 단계 비교를 중심으로</p><div class="publication-tags"><span>석사학위논문</span></div><p>홍익대학교 영상·커뮤니케이션대학원 · 게임 콘텐츠 전공</p><p>A Study on Perceptual Transition Points between Realistic and Stylized Representations in PBR Textures · 지도교수 김현석</p></div><div class="content-actions"><a href="https://www.riss.kr/link?id=T17551909" target="_blank" rel="noopener noreferrer">논문 정보 · RISS <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a><a href="#pbr-lab">PBR Lab <svg class="portfolio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M13 4l8 8-8 8"/></svg></a></div></article>
+<article class="detail-row" id="paper-colorzzle"><span class="content-kicker">2025.12</span><div><h3>색을 맞추는 규칙은 어떻게 게임이 됐을까요?</h3>
+    <p class="paper-title">색채 기반 모바일 퍼즐게임 개발과정 연구: Practice-Based Research를 통한 게임 메커니즘 구축 사례</p><div class="publication-tags"><span>학술지</span></div><p>DiGRA-K · 국제디지털게임연구학회 한국지회</p><p>《디지털게임연구》 2025년 겨울호 (제1권 2호), pp.13–36</p></div><div class="content-actions"><a href="https://doi.org/10.64145/kjdgs.2025.1.2.13" target="_blank" rel="noopener noreferrer">논문 페이지 · DOI <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a><a data-open-case aria-haspopup="dialog" href="#colorzzle">Colorzzle <svg class="portfolio-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M13 4l8 8-8 8"/></svg></a></div></article>
+<article class="detail-row"><span class="content-kicker">2025.11</span><div><h3>고등학교 게임 수업에 3DGS를 활용할 수 있을까요?</h3>
+    <p class="paper-title">3DGS기반 게임 제작 교육의 실행 가능성 탐색: 게임 특성화 고등학교 사례 연구</p><div class="publication-tags"><span>우수논문</span><span>학술대회</span></div><p>한국게임학회 · 2025 추계 학술대회</p></div><div class="content-actions"><a href="Best_Paper_Award_2025_KGS.pdf" target="_blank" rel="noopener noreferrer">PDF <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a></div></article>
+<article class="detail-row"><span class="content-kicker">2024.11</span><div><h3>실제 사물을 3D로 옮기는 방법은 어떻게 다를까요?</h3>
+    <p class="paper-title">Photogrammetry와 NeRF의 비교분석을 통한 실사 오브젝트 제작 방식의 미래 방향성 제안</p><div class="publication-tags"><span>학술대회</span></div><p>한국게임학회 · 2024 추계 학술대회</p></div><div class="content-actions"><a href="Kim_SoYeon_NeRF_Research_2024.pdf" target="_blank" rel="noopener noreferrer">PDF <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a></div></article>
+</div></div></section>
+<span class="legacy-anchor" id="resume" aria-hidden="true"></span><section class="portfolio-section" id="education" tabindex="-1" aria-labelledby="education-title"><div class="wrap"><div class="content-heading"><div><h2 class="star-heading" id="education-title"><span class="career-star section-heading-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>학력</h2></div></div><div class="detail-list">
 <article class="detail-row education-row">
   <time class="content-kicker" datetime="2027-03">2027.03</time>
   <div><span class="degree-label">박사과정 입학 예정</span><h3>홍익대학교 일반대학원 · 영상·인터랙션학과</h3></div>
 </article>
-<article class="detail-row education-row"><span class="content-kicker">2024.03 - 2026.08</span><div><span class="degree-label">석사</span><h3>홍익대학교 영상·커뮤니케이션대학원 · 게임 콘텐츠 전공</h3><p>미술학석사 · GPA 4.28 / 4.5</p></div></article><article class="detail-row education-row"><span class="content-kicker">2003.03 - 2007.02</span><div><span class="degree-label">학사</span><h3>홍익대학교 디자인 영상학부 애니메이션과</h3><p>미술학사</p></div></article></div></div></section><section class="portfolio-section" id="awards" tabindex="-1" aria-labelledby="awards-title"><div class="wrap"><div class="content-heading"><div><h2 class="star-heading" id="awards-title"><span class="career-star section-heading-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>Awards</h2></div></div><div class="detail-list award-list"><article class="detail-row award-row"><span class="content-kicker">2026.02</span><div><h3>홍익대학교 총장 표창장</h3><p>학술대회 우수논문 수상을 통한 본교 명예 선양 (총장 박상주)</p></div></article><article class="detail-row award-row"><span class="content-kicker">2025.11</span><div><h3>2025 한국게임학회 추계학술대회 우수논문상</h3><p>3DGS기반 게임 제작 교육의 실행 가능성 탐색: 게임 특성화 고등학교 사례 연구</p></div></article><article class="detail-row award-row"><span class="content-kicker">2025.09</span><div><h3>2025-2학기 (주)웨스트월드 기부장학금</h3><p>홍익대학교 영상·커뮤니케이션대학원 장학생 선정</p></div></article><article class="detail-row award-row" id="award-colorzzle"><span class="content-kicker">2018.09</span><div><h3>BIC 2018 EXCELLENCE IN CASUAL</h3><p>Colorzzle · 부산인디커넥트페스티벌(BIC) 탁월한 캐주얼 부문 수상</p></div></article><article class="detail-row award-row"><span class="content-kicker">2017.09</span><div><h3>STEP UP! PROJECT GRAND PRIZE</h3><p>Color Puzzle (성남산업진흥재단)</p></div></article></div></div></section><span class="legacy-anchor" id="contact" aria-hidden="true"></span><section class="portfolio-section" id="about" tabindex="-1" aria-labelledby="about-title"><div class="wrap"><div class="content-heading"><div><h2 class="star-heading" id="about-title"><span class="career-star section-heading-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>About / Contact</h2></div></div><div class="about-copy">
-<p>게임 아트를 만들고, 만드는 법을 가르칩니다.<br>AI를 활용해 작업과 학습을 돕는 웹과 앱을 제작합니다.</p>
+<article class="detail-row education-row"><span class="content-kicker">2024.03 - 2026.08</span><div><span class="degree-label">석사</span><h3>홍익대학교 영상·커뮤니케이션대학원 · 게임 콘텐츠 전공</h3><p>미술학석사 · GPA 4.28 / 4.5</p></div></article>
+<article class="detail-row education-row"><span class="content-kicker">2003.03 - 2007.02</span><div><span class="degree-label">학사</span><h3>홍익대학교 디자인 영상학부 애니메이션과</h3><p>미술학사</p></div></article></div></div></section>
+<section class="portfolio-section" id="awards" tabindex="-1" aria-labelledby="awards-title"><div class="wrap"><div class="content-heading"><div><h2 class="star-heading" id="awards-title"><span class="career-star section-heading-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>수상</h2></div></div><div class="detail-list award-list"><article class="detail-row award-row"><span class="content-kicker">2026.02</span><div><h3>홍익대학교 총장 표창장</h3><p>학술대회 우수논문 수상을 통한 본교 명예 선양 (총장 박상주)</p></div></article>
+<article class="detail-row award-row"><span class="content-kicker">2025.11</span><div><h3>2025 한국게임학회 추계학술대회 우수논문상</h3><p>3DGS기반 게임 제작 교육의 실행 가능성 탐색: 게임 특성화 고등학교 사례 연구</p></div></article>
+<article class="detail-row award-row"><span class="content-kicker">2025.09</span><div><h3>2025-2학기 (주)웨스트월드 기부장학금</h3><p>홍익대학교 영상·커뮤니케이션대학원 장학생 선정</p></div></article>
+<article class="detail-row award-row" id="award-colorzzle"><span class="content-kicker">2018.09</span><div><h3>BIC 2018 EXCELLENCE IN CASUAL</h3><p>Colorzzle · 부산인디커넥트페스티벌(BIC) 탁월한 캐주얼 부문 수상</p></div></article>
+<article class="detail-row award-row"><span class="content-kicker">2017.09</span><div><h3>STEP UP! PROJECT GRAND PRIZE</h3><p>Color Puzzle (성남산업진흥재단)</p></div></article></div></div></section>
+<span class="legacy-anchor" id="contact" aria-hidden="true"></span><section class="portfolio-section" id="about" tabindex="-1" aria-labelledby="about-title"><div class="wrap"><div class="content-heading"><div><h2 class="star-heading" id="about-title"><span class="career-star section-heading-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>소개 · 연락</h2></div></div><div class="about-intro"><div class="about-copy">
+<p>AI를 활용해 작업과 학습을 돕는 웹과 앱을 제작합니다.</p>
 <p>색을 고르고 버텍스를 옮기며 마주한 질문은<br>원리를 탐구하고 구현하는 작업으로 이어졌습니다.</p>
 <p>현장의 경험과 연구를 바탕으로,<br>막히는 지점을 함께 짚고 실현 가능한 해법을 찾습니다.</p>
 </div><div class="contact-links"><div class="contact-email"><a href="mailto:cloudysnowyday@gmail.com">cloudysnowyday@gmail.com <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a><button class="email-copy" type="button" aria-label="이메일 주소 복사" title="이메일 주소 복사" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g class="copy-symbol"><rect x="8" y="8" width="12" height="12" rx="1"/><path d="M15 8V4H4v11h4"/></g><path class="copy-check" d="m5 12 4 4L19 6"/></svg></button><span class="email-copy-status" role="status" aria-live="polite"></span></div><p>Discord / Telegram <span>@cloudysnowyday</span></p>
 <p><a class="linkedin-link" href="https://www.linkedin.com/in/cloudysnowyday/" target="_blank" rel="noopener noreferrer">LinkedIn <span>cloudysnowyday</span> <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-open"/></svg></span></a></p>
 <a class="cv-link" href="Kim_Soyeon_CV_Public.pdf?v=8dacab9eccbf" download>이력서 PDF 다운로드 <span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><use href="#action-download"/></svg></span></a></div>
+</div>
 <section id="guestbook" class="pn-guestbook" aria-labelledby="guestbook-title" data-no-translate>
   <div class="content-heading">
     <h2 class="star-heading" id="guestbook-title"><span class="career-star section-heading-star" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 1C8.6 6.8 6.8 8.6 1 10c5.8 1.4 7.6 3.2 9 9 1.4-5.8 3.2-7.6 9-9C13.2 8.6 11.4 6.8 10 1Z"/></svg></span>Guestbook</h2>
@@ -930,20 +1029,19 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #ee
 <footer class="portfolio-footer"><div class="wrap"><span>© 2026 Studio Penumbra · 김소연</span><a href="#home">Back to top ↑</a></div></footer>
 
 <script defer src="vendor/three/three.home.min.js?v=3a5717da4c80"></script>
-<script defer src="home-scene.js?v=48d1e2113992"></script>
-<script src="home-interface.js?v=318e92615d87" defer></script>
-<script type="module" src="home-career-preview.mjs?v=632c5d90e83a"></script>
+<script defer src="home-scene.js?v=aa6a9539fe7b"></script>
+<script src="home-interface.js?v=dbb03d331b19" defer></script>
+<script type="module" src="home-portfolio.mjs?v=0a56071b22fc"></script>
 <script src="home-career-stars.js?v=6462ae86e529" defer></script>
 <script src="home-space.js?v=3e07a5a7d886" defer></script>
 <script src="home-meadow.js?v=e70b4a8675d9" defer></script>
 <script src="home-horizon.js?v=0a57f970e2f2" defer></script>
-<script type="module" src="home-tactile.js?v=d460709f7c9d"></script>
+<script type="module" src="home-tactile.js?v=2a3af92b2cde"></script>
 <script type="module" src="home-meteors.js?v=62c919f55a6b"></script>
 <audio id="home-music" data-src="assets/audio/penumbra-orbit-horizon.mp3?v=aab15f1e6525" preload="none" loop></audio>
-<script src="home-diorama.js?v=30922198564d" defer></script>
 <script type="module" src="home-music.js?v=b40779bf6724"></script>
 <script src="guestbook-config.js?v=7677ca4c65e2" defer></script>
 <script type="module" src="home-guestbook.mjs?v=f527d44346e4"></script>
-<script type="module" src="home-language.mjs?v=594f40e4a2cf"></script>
+<script type="module" src="home-language.mjs?v=52a4b4fa4cac"></script>
 </body>
 </html>

@@ -14,6 +14,7 @@ import {presetCategoryLabels,presetLabels,specularToIor,iorToSpecular} from './p
 import {materialNotes} from './pbr-material-notes.mjs?v=d6ba9b853a8b';
 import {createMaterialHelp} from './pbr-material-help.mjs?v=c7a9d59e7402';
 const $=id=>document.getElementById(id),container=$('canvas-container');
+const workspace = document.querySelector('[data-lesson="studio"]');
 const materialHelp=createMaterialHelp(materialNotes,presetLabels);
 const parameters=['roughness','metallic','specular','clearcoat','clearcoatRoughness','transmission','sheen','sheenRoughness','iridescence','iridescenceIOR','envMapIntensity'];
 const envFiles={studio:'studio_small_03_1k.hdr',daylight:'kloofendal_48d_partly_cloudy_puresky_1k.hdr',sunset:'the_sky_is_on_fire_1k.hdr',night:'moonlit_golf_1k.hdr',forest:'forest_slope_1k.hdr',warehouse:'empty_warehouse_01_1k.hdr'};
@@ -114,7 +115,7 @@ async function loadEnvironment(name){
  finally{if(serial===environmentSerial){environmentLoading=false;loading(-1);}}
 }
 function resize(){
- if(!renderer)return;
+ if(!renderer || !container.clientWidth || !container.clientHeight)return;
  const w=Math.max(1,container.clientWidth),h=Math.max(1,container.clientHeight);
  camera.aspect=w/h;
  // A fixed vertical field of view cuts off the sides on a portrait screen.
@@ -125,7 +126,9 @@ function resize(){
 }
 function resetView(){controls.target.set(0,0,0);camera.position.set(3.4,1.65,5.2);controls.update();dirty=true;}
 function animate(now){
- if(disposed)return;frame=requestAnimationFrame(animate);if(document.hidden){previousTime=now;return;}
+ frame=0;
+ if(disposed || document.hidden || workspace.hidden)return;
+ frame=requestAnimationFrame(animate);
  const delta=Math.min(.05,(now-previousTime)/1000||0);previousTime=now;
  if($('autoRotate').checked&&mesh){mesh.rotation.y+=delta*.18;dirty=true;}
  controls.update();if(dirty){composer?composer.render():renderer.render(scene,camera);dirty=false;}
@@ -211,8 +214,20 @@ $('resetModel').addEventListener('click',()=>{
  fileState($('modelFile'),'ready','기본 구');status('기본 구로 돌아왔습니다. 재질 설정과 노멀맵은 유지됩니다.');
 });
 $('openReference').addEventListener('click',()=>$('referencePanel').showModal());
-document.querySelectorAll('[data-open-guide]').forEach(button=>button.addEventListener('click',()=>{const guide=$('infoModal');guide.showModal();guide.scrollTop=0;}));
-document.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>$(button.dataset.close).close()));for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)dirty=true;});
+function resume() {
+ if(!renderer || disposed || document.hidden || workspace.hidden || frame)return;
+ previousTime=performance.now();
+ resize();
+ frame=requestAnimationFrame(animate);
+}
+document.addEventListener('visibilitychange',resume);
+new MutationObserver(resume).observe(workspace,{attributes:true,attributeFilter:['hidden']});
 window.addEventListener('pagehide',event=>{if(event.persisted)return;disposed=true;cancelAnimationFrame(frame);controls?.dispose();composer?.dispose();renderer?.dispose();for(const target of envTargets)target.dispose();});
-try{init();}catch(error){console.error('PBR initialization:',error);$('renderError').hidden=false;status('그래픽 미리보기를 시작하지 못했습니다.');}
+try{init();}catch(error){
+ disposed=true;
+ console.warn('PBR initialization:',error);
+ $('renderError').hidden=false;
+ document.querySelector('.material-inspector').inert=true;
+ document.querySelector('.specimen-controls').inert=true;
+ status('3D 미리보기를 시작하지 못했어요. 반사색, 파장과 각도, 거칠기 실험은 계속 사용할 수 있어요.');
+}

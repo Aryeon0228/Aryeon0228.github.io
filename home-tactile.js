@@ -9,7 +9,7 @@ const cards = [];
 const links = [];
 let pendingFrame = 0;
 
-// (the diorama card holds a live scene in an iframe: it stays flat)
+// Compact list rows keep their links and pointer shortcuts, without tilting.
 for (const card of document.querySelectorAll('#lab-experiments .work-card')) {
   const face = document.createElement('div');
   face.className = 'work-card-face';
@@ -21,7 +21,7 @@ for (const card of document.querySelectorAll('#lab-experiments .work-card')) {
   cards.push(state);
 
   const track = (event) => {
-    if (!canTrack() || event.pointerType !== 'mouse' || (!effects.tilt && !effects.light)) return;
+    if (card.parentElement.classList.contains('is-list') || !canTrack() || event.pointerType !== 'mouse' || (!effects.tilt && !effects.light)) return;
     state.pointer = { x: event.clientX, y: event.clientY };
     card.dataset.tactileActive = '';
     schedule();
@@ -31,7 +31,7 @@ for (const card of document.querySelectorAll('#lab-experiments .work-card')) {
   card.addEventListener('pointerleave', () => resetCard(state));
   card.addEventListener('pointercancel', () => resetCard(state));
   card.addEventListener('pointerdown', (event) => {
-    if (canTrack() && effects.tilt && event.pointerType === 'mouse' && event.button === 0 &&
+    if (!card.parentElement.classList.contains('is-list') && canTrack() && effects.tilt && event.pointerType === 'mouse' && event.button === 0 &&
         (card.hasAttribute('data-lab-card') || event.target.closest('a'))) {
       card.dataset.tactilePressed = '';
     }

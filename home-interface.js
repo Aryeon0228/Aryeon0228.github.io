@@ -12,7 +12,7 @@
       const enabled = window.penumbraMotion?.enabled !== false;
       const progress = Math.max(0, Math.min(1, (readingLine - rect.top) / rect.height));
       timeline.style.setProperty('--reading-progress', enabled ? progress : 0);
-      entries.forEach(entry => entry.classList.toggle('is-reached', enabled && entry.getBoundingClientRect().top + 16 <= readingLine));
+      entries.forEach(entry => entry.classList.toggle('is-reached', enabled && entry.offsetHeight > 0 && entry.getBoundingClientRect().top + 16 <= readingLine));
     }
     function schedule() {
       if (!scheduled) { scheduled = true; requestAnimationFrame(update); }
@@ -22,6 +22,7 @@
     window.addEventListener('load', schedule, { once: true });
     window.penumbraMotion?.subscribe(schedule);
     document.fonts?.ready.then(schedule);
+    if (window.ResizeObserver) new ResizeObserver(schedule).observe(timeline);
     update();
   }
 

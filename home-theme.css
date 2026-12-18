@@ -75,7 +75,7 @@ html[data-theme="day"] .game-preview-hint { color:#304568;background:rgb(220 229
   html[data-theme="day"] .game-preview img { opacity:.78; }
   html[data-theme="day"] .work-card--game:is(:hover,:focus-within) .game-preview img { opacity:1; }
 }
-@media(max-width:1199px) {
+@media(max-width:1099px) {
   .site-links { margin-left:0; }
   html[data-theme="day"] .site-links { background:#f5f7fc;border-bottom-color:var(--ln); }
 }

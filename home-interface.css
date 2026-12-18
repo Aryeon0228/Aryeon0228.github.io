@@ -1,17 +1,9 @@
 /* Quiet, content-led adaptations of Lucian patterns; licenses/lucian-uxui.txt. */
-.nav-shortcuts .nav-location { display:none; }
-@media(max-width:640px) {
-  .site-header .nav-shortcuts > a[data-section] { display:none; }
-  .site-header .nav-shortcuts .nav-location:not([hidden]) { display:inline-flex; color:var(--w); }
-}
 .career-timeline::after {
-  content:""; position:absolute; z-index:0; top:0; bottom:0; left:50%; width:1px;
+  content:""; position:absolute; z-index:0; top:0; bottom:0; left:0; width:1px;
   background:var(--w); opacity:.55; pointer-events:none;
   transform-origin:top; transform:scaleY(var(--reading-progress,0));
 }
-.career-entry::before { transition:background-color .3s; }
-.career-entry.is-reached::before { background:var(--g2); }
-@media(max-width:700px) { .career-timeline::after { left:0; } }
 .contact-email { position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; max-width:100%; padding-bottom:24px; }
 .contact-email>a { min-width:0; }
 .contact-email>a:hover { text-decoration:underline; text-underline-offset:6px; }

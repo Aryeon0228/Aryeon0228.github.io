@@ -1,5 +1,6 @@
 <!doctype html>
 <meta charset="utf-8">
+<link rel="icon" href="data:,">
 <title>Solar occlusion GPU regression</title>
 <style>body{background:#202020;color:#eee;font:14px monospace}canvas{width:256px;height:256px}pre{white-space:pre-wrap}</style>
 <h1>Solar occlusion GPU regression</h1>
@@ -7,7 +8,7 @@
 <pre id="result">Running…</pre>
 <script type="module">
 import * as THREE from '../vendor/three/build/three.module.js';
-const source=await (await fetch('../index.html')).text();
+const source=await (await fetch('../home-scene.js')).text();
 const vertex=source.slice(source.indexOf('  var POST_VERT = ['),source.indexOf('  var cutMat ='));
 const composite=source.slice(source.indexOf('  var SUN_GLSL = ['),source.indexOf('  // Light scattering (GPU Gems'));
 const create=new Function('THREE','uDay','bodyUniforms',vertex+composite+';return compMat;');

@@ -15,7 +15,7 @@ const cards = Array.from(grid.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)
 });
 
 test('each Lab launch names the visible action and its destination in both languages', () => {
-  assert.equal(cards.length, 10);
+  assert.equal(cards.length, 12);
   assert.equal(new Set(cards.map(card => card.action)).size, cards.length);
   for (const { title, action, label } of cards) {
     assert.ok(label?.includes(action) && label.includes(title), title);
@@ -27,6 +27,9 @@ test('each Lab launch names the visible action and its destination in both langu
 test('Lab cards link directly to the experiment shown in the preview', () => {
   const destinations = new Map(cards.map(({title, url}) => [title, url.href]));
   for (const [name, path] of [
+    ['PBR Lab', 'brdf-viewer.html'],
+    ['Interactive 3D Web', 'crossing/'],
+    ['Composition Lab', 'https://pixel-pow.com/composition'],
     ['Light Lab', 'lighting-lab.html?scene=window-lamp#room-panel'],
     ['Focus Lab', 'focus-lab.html#compare'],
     ['Shader Lab', 'shader-lab.html#mask'],
@@ -40,4 +43,15 @@ test('the renamed Prompt Lab still uses its established address', () => {
   assert.ok(feature.includes(base + 'prompt-coach/'));
   assert.equal(english['프롬프트 랩 열기'], 'Open Prompt Lab');
   assert.doesNotMatch(feature, /Prompt Coach|프롬프트 코치/);
+});
+
+test('Composition is an ordinary final lab and only the game and train are featured', () => {
+  const selected = html.split('class="selected-grid"')[1].split('</article>\n</div>')[0];
+  assert.deepEqual([...selected.matchAll(/class="feature feature-(\w+)"/g)].map(m => m[1]), ['game', 'train']);
+  assert.doesNotMatch(selected, /Composition Lab|구도랩/);
+  assert.equal(cards.at(-1).title, 'Composition Lab');
+  assert.equal(html.match(/id="composition-lab"/g).length, 1);
+  assert.match(grid, /id="composition-lab" class="work-card work-card--mini-preview"/);
+  assert.match(html, /href="#composition-lab"/);
+  assert.doesNotMatch(html, /composition-demo|data-still|data-look/);
 });
