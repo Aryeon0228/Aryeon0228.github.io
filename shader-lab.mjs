@@ -2,6 +2,7 @@ import {mountLesson} from './lab-lessons.mjs?v=2213d2b379ec';
 import {loadState,saveState} from './lab-state.mjs?v=cb44b26db6e6';
 import {DEFAULTS,LIMITS,sanitize,coverage,stepCurve} from './shader-noise.mjs?v=006d126c703a';
 import {createRenderer,fragmentSource,hlslReference} from './shader-noise-renderer.mjs?v=b8d7fe9d9011';
+export function initNoise(){
 const $=id=>document.getElementById(id), KEY='penumbra-shader-noise-v1';
 let params={...DEFAULTS},baseline=null,mode='basic',stage=3,compare=false,language='glsl';
 try{const saved=loadState(KEY,1);if(saved?.version===1){params=sanitize(saved.params);baseline=saved.baseline?sanitize(saved.baseline):null;mode=saved.mode==='advanced'?'advanced':'basic';stage=Number.isInteger(saved.stage)&&saved.stage>=0&&saved.stage<=4?saved.stage:3;compare=Boolean(saved.compare&&baseline);}}catch{}
@@ -114,7 +115,7 @@ function revealExperiment(){
 }
 for(const button of document.querySelectorAll('[data-stage]'))button.addEventListener('click',()=>{
  stage=+button.dataset.stage;
- if(stage!==3&&location.hash==='#mask')history.replaceState(history.state,'',location.pathname+location.search);
+
  sync();revealExperiment();
 });
 $('new-seed').addEventListener('click',()=>{params={...params,seed:(params.seed+1+crypto.getRandomValues(new Uint32Array(1))[0]%65535)%65536};sync();announce('새 무늬를 만들었습니다.');});
@@ -132,3 +133,5 @@ window.addEventListener('pageshow',schedule);
 showCode();sync(!openMask);
 
 mountLesson(document.getElementById("practice-lesson"),"noise");
+return () => {stage=3;sync(false);};
+}
