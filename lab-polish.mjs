@@ -1,5 +1,5 @@
 // Quiet adaptations of Lucian 048 / 464. See licenses/lucian-uxui.txt.
-import {focusToScale,scaleToFocus} from './focus-optics.mjs?v=59306f6569d2';
+import {focusToScale,scaleToFocus} from './focus-optics.mjs?v=cafde8e8ff0d';
 
 // Keep the original sliders and their event handlers as the source of truth.
 const fields = [

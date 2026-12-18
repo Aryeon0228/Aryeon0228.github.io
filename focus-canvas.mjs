@@ -1,4 +1,4 @@
-import {LENS} from './focus-optics.mjs?v=59306f6569d2';
+import {LENS} from './focus-optics.mjs?v=cafde8e8ff0d';
 
 // Canvas fallback for embedded browsers without floating-point WebGL targets.
 // A summed-area table makes a variable-radius blur practical on the CPU. Three

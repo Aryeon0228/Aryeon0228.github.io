@@ -5,9 +5,16 @@ import {sharpZone,formatFocusRange} from '../focus-optics.mjs';
 const text=(s,N)=>explain(s,N).map(part=>part.text).join('');
 
 test('the main caption names the sharp subject without sensor-plane jargon',()=>{
- assert.match(text(.8,2),/^머그컵이 선명/);
+ assert.match(text(.4,2),/^화분이 선명/);
+ assert.match(text(.8,2),/^고양이가 선명/);
+ assert.match(text(2,2),/^곰 인형이 선명/);
  assert.doesNotMatch(text(.8,2),/상면|원반/);
- assert.match(text(1.3,2),/세 물체가 모두 흐립니다/);
+ assert.match(text(1.3,2),/어느 물체에도 초점이 맞지 않습니다/);
+});
+test('Mocha and the tulips share the window preset and remain sharp with the bear at f/16',()=>{
+ assert.match(text(3,2),/^창가의 모카와 튤립이 함께 선명/);
+ assert.match(text(3,16),/모카와 튤립, 곰 인형이 함께 선명/);
+ assert.doesNotMatch(text(3,16),/초점이 맞지 않습니다|여전히 좁습니다/);
 });
 test('a narrow depth of field has distinct, precise endpoints',()=>{
  const zone=sharpZone(.4,2),range=formatFocusRange(zone);

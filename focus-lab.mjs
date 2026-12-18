@@ -1,10 +1,12 @@
 // Focus Lab: move the plane of focus through a desk and watch what lands as a point.
-import {APERTURES,SUBJECTS,sharpZone,stopsBetween,focusToScale,scaleToFocus,isSharp,formatLength,formatFocusRange,formatAperture,FOCUS_MIN,FOCUS_MAX} from './focus-optics.mjs?v=59306f6569d2';
-import {explain} from './focus-why.mjs?v=013b4ac808ff';
-import {createSideView} from './focus-side.mjs?v=27688bf1cd39';
+import {APERTURES,PHOTO_SUBJECTS,photoTarget,sharpZone,stopsBetween,focusToScale,scaleToFocus,formatLength,formatFocusRange,formatAperture,FOCUS_MIN,FOCUS_MAX} from './focus-optics.mjs?v=cafde8e8ff0d';
+import {explain} from './focus-why.mjs?v=68bc0cdd0e53';
+import {createSideView} from './focus-side.mjs?v=1d50b239339e';
 
 const $=id=>document.getElementById(id);
-const INITIAL={s:.8,N:2};
+const entryId=new URLSearchParams(location.search).get('focus');
+const entrySubject=PHOTO_SUBJECTS.find(subject=>subject.id===entryId);
+const INITIAL={s:entrySubject?.distance ?? .8,N:2};
 const state={...INITIAL};
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
@@ -12,6 +14,7 @@ const clampFocus=d=>Math.min(FOCUS_MAX,Math.max(FOCUS_MIN,d));
 const segments=parts=>parts.map(part=>{if(!part.strong)return part.text;const b=document.createElement('strong');b.textContent=part.text;return b;});
 const drawSide=createSideView($('side'));
 const spots=[...document.querySelectorAll('[data-spot]')];
+const focusId=id=>(id==='mocha'||id==='tulips')?'window':id;
 for(const N of APERTURES)$('lens-aperture').add(new Option(formatAperture(N),N));
 const frameButtons=[...document.querySelectorAll('.fl-frame-btn')];
 let photo=null,rack=null,frame=0,thumbsAperture=null,activeTab='focus';
@@ -29,7 +32,7 @@ function showFrame(button){
 // ---------------------------------------------------------------- what the page says
 function syncControls(){
  const {s,N}=state,zone=sharpZone(s,N),slider=$('focus');
- const sharp=SUBJECTS.find(S=>isSharp(S.distance,s,N));
+ const sharp=photoTarget(s,N);
  slider.value=focusToScale(s)*1000;
  // The exact cm input observes this output. Replace the text node even when
  // the rounded label is unchanged at the end of a rack (e.g. 40.4 → 40.0).
@@ -40,7 +43,7 @@ function syncControls(){
  $('lens-aperture').value=String(N);
  const left=focusToScale(Math.max(zone.near,FOCUS_MIN)),right=Number.isFinite(zone.far)?focusToScale(Math.min(zone.far,FOCUS_MAX)):1;
  $('zone-band').style.left=(left*100)+'%';$('zone-band').style.width=Math.max(0,(Math.min(1,right)-left)*100)+'%';
- for(const b of document.querySelectorAll('[data-subject]')){const S=SUBJECTS.find(x=>x.id===b.dataset.subject);b.setAttribute('aria-pressed',String(S.id===sharp?.id));}
+ for(const b of document.querySelectorAll('[data-subject]'))b.setAttribute('aria-pressed',String(b.dataset.subject===sharp?.id));
  for(const b of document.querySelectorAll('[data-aperture]'))b.setAttribute('aria-pressed',String(+b.dataset.aperture===N));
  const stops=stopsBetween(2,N);
  $('r-zone').textContent=formatFocusRange(zone);
@@ -57,7 +60,7 @@ function syncControls(){
  if(!rack&&activeTab==='focus')showFrame(frameButtons[nearest]);
  $('strip-aperture').textContent=formatAperture(N);
  for(const spot of spots){
-  const active=spot.dataset.spot===sharp?.id;
+  const active=focusId(spot.dataset.spot)===sharp?.id;
   spot.setAttribute('aria-pressed',String(active));
   spot.firstElementChild.classList.toggle('is-soft',!active);
  }
@@ -144,7 +147,8 @@ for(const slider of [$('focus'),$('plane')]){
 $('lens-aperture').addEventListener('change',e=>{stopTour();setAperture(+e.target.value);setTimeout(announce,50);});
 function pickSubject(id){
  stopTour();
- setFocus(SUBJECTS.find(S=>S.id===id).distance,true);
+ const subject=focusId(id);
+ setFocus(PHOTO_SUBJECTS.find(S=>S.id===subject).distance,true);
  setTimeout(announce,700);
 }
 for(const b of document.querySelectorAll('[data-subject]'))b.addEventListener('click',()=>pickSubject(b.dataset.subject));
@@ -167,7 +171,9 @@ plane.addEventListener('pointerup',e=>{
  if(Math.hypot(e.clientX-x,e.clientY-y)>5)return;
  const box=plane.getBoundingClientRect();
 
- const subject=SUBJECTS.find(S=>Math.abs(box.right-8-(box.width-16)*focusToScale(S.distance)-x)<=11);
+ const delta=S=>Math.abs(box.right-8-(box.width-16)*focusToScale(S.distance)-x);
+ const nearest=PHOTO_SUBJECTS.reduce((a,b)=>delta(b)<delta(a)?b:a);
+ const subject=delta(nearest)<=11?nearest:null;
  if(subject)pickSubject(subject.id);
 });
 $('discs').addEventListener('click',e=>{
@@ -181,7 +187,7 @@ for(const b of document.querySelectorAll('[data-compensate]'))b.addEventListener
 $('reset').addEventListener('click',()=>{stopTour();compensate=false;$('cmp-aperture').value='16';state.N=INITIAL.N;setFocus(INITIAL.s,true);$('announce').textContent='처음 상태로 되돌렸습니다.';});
 
 // ---------------------------------------------------------------- auto tour: racks focus and stops down until the visitor takes over
-const TOUR=[{s:.4,N:2},{s:2,N:2},{s:.8,N:2},{s:.8,N:16},{s:.8,N:2}];
+const TOUR=[{s:.4,N:2},{s:2,N:2},{s:3,N:2},{s:.8,N:2},{s:.8,N:16},{s:.8,N:2}];
 let touring=false,tourTimer=0,tourBeat=0,onScreen=true;
 function tourButton(){$('tour').setAttribute('aria-pressed',String(touring));$('tour').textContent=touring?'초점 자동 비교 ❚❚':'초점 자동 비교 ▶';}
 function tourStep(){
@@ -216,7 +222,7 @@ function unavailable(error){
  $('compare-error').hidden=false;
 }
 try{
- const {createFocusPhoto}=await import('./focus-photo.mjs?v=1f856b98bf4c');
+ const {createFocusPhoto}=await import('./focus-photo.mjs?v=2e1ee17c6335');
  photo=await createFocusPhoto($('photo'));
  $('tags').hidden=false;
  const frameEl=$('frame');

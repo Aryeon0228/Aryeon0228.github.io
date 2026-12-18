@@ -1,8 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {blurDisc, sharpZone, hyperfocal, isSharp, stopsBetween, focusToScale, scaleToFocus, formatLength, SUBJECTS} from '../focus-optics.mjs';
+import {blurDisc, sharpZone, hyperfocal, isSharp, stopsBetween, focusToScale, scaleToFocus, formatLength, APERTURES, SUBJECTS, PHOTO_SUBJECTS, photoTarget} from '../focus-optics.mjs';
 
 const near = (actual, expected, tolerance) => assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} ≉ ${expected}`);
+
+test('each photo target wins at its own distance, even if more than one face is sharp', () => {
+  assert.deepEqual(SUBJECTS.map(s => s.id), ['plant', 'cat', 'bear']);
+  assert.deepEqual(PHOTO_SUBJECTS.map(s => s.distance), [.4, .8, 2, 3]);
+  assert.equal(photoTarget(3, 2).id, 'window');
+  for (const d of [2.98, 3.01]) {
+    assert.ok(isSharp(d, 3, 2));
+    assert.ok(!isSharp(d, .8, 2));
+  }
+  assert.ok(!isSharp(2, 3, 2));
+  assert.ok(isSharp(2, 3, 16));
+  for (const {distance, id} of PHOTO_SUBJECTS) {
+    for (const N of APERTURES) assert.equal(photoTarget(distance, N).id, id);
+  }
+  assert.equal(photoTarget(1.3, 2), undefined);
+});
 
 test('depth of field matches the reference table in FOCUS-LAB.md', () => {
   const table = [
@@ -30,10 +46,10 @@ test('blur disc: sign says where the rays meet, size shrinks with the aperture',
 test('stops, sharpness and the logarithmic focus scale', () => {
   near(stopsBetween(2, 16), 6, 1e-9);
   near(stopsBetween(2, 5.6), 2.97, .01);
-  const [cactus, mug, bear] = SUBJECTS;
-  assert.ok(isSharp(mug.distance, mug.distance, 2));
-  assert.ok(!isSharp(cactus.distance, mug.distance, 2));
-  assert.ok(!isSharp(bear.distance, mug.distance, 2));
+  const [plant, cat, bear] = SUBJECTS;
+  assert.ok(isSharp(cat.distance, cat.distance, 2));
+  assert.ok(!isSharp(plant.distance, cat.distance, 2));
+  assert.ok(!isSharp(bear.distance, cat.distance, 2));
   for (const d of [.25, .4, 1, 3.7, 10]) near(scaleToFocus(focusToScale(d)), d, 1e-9);
   assert.equal(formatLength(.016), '1.6 cm');
   assert.equal(formatLength(.427), '43 cm');

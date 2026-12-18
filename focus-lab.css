@@ -1,5 +1,5 @@
 /* Focus Lab. Built on lab-kit.css: the frame stays in the gray wedge and colour appears only as
-   content (the desk photo and the three subject marks shared by the photo tags and the side view).
+   content (the desk photo and the four distance marks shared by the photo tags and the side view).
    Cards of card gray carry the photo, the strip, the side view and the controls; every choice is a pill. */
 
 .fl-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px; }
@@ -36,15 +36,20 @@ body[data-lab="focus"] .study-shell .lab-heading { padding: 16px 0 10px; }
 .fl-photo { position: sticky; top: calc(var(--lk-sticky) + 8px); min-width: 0; margin: 0; padding: 12px 12px 16px; border-radius: var(--lk-radius); background: var(--k1); }
 .fl-frame { position: relative; margin: 0 auto; max-width: calc((100svh - 270px) * 1.5); aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--lk-radius-m); background: var(--k0); }
 .fl-frame canvas { display: block; width: 100%; height: 100%; }
-.fl-frame { background: #17161f url("assets/work/focus-preview-f2.jpg?v=80631badd665") center / cover no-repeat; }
+.fl-frame { background: #17161f url("assets/work/focus-preview-f2.jpg?v=67abbf1cd2e8") center / cover no-repeat; }
 .fl-tags button {
   position: absolute; display: grid; place-items: center; min-height: 44px;
   padding: 0; border: none; background: transparent; cursor: crosshair;
   border-radius: 12%; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
-.fl-tags [data-spot=cactus] { left: 3%; top: 27%; width: 33%; height: 64%; }
-.fl-tags [data-spot=bear]   { left: 36%; top: 15%; width: 26%; height: 47%; }
-.fl-tags [data-spot=mug]    { left: 62%; top: 26%; width: 35%; height: 48%; }
+.fl-tags [data-spot=plant] { left: 3%; top: 27%; width: 33%; height: 64%; }
+.fl-tags [data-spot=bear]  { left: 36%; top: 15%; width: 26%; height: 47%; }
+.fl-tags [data-spot=cat]   { left: 62%; top: 26%; width: 30%; height: 48%; }
+/* Keep the shelf cat above the leaf hit area on small screens. */
+.fl-tags [data-spot=mocha] {
+  left: 29.76%; top: 27.45%; width: max(15.92%,44px); height: max(18.84%,44px);
+  transform: translate(-50%,-50%); border-radius: 38%;
+}
 .fl-tag {
   --corner: linear-gradient(white,white); --arm: clamp(7px,1.1cqw,13px);
   position: absolute; display: block; width: 51%; height: 42%;
@@ -56,9 +61,19 @@ body[data-lab="focus"] .study-shell .lab-heading { padding: 16px 0 10px; }
   opacity: .95; pointer-events: none;
   filter: drop-shadow(0 1px 1px #0007); transition: opacity .18s, transform .26s;
 }
-[data-spot=mug] .fl-tag { left: 14%; top: 39%; }
-[data-spot=cactus] .fl-tag { top:23%; height:32%; }
+[data-spot=cat] .fl-tag { left: 19%; top: 21%; width: 48%; height: 30%; }
+[data-spot=plant] .fl-tag { top: 67%; height: 29%; }
 [data-spot=bear] .fl-tag { top: 19%; width: 57%; height: 38%; }
+[data-spot=mocha] .fl-tag { left:calc(50% + .7cqw); top:calc(50% - 3.7cqw); width:6.85cqw; height:6cqw; --arm:clamp(4px,1.42cqw,13px); }
+.fl-tags [data-spot=tulips] {
+  right: 0; top: 39%; width: max(11.9%,44px); height: max(17.4%,44px);
+  transform: translateY(-50%); border-radius: 35% 30% 40% 56%;
+}
+[data-spot=tulips] .fl-tag { right:2.05cqw; top:calc(50% - 5.45cqw); width:8.9cqw; height:7.35cqw; --arm:clamp(5px,1.48cqw,13px); }
+.fl-tags [data-spot=tulips] {
+  /* Leave the tip of the front cat’s tail tappable on narrow screens. */
+  clip-path:polygon(0 0,100% 0,100% 100%,calc(100% - 9.65cqw) 100%,calc(100% - 9.65cqw) calc(50% + 3.35cqw),0 calc(50% + 3.35cqw));
+}
 .fl-tag.is-soft { transform: scale(1.18); opacity: 0; }
 @media (hover:hover) {
   .fl-tags button:hover .is-soft { opacity: .75; transform: scale(1.04); }
@@ -109,12 +124,13 @@ body[data-lab="focus"] #compare-equal { gap: 4px; }
 .fl-error { position: absolute; inset: auto 16px 16px; margin: 0; padding: 12px 16px; border-radius: var(--lk-radius-m); background: var(--k1); color: var(--k8); font-size: 14px; line-height: 1.7; }
 .fl-error[hidden] { display: none; }
 .fl-why { max-width: 80ch; margin: 12px 4px 0; color: var(--k8); font-size: 16px; line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+#why { text-wrap: balance; }
 .fl-why strong { color: var(--k10); font-weight: 500; }
 
-/* The strip: the same scene focused at five distances; the chosen frame gets a white ring. */
+/* The strip: the same scene focused at six distances; the chosen frame gets a white ring. */
 .fl-strip-block { padding: 16px 12px 12px; border-radius: var(--lk-radius); background: var(--k1); }
 .fl-strip-block > .fl-label { margin: 0 4px 12px; }
-.fl-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; padding: 4px; }
+.fl-strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; padding: 4px; }
 .fl-frame-btn { display: block; min-width: 0; padding: 0; border: 0; border-radius: var(--lk-radius-m); background: transparent; color: var(--k6); text-align: left; cursor: pointer; }
 .fl-frame-btn canvas { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: var(--lk-radius-m); background: var(--k0); transition: transform .15s; }
 .fl-frame-btn:hover canvas { transform: translateY(-2px); }
@@ -175,7 +191,7 @@ body[data-lab="focus"] #compare-equal { gap: 4px; }
  .fl-optics { grid-template-columns:minmax(0,1fr); gap:12px; }
  .fl-glass { height:clamp(218px,45vw,288px); }
  .fl-discs { gap:8px; }
- .fl-results { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+ .fl-results { grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
  .fl-results button {
    display:flex; flex-direction:column; min-width:0; gap:4px; text-align:center; padding:8px 2px; font-size:14px;
  }
@@ -198,9 +214,22 @@ body[data-lab="focus"] #compare-equal { gap: 4px; }
  .fl-glass { height:100%; }
  .fl-discs { gap:5px; }
  .fl-results { grid-template-columns:1fr; gap:4px; }
- .fl-results button { display:grid; grid-template-columns:38px 1fr auto; gap:8px; min-height:52px; padding:4px 8px; text-align:left; font-size:14px; }
+ .fl-results button { display:grid; grid-template-columns:38px 1fr auto; gap:8px; min-height:44px; padding:1px 8px; text-align:left; font-size:14px; }
  .fl-disc { width:38px; height:38px; }
  .fl-disc::before { max-width:36px; max-height:36px; }
+}
+@media(max-width:395px){
+ .fl-results { gap:4px; }
+ .fl-results button { font-size:13px; padding:7px 1px; gap:3px; }
+ .fl-results small, .fl-results b { font-size:clamp(11px,3.25vw,12px); }
+ .fl-disc { width:42px; height:42px; }
+}
+@media(min-width:551px) and (max-height:377px){
+ .fl-optics { grid-template-columns:minmax(0,1fr) 201px; gap:9px; }
+ .fl-glass { height:clamp(172px,calc(100svh - 144px),237px); }
+ .fl-side .fl-disc { width:32px; height:32px; }
+ .fl-results button { grid-template-columns:34px minmax(0,1fr) auto; gap:4px; }
+ .fl-results small { font-size:11px; }
 }
 
 /* Controls: one card, split by hairlines. */
@@ -214,13 +243,30 @@ body[data-lab="focus"] #compare-equal { gap: 4px; }
 .fl-presets, .fl-apertures { border-radius: var(--lk-radius-m); }
 .fl-presets { container-type:inline-size; }
 .fl-presets button {
-  display:flex; align-items:center; justify-content:center; gap:clamp(2px,1.4cqw,6px);
+  display:flex; align-items:center; justify-content:center; gap:3px; white-space:nowrap;
   min-height:48px; padding:3px 1px; border-radius:8px; line-height:1.3;
 }
-.fl-presets img { flex:none; width:clamp(27px,12cqw,44px); height:auto; }
+.fl-presets img { flex:none; height:auto; }
 .fl-presets small { display:block; white-space:nowrap; }
+.fl-presets img, .fl-presets .fl-pair { width:clamp(32px,9.5cqw,44px); }
+.fl-presets .fl-pair { position:relative; flex:none; display:block; aspect-ratio:1; }
+.fl-presets .fl-pair img { position:absolute; }
+.fl-presets .fl-pair img:first-child { width:83%; left:-9%; bottom:0; z-index:1; }
+.fl-presets .fl-pair img:last-child { width:67%; right:-3%; top:-3%; }
+@container (max-width: 374px) {
+ .fl-presets button { flex-direction:column; gap:2px; padding:5px 1px; }
+ .fl-presets img, .fl-presets .fl-pair { width:clamp(32px,12cqw,42px); }
+}
+@container (max-width: 264px) {
+ .fl-presets button { font-size:13px; }
+ .fl-presets button small { font-size:11px; }
+}
 @container (max-width: 228px) {
-  .fl-presets img { display:none; }
+ .fl-presets img, .fl-presets .fl-pair { display:none; }
+}
+@media (max-height:480px) and (min-width:540px) {
+ .fl-presets img, .fl-presets .fl-pair { width:30px; }
+ .fl-presets button { font-size:13px; gap:1px; padding-block:2px; }
 }
 .fl-presets small { color: inherit; opacity: .88; font: 12px var(--f-mono); }
 .fl-apertures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }

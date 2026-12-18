@@ -1,6 +1,6 @@
-import {SUBJECTS,blurDisc,isSharp,sharpZone,focusToScale,formatLength,formatAperture} from './focus-optics.mjs?v=59306f6569d2';
+import {PHOTO_SUBJECTS as SUBJECTS,blurDisc,isSharp,sharpZone,focusToScale,formatLength,formatAperture} from './focus-optics.mjs?v=cafde8e8ff0d';
 
-const colors={cactus:'#87deb0',mug:'#89caff',bear:'#ffbb85'};
+const colors={plant:'#87deb0',cat:'#89caff',bear:'#ffbb85',window:'#ffabd5'};
 const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
 
 // A log axis for object space. Sensor distances are deliberately magnified.
@@ -121,7 +121,7 @@ function build(svg,g){
  }
  const focusLabel=label(svg,0,25,'','sv-focus');
  const dots=add(svg,'g');
- if(w>=630){
+ if(w>=740){
   for(const [x,text] of [[far,'10 m'],[near,'25 cm']]){
    add(dots,'path',{d:`M${x} ${mid-4}v8`,stroke:'#8798b7'});
    attrs(label(dots,x,h-18,text,'sv-distance'),{fill:'#afbbcf'});
@@ -135,8 +135,8 @@ function build(svg,g){
   const end=add(dots,'line',{stroke:color,'stroke-width':3.5,'stroke-linecap':'round'});
   const halo=add(dots,'circle',{cx:x,cy:mid,r:10,fill:color,'fill-opacity':.2,stroke:color});
   add(dots,'circle',{cx:x,cy:mid,r:5,fill:color,stroke:'#0c1521','stroke-width':1.4});
-  const labelY=narrow?h-(i===1?11:33):h-18;
-  const dx=narrow?clamp(x+(i===2?-6:i===0?6:0),23,lens-22):x;
+  const labelY=w<740?h-(i%2?11:33):h-18;
+  const dx=narrow?clamp(x+(i===3?-5:i===0?4:0),23,lens-22):x;
   add(dots,'path',{d:`M${x} ${mid+13} V${labelY-17}`,stroke:color,'stroke-opacity':.36,'stroke-dasharray':'2 4'});
   const title=label(dots,dx,labelY,formatLength(distance),'sv-distance');
   title.setAttribute('fill',color);
@@ -155,17 +155,18 @@ export function createSideView(svg){
   iris(N);
   const g=traceGeometry(w||640,h||280,s,N);
   const {mid,lens,sensor,opening,plane,points}=g;
-  const target=points.find(p=>p.sharp);
+  const sharp=points.filter(p=>p.sharp).sort((a,b)=>a.diameter-b.diameter);
+  const target=sharp[0];
   const message=target
    ? target.diameter<1e-6?`${target.name}의 빛이 센서 위 한 점에 모여요.`:`${target.name}의 원반이 작아서 선명하게 보여요.`
-   :'세 물체의 빛이 모두 센서에서 원반으로 퍼져 보여요.';
-  advice.textContent=message;
-  attrs(svg,{'aria-label':`초점면 ${formatLength(s)}, 조리개 ${formatAperture(N)}. ${message}`});
+   :'어느 한 지점에도 초점이 맞지 않아 센서 위에 빛이 퍼져 보여요.';
+  advice.textContent=message+(sharp.length>1?' '+sharp.slice(1).map(o=>o.name).join(', ')+'도 함께 선명해요.':'');
+  attrs(svg,{'aria-label':`초점면 ${formatLength(s)}, 조리개 ${formatAperture(N)}. ${advice.textContent}`});
   for(const [i,p] of points.entries()){
    const {button,disc,size}=controls[i];
    const mm=p.diameter.toFixed(2)+' mm';
    button.setAttribute('aria-pressed',String(p.sharp));
-   button.setAttribute('aria-label',`${p.name}에 초점 맞추기. ${formatLength(p.distance)}, 원반 지름 ${mm}${p.sharp?', 선명':''}`);
+   button.setAttribute('aria-description',p.name+'에 초점 맞추기. 원반 지름 '+mm);
    size.textContent=p.sharp?'선명':mm;
    disc.style.setProperty('--diameter',Math.max(4,p.diameter*6.8)+'px');
   }
@@ -186,9 +187,9 @@ export function createSideView(svg){
    attrs(tint,{d:first+` V${mid+off} L${lens} ${y2} Z`,opacity:p.sharp ? .115 : .037});
    halo.setAttribute('opacity',p.sharp?'1':'0');
    // Stagger the tiny footprints to keep the sharp point visible on top.
-   const x=sensor+(i-1)*3;
+   const x=sensor+(i-(points.length-1)/2)*2.5;
    attrs(end,{x1:x,x2:x,y1:mid-Math.abs(off),y2:mid+Math.abs(off),'stroke-width':p.sharp?6:3});
-   if(p.sharp&&beam!==rays.lastElementChild)rays.append(beam);
+   if(p===target&&beam!==rays.lastElementChild)rays.append(beam);
   }
  }
  function measure(){

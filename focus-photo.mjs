@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import {FullScreenQuad} from 'three/addons/postprocessing/Pass.js';
-import {LENS} from './focus-optics.mjs?v=59306f6569d2';
+import {LENS} from './focus-optics.mjs?v=cafde8e8ff0d';
 
 // The viewpoint is fixed. Cycles renders the three models once, without DOF.
 // R/G of the second (lossless, untagged) texture hold 11 bits of reciprocal
 // axial distance, in 1/m. B restores radiance in the fairy lights for bokeh.
 // Keep the full colour plate for the sharp pass, including during a resize.
-const colorURL=new URL('./assets/focus/starfall.webp?v=80b4afdd514c',import.meta.url);
-const depthURL=new URL('./assets/focus/starfall-depth.webp?v=73ba47c5bd2c',import.meta.url);
+const colorURL=new URL('./assets/focus/starfall.webp?v=a5ecf19df6ad',import.meta.url);
+const depthURL=new URL('./assets/focus/starfall-depth.webp?v=af5ff9c347ff',import.meta.url);
 const vertexShader=`varying vec2 vUv;
 void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 const quad=(fragmentShader,uniforms)=>new FullScreenQuad(
@@ -98,7 +98,7 @@ export async function createFocusPhoto(canvas,software=false){
    canvas.replaceWith(next);
    canvas=next;
   }
-  const {createCanvasPhoto}=await import('./focus-canvas.mjs?v=178f086cc5e1');
+  const {createCanvasPhoto}=await import('./focus-canvas.mjs?v=3f5ea4527be6');
   return createCanvasPhoto(canvas,color.image,depth.image);
  }
  const renderer=new THREE.WebGLRenderer({canvas,context});
