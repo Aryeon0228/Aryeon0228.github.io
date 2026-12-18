@@ -1,3 +1,9 @@
+import { drawEnergy } from './pbr-energy.mjs?v=6a6ea1ec1fc5';
+import { drawLinear } from './pbr-linear.mjs?v=1ae01ab6acdd';
+import { drawSurface, prepareMedalMaps } from './pbr-surface.mjs?v=b4a2d5a460f2';
+import { drawReview } from './pbr-review.mjs?v=52870b3567f5';
+import { makeAtlas } from './pbr-atlas.mjs?v=11c47f0e1760';
+import { createWeave } from './pbr-weave.mjs?v=e05b6b503783';
 import { hexLinear, schlick, toSRGB } from './pbr-study-math.mjs?v=19cc39ea69b9';
 import { metals, interfaceSample, normalReflectance, probes, daylightReflectance } from './pbr-optics.mjs?v=afc5fa796805';
 import { createStudio, componentAt, lightingAt } from './pbr-spheres.mjs?v=e9552411c3bf';
@@ -192,7 +198,7 @@ function drawPlot(nm, angle, ior, sample) {
     $(id).style.top = 100*(1-value) + '%';
   }
   $('reflectance-plot').setAttribute('aria-label', `${nm} nm, 입사각 ${angle}도에서 반사율. ${metals[element]} ${percent(sample.metal)}, 유전체 ${percent(sample.dielectric)}.`);
-  document.querySelector('.spectrum-panel').dataset.metal = element;
+  $('reflectance-plot').closest('.spectrum-panel').dataset.metal = element;
 }
 
 // Incoming and reflected rays coincide at normal incidence. Stagger them by
@@ -243,6 +249,40 @@ function drawDaylight(angle, dielectric) {
   }
   showChip('dielectric', [dielectric,dielectric,dielectric]);
 }
+// Read a different slice of the same data: hold wavelength fixed, vary angle.
+let angleCacheKey;
+function drawAngle(nm, angle, ior, sample) {
+  const key = [element,nm,ior].join('/');
+  if (key !== angleCacheKey) {
+    angleCacheKey = key;
+    const data = Array.from({length:181},(_,i)=>interfaceSample(element,nm,i/2,ior));
+    for (const [name,field] of [['metal','metal'],['insulator','dielectric']]) {
+      const d = data.map((v,i)=>(i?'L':'M')+(3*i)+' '+(200*(1-v[field])).toFixed(3)).join('');
+      $('angle-'+name+'-line').setAttribute('d',d);
+    }
+  }
+  $('angle-panel').dataset.metal = element;
+  $('angle-marker').setAttribute('d','M'+(6*angle)+' 0V200');
+  for (const [name,value] of [['metal',sample.metal],['insulator',sample.dielectric]]) {
+    const dot = $('angle-'+name+'-dot');
+    dot.style.left = (angle/90*100)+'%';
+    dot.style.top = (1-value)*100+'%';
+    output('angle-'+name+'-r',percent(value));
+  }
+  for(const b of all('[data-angle-step]')) b.setAttribute('aria-pressed',String(+b.dataset.angleStep===angle));
+  output('angle-material',metals[element]);
+  const f0 = normalReflectance(ior);
+  output('angle-result','굴절률 '+ior.toFixed(2)+'인 유전체의 정면 반사율은 '+percent(f0)+'예요. '+
+    (angle===0 ? '85°로 옮겨 가장자리에서의 변화를 보세요.' :
+    '지금 '+angle+'°에서의 반사율은 '+percent(sample.dielectric)+'예요. '+
+    (angle===90?'두 곡선이 100%에서 만나는 극한이에요.':sample.metal<sample.metalF0?'이 파장의 금속은 정면보다 반사율이 조금 낮아졌어요.':'다른 각도와 비교해 보세요.')));
+  $('angle-plot').setAttribute('aria-label',nm+' nm, '+angle+'도에서 유전체 '+percent(sample.dielectric)+', '+metals[element]+' '+percent(sample.metal)+'. 가로축은 입사각, 세로축은 반사율.');
+}
+for(const button of all('[data-angle-step]')) button.addEventListener('click',()=>{
+  $('incidence').value = button.dataset.angleStep;
+  drawSpectrum();
+});
+
 function drawSpectrum() {
   const nm = +$('wave').value, angle = +$('incidence').value, ior = +$('insulator-ior').value;
   const s = interfaceSample(element, nm, angle, ior), name = metals[element];
@@ -265,6 +305,7 @@ function drawSpectrum() {
   $('wave').setAttribute('aria-valuetext', nm + ' 나노미터');
   $('incidence').setAttribute('aria-valuetext', angle + '도');
   drawPlot(nm, angle, ior, s);
+  drawAngle(nm, angle, ior, s);
   drawDaylight(angle, s.dielectric);
   const insight = {
     Cu:'구리는 짧은 파장의 빛을 더 많이 흡수해요. 흰빛에서 반사된 빛에는 빨간 성분이 많이 남아요.',
@@ -299,20 +340,23 @@ $('ray-incidence').addEventListener('input', () => {
   $('incidence').value = $('ray-incidence').value;
   drawSpectrum();
 });
-const plot = document.querySelector('.spectrum-plot');
-function moveCursor(e) {
-  const box = plot.getBoundingClientRect();
-  $('wave').value = (400 + 300 * (e.clientX - box.left) / box.width).toFixed(1);
-  drawSpectrum();
+function scrubPlot(plot, input, position) {
+  function move(e) {
+    const box = plot.getBoundingClientRect();
+    input.value = position(Math.min(1,Math.max(0,(e.clientX-box.left)/box.width)));
+    drawSpectrum();
+  }
+  plot.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    plot.setPointerCapture(e.pointerId);
+    move(e);
+  });
+  plot.addEventListener('pointermove', e => {
+    if (plot.hasPointerCapture(e.pointerId)) move(e);
+  });
 }
-plot.addEventListener('pointerdown', e => {
-  if (!e.isPrimary || e.button !== 0) return;
-  plot.setPointerCapture(e.pointerId);
-  moveCursor(e);
-});
-plot.addEventListener('pointermove', e => {
-  if (plot.hasPointerCapture(e.pointerId)) moveCursor(e);
-});
+scrubPlot(document.querySelector('.spectrum-plot'), $('wave'), x=>(400+300*x).toFixed(1));
+scrubPlot($('angle-plot'), $('incidence'), x=>Math.round(x*90));
 
 // A fixed cross-section exaggerates the slope distribution, without changing
 // the placement of the little facets. The outgoing angle follows each normal.
@@ -342,6 +386,10 @@ function drawFinish(quick = false) {
   pressed('grain', r);
   output('finish-value', r.toFixed(2));
   output('finish-control', r.toFixed(2));
+  $('lesson-gloss').value = (1-r).toFixed(2);
+  output('gloss-control', (1-r).toFixed(2));
+  const gray = Math.round(255*r);
+  output('gloss-note', '같은 표면을 8비트 맵으로 만들면 거칠기는 '+gray+', 매끄러움은 '+(255-gray)+'예요.');
   output('finish-title', r === surface ? '같은 조건에서는 같은 모습이에요.' :
     r > surface ? '반사광이 넓게 퍼져도 정면 반사율은 같아요.' : '반사광이 더 좁게 모여도 정면 반사율은 같아요.');
   const levels = metal ? `R ${percent(base[0])} · G ${percent(base[1])} · B ${percent(base[2])}` : '세 색 모두 4%';
@@ -356,6 +404,35 @@ onChoice('finish', v => { finish = v; drawFinish(); });
 onChoice('grain', v => { $('lesson-roughness').value = v; drawFinish(); });
 $('lesson-roughness').addEventListener('input', () => drawFinish(true));
 
+$('lesson-gloss').addEventListener('input', () => {
+  $('lesson-roughness').value = (1-Number($('lesson-gloss').value)).toFixed(2);
+  drawFinish(true);
+});
+
+let resetWeave, atlas;
+function showFresnel() {
+  if (!atlas) {
+    atlas = makeAtlas(render, hex => {
+      selectView(false);
+      layer = 'spec';
+      lamp = 'white';
+      $('lesson-base').value = hex;
+      location.hash = 'color';
+    }, ior => {
+      $('insulator-ior').value = ior;
+      $('incidence').value = 0;
+      drawSpectrum();
+      $('spectrum-question').focus({preventScroll:true});
+      window.scrollTo({top:0,behavior:'instant'});
+    });
+    atlas.draw();
+  }
+  drawSpectrum();
+}
+function showFinish() {
+  drawFinish();
+  resetWeave ??= createWeave();
+}
 onChoice('clear', value => {
   if (value === 'color') {
     selectView(false);
@@ -370,14 +447,16 @@ onChoice('clear', value => {
     $('incidence').value = 0;
     $('insulator-ior').value = 1.5;
     drawSpectrum();
-  } else {
+    atlas?.reset();
+  } else if (value === 'finish') {
+    resetWeave?.();
     finish = 'metal';
     $('lesson-roughness').value = .64;
     drawFinish();
   }
 });
 // Load Three.js and the HDR environment only for the existing model inspector.
-// The three introductory experiments and their reference dialog work without WebGL.
+// The introductory experiments and their reference dialog work without WebGL.
 let studio;
 function openStudio() {
   if (studio) return;
@@ -390,14 +469,36 @@ function openStudio() {
     });
 }
 
-const lessons = {color:drawColor, fresnel:drawSpectrum, finish:drawFinish, studio:openStudio};
+const lessons = {
+  color:drawColor, energy:drawEnergy, linear:drawLinear, fresnel:showFresnel,
+  finish:showFinish, surface:drawSurface, review:drawReview, studio:openStudio
+};
+let returnToReview = false;
+$('review-return').addEventListener('click', () => { returnToReview = true; });
+for (const link of all('.course-start a')) {
+  link.addEventListener('click', () => {
+    $('infoModal').close();
+    if (location.hash === link.hash) window.scrollTo({top:0,behavior:'instant'});
+  });
+}
 let current;
 function navigate(initial) {
   const slug = location.hash.slice(1);
   const next = Object.hasOwn(lessons, slug) ? slug : 'color';
   if (current === next) return;
-  const fromLink = document.activeElement?.closest('.pbr-bottom');
+  const focusHeading = !document.activeElement?.closest('.pbr-nav');
+  document.querySelector('[data-resume]')?.remove();
+  if (returnToReview && next !== 'review' && next !== 'studio') {
+    const resume = document.createElement('a');
+    resume.href = '#review';
+    resume.dataset.resume = '';
+    resume.textContent = '풀던 문제로 돌아가기';
+    document.querySelector('[data-lesson="'+next+'"] .pbr-bottom').prepend(resume);
+  }
+  returnToReview = false;
   current = next;
+  const page = document.querySelector('.pbr-nav a[href="#'+current+'"]');
+  document.title = page.textContent + ' · PBR Lab | Studio Penumbra';
   for (const link of all('.pbr-nav a')) {
     if (link.hash === '#' + current) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
@@ -405,7 +506,7 @@ function navigate(initial) {
   for (const section of all('[data-lesson]')) section.hidden = section.dataset.lesson !== current;
   if (!initial) {
     window.scrollTo({top:0, behavior:'instant'});
-    if (fromLink) document.querySelector('[data-lesson]:not([hidden]) h2').focus({preventScroll:true});
+    if (focusHeading) document.querySelector('[data-lesson]:not([hidden]) h2').focus({preventScroll:true});
   }
   lessons[current]();
 }
@@ -414,7 +515,7 @@ let resizeTimer;
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
-    if (current === 'color' || current === 'finish') lessons[current]();
+    if (current !== 'studio' && current !== 'review' && current !== 'fresnel') lessons[current]();
   }, 120);
 });
 
@@ -432,4 +533,34 @@ for (const dialog of all('dialog')) {
     if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close();
   });
 }
+// Load the optional 3D view only when the learner asks for a 3D inspection.
+const medalDialog = $('medal-preview');
+let releaseMedal, medalRequest = 0;
+$('open-medal').addEventListener('click', async () => {
+  const request = ++medalRequest;
+  $('medal-body').hidden = true;
+  $('medal-status').hidden = false;
+  output('medal-status','3D 메달을 준비하고 있어요.');
+  medalDialog.showModal();
+  medalDialog.scrollTop = 0;
+  try {
+    prepareMedalMaps();
+    const {mountMedal} = await import('./pbr-medal.mjs?v=6a9310b7a226');
+    if (request !== medalRequest || !medalDialog.open) return;
+    $('medal-body').hidden = false;
+    releaseMedal = mountMedal();
+    $('medal-status').hidden = true;
+  } catch (error) {
+    console.warn('PBR medal:',error);
+    $('medal-body').hidden = true;
+    output('medal-status','이 환경에서는 3D 미리보기를 열 수 없어요. 창을 닫으면 메달의 각 맵을 비교하고 PNG로 저장할 수 있어요.');
+  }
+});
+medalDialog.addEventListener('close', () => {
+  medalRequest++;
+  releaseMedal?.();
+  releaseMedal = null;
+});
+window.addEventListener('hashchange', () => { if (medalDialog.open) medalDialog.close(); });
+
 navigate(true);

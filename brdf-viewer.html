@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#000"><title>PBR Lab | Studio Penumbra</title><meta name="description" content="금속과 비금속의 반사색, 파장과 각도에 따른 프레넬 반사, 거칠기와 PBR 셰이더를 직접 비교하는 실험실."><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@200;300;400;500;600&display=swap"><link rel="stylesheet" href="fonts-kr.css?v=f5f1e4258488">
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#000"><title>PBR Lab | Studio Penumbra</title><meta name="description" content="빛의 분배와 선형 색공간부터 프레넬 반사, 거칠기, 알베도와 금속성 맵 제작까지 직접 실험하고 복습하는 PBR 학습실."><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@200;300;400;500;600&display=swap"><link rel="stylesheet" href="fonts-kr.css?v=f5f1e4258488">
 <link rel="icon" type="image/png" href="assets/penumbra.png">
 <link rel="stylesheet" href="penumbra-ui.css?v=164270ef4933">
 <script src="penumbra-ui.js?v=6fe9293ba561" defer></script><script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script><link rel="stylesheet" href="lab-navigation.css?v=92bb80db9502"><link rel="stylesheet" href="lab-shell.css?v=478189637747"><link rel="stylesheet" href="lab-kit.css?v=7156ae9e3ed6"><link rel="stylesheet" href="pbr-viewer.css?v=5523bea3ca48">
@@ -9,7 +9,11 @@
 <link rel="stylesheet" href="lab-typography.css?v=20628783388b">
 <link rel="stylesheet" href="lab-interface.css?v=998a54355e5c">
 <link rel="stylesheet" href="pbr-principles.css?v=e20507dd76d5">
-<script type="module" src="pbr-principles.mjs?v=4c63ad3cd0b6"></script>
+<link rel="stylesheet" href="pbr-energy.css?v=f123e95b3c36">
+<link rel="stylesheet" href="pbr-linear.css?v=06bb4319bb51">
+<link rel="stylesheet" href="pbr-surface.css?v=0ddb07fb8871">
+<link rel="stylesheet" href="pbr-course.css?v=1479f6f57c11">
+<script type="module" src="pbr-principles.mjs?v=79330692e029"></script>
 </head><body data-lab="material">
 <a href="#pbr-main" class="skip-link">실험으로 건너뛰기</a>
 <div class="site-header"><nav class="site-nav nav-wrap" aria-label="주 메뉴">
@@ -21,11 +25,15 @@
   <header class="study-heading lab-heading"><h1>PBR <b>Lab</b></h1></header>
   <nav class="pbr-nav" aria-label="PBR 실험">
     <a href="#color" aria-current="page">반사색</a>
-    <a href="#fresnel">파장과 각도</a>
+    <a href="#energy">빛의 분배</a>
+    <a href="#linear">색공간</a>
+    <a href="#fresnel">프레넬</a>
     <a href="#finish">거칠기</a>
+    <a href="#surface">표면 제작</a>
+    <a href="#review">복습</a>
     <a href="#studio">자유 실험</a>
   </nav>
-  <button type="button" class="pbr-help" aria-label="PBR · BRDF 뜻" data-open-guide aria-haspopup="dialog" aria-controls="infoModal">PBR · BRDF 뜻 <span aria-hidden="true">?</span></button>
+  <button type="button" class="pbr-help" aria-label="학습 안내 · PBR과 BRDF 뜻" data-open-guide aria-haspopup="dialog" aria-controls="infoModal">학습 안내 <span aria-hidden="true">?</span></button>
 </div>
 <noscript><p>실험하려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
 
@@ -112,6 +120,16 @@
       </div>
     </div>
     <details class="pbr-detail">
+      <summary>셰이더에 어떤 값을 넣을까요?</summary>
+      <div class="pbr-columns">
+        <div><h4>먼저 빛을 받는 표면을 보세요</h4>
+          <p>금속성(Metallic)은 금속과 유전체 중 어떤 방식으로 기본 색상을 읽을지 정해요. 마른 나무, 종이, 고무, 도자기, 일반 페인트는 보통 0이고, 도장하지 않은 구리나 알루미늄은 1이에요. 반짝이는 플라스틱도 0이에요.</p></div>
+        <div><h4>중간값이 보이는 곳을 확인하세요</h4>
+          <p>페인트와 철이 한 픽셀에 함께 들어오거나 먼 거리의 무늬를 줄여 읽으면 금속성 맵에 회색이 생겨요. 균일한 표면의 반짝임을 조절할 때는 거칠기를 먼저 보세요. 투명 코팅이 있다면 아래층과 코팅의 반사를 나눠 계산해요.</p></div>
+      </div>
+      <p>셰이더는 표면의 한 점에서 카메라 쪽으로 오는 빛을 계산하는 프로그램이에요. 모델의 모양, 텍스처에 기록한 재질 값, 조명과 시점을 함께 읽어요. 아래에서 같은 구의 반짝이는 곳과 그늘을 번갈아 골라 보세요.</p>
+    </details>
+    <details class="pbr-detail">
       <summary>셰이더에서 두 빛을 합치는 과정</summary>
       <div class="pbr-columns">
         <div>
@@ -145,8 +163,292 @@ result = (specular + diffuse)
     </details>
   </div>
   <div class="pbr-bottom">
-    <a href="pbr-study.html#reflection">3D 모델로 비교하기 <span aria-hidden="true">↗</span></a>
-    <a href="#fresnel" class="pbr-next">실제 금속의 반사율 보기 <span aria-hidden="true">→</span></a>
+    <a href="pbr-study.html#reflection">3D 모델로 비교하기 ↗</a>
+    <a href="#energy" class="pbr-next">빛의 경로 따라가기 <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<section class="pbr-lesson" data-lesson="energy" aria-labelledby="energy-question" hidden>
+  <div class="pbr-heading">
+    <h2 id="energy-question" tabindex="-1">반짝이는 점도 반사일까요?</h2>
+    <button type="button" id="energy-reset">초기화 <span aria-hidden="true">↺</span></button>
+  </div>
+  <div class="pbr-layout">
+    <div class="pbr-demo">
+      <div class="pbr-stage energy-stage">
+        <div class="pbr-pair">
+          <figure>
+            <canvas id="energy-lamp" width="380" height="380" role="img" aria-label="전등의 표면 반사만 담은 구"></canvas>
+            <figcaption>전등만</figcaption>
+          </figure>
+          <figure>
+            <canvas id="energy-room" width="380" height="380" role="img" aria-label="전등과 창문을 함께 비추는 구"></canvas>
+            <figcaption>전등과 주변 환경</figcaption>
+          </figure>
+        </div>
+        <div class="energy-orbit">
+          <div class="pbr-row">
+            <label for="energy-camera">카메라 돌리기</label>
+            <output id="energy-angle" for="energy-camera">정면 0°</output>
+          </div>
+          <input type="range" id="energy-camera" min="-75" max="75" step="1" value="0">
+        </div>
+      </div>
+      <div class="pbr-observe" role="status" aria-atomic="true">
+        <h3 id="energy-title">밝은 점은 전등이 비친 모습이에요.</h3>
+        <p id="energy-caption">두 구의 재질과 조명은 같아요. 오른쪽에는 창문도 비쳐요. 카메라를 돌리면서 밝은 점과 창틀이 어디로 옮겨 가는지 보세요.</p>
+      </div>
+    </div>
+    <div class="pbr-controls">
+      <div class="pbr-control">
+        <div class="pbr-row" id="energy-room-label">주변 환경</div>
+        <div class="pbr-seg" role="group" aria-labelledby="energy-room-label">
+          <button type="button" data-energy-room="window" aria-pressed="true">창가</button>
+          <button type="button" data-energy-room="studio" aria-pressed="false">스튜디오</button>
+        </div>
+      </div>
+      <div class="pbr-control">
+        <div class="pbr-row" id="energy-layer-label">보이는 빛</div>
+        <div class="pbr-seg" role="group" aria-labelledby="energy-layer-label">
+          <button type="button" data-energy-layer="both" aria-pressed="true">모두</button>
+          <button type="button" data-energy-layer="spec" aria-pressed="false">표면 반사</button>
+          <button type="button" data-energy-layer="diffuse" aria-pressed="false">확산 반사</button>
+        </div>
+      </div>
+      <div class="pbr-readout">
+        <h3>어디를 볼까요?</h3>
+        <p><strong>표면 반사</strong>를 고르면 표면에서 튕겨 나온 빛만 남아요. 전등과 창문의 윤곽을 찾아보세요.</p>
+        <p><strong>확산 반사</strong>를 고르면 안쪽에서 흩어져 되돌아온 빛만 남아요. 주황색 안료가 이 빛에 색을 입혀요.</p>
+      </div>
+    </div>
+  </div>
+  <details class="pbr-detail energy-model">
+    <summary>하이라이트와 환경 반사를 함께 계산하는 이유</summary>
+    <div class="pbr-columns">
+      <div><h4>작은 광원과 주변 풍경</h4>
+        <p>예전 게임에서는 계산량을 줄이려고 밝은 점인 하이라이트만 그리기도 했어요. PBR에서도 전등과 주변 풍경은 모두 표면 반사(Specular)를 만들어요. 실제 셰이더는 직접 조명과 환경 맵에 담은 여러 방향의 빛을 함께 계산할 수 있어요.</p>
+      </div>
+      <div><h4>한 점에서 시선만 돌리면</h4>
+        <p>표면 반사는 눈의 위치에 따라 달라져요. 이상적인 확산 반사(Diffuse)를 나타내는 램버트 모델에서는 조명이 같으면 한 점이 어느 방향에서나 같은 밝기로 보여요. 카메라를 움직이면 구에서 보이는 부분이 달라져요.</p>
+      </div>
+    </div>
+    <p class="pbr-small">두 화면에서 전등과 확산광을 고정하고 오른쪽에만 주변의 표면 반사를 더했어요. 주변 풍경은 가상의 방을 거울 방향으로 본 근사예요. 실제로는 환경이 바뀌면 확산광도 달라져요.</p>
+  </details>
+
+  <div class="pbr-notes">
+    <h3>빛이 100만큼 들어오면 어디로 갈까요?</h3>
+    <p>스스로 빛을 내지 않는 물체에서 반사되거나 통과한 빛을 모두 합쳐도 들어온 빛보다 많을 수 없어요. 남은 몫은 물체가 흡수해요. 이것이 <strong>에너지 보존</strong>이에요.</p>
+    <div class="pbr-layout energy-budget">
+      <div class="pbr-demo">
+        <div class="energy-flow">
+          <svg id="energy-rays" viewBox="0 0 400 210" role="img" aria-label="빛이 들어와 반사되고 흡수되는 경로">
+            <defs>
+              <linearGradient id="energy-volume" x2="0" y2="1">
+                <stop stop-color="#515563"></stop><stop offset="1" stop-color="#363946"></stop>
+              </linearGradient>
+            </defs>
+            <rect x="16" y="86" width="368" height="64" rx="3" fill="url(#energy-volume)"></rect>
+            <path d="M18 86H382" stroke="#9ca1ab" fill="none"></path>
+            <g id="energy-lines"></g>
+          </svg>
+          <div class="energy-allocation" aria-hidden="true">
+            <i class="energy-spec"></i><i class="energy-scatter"></i><i class="energy-pass"></i><i class="energy-absorb"></i>
+          </div>
+          <dl class="energy-shares" aria-label="들어온 빛 100의 분배">
+            <div class="energy-spec"><dt>표면 반사</dt><dd>4</dd></div>
+            <div class="energy-scatter"><dt>확산 반사</dt><dd>60</dd></div>
+            <div class="energy-pass"><dt>투과</dt><dd>0</dd></div>
+            <div class="energy-absorb"><dt>흡수</dt><dd>36</dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="pbr-controls">
+        <div class="pbr-control">
+          <div class="pbr-row" id="energy-sample-label">빛이 닿는 물체</div>
+          <div class="pbr-seg" role="group" aria-labelledby="energy-sample-label">
+            <button type="button" data-energy-sample="paint" aria-pressed="true">페인트</button>
+            <button type="button" data-energy-sample="glass" aria-pressed="false">유리</button>
+            <button type="button" data-energy-sample="paper" aria-pressed="false">얇은 종이</button>
+          </div>
+          <p class="pbr-small" id="energy-sample-note"></p>
+        </div>
+        <div class="pbr-control">
+          <div class="pbr-row"><label for="energy-fraction">표면에서 반사되는 몫</label>
+            <output for="energy-fraction" id="energy-count">4 / 100</output></div>
+          <input id="energy-fraction" type="range" min="0" max="100" step="1" value="4">
+          <div class="rail-scale" aria-hidden="true"><span>없음</span><span>전부 반사</span></div>
+        </div>
+        <div class="pbr-readout" role="status" aria-atomic="true">
+          <h4 id="energy-balance"></h4>
+          <p id="energy-result"></p>
+        </div>
+      </div>
+    </div>
+    <p class="pbr-small">빛의 경로를 단순화한 실험이에요. 수치는 실측값이 아니에요. 물체마다 내부에서 빛이 나뉘는 비율을 고정하고 표면 반사만 바꿔요. 값은 합계가 100이 되도록 정수로 표시해요. 화살표는 방향을, 막대는 빛의 양을 보여 줘요.</p>
+    <details class="pbr-detail energy-model">
+      <summary>굴절과 투과, 반투명은 어떻게 다를까요?</summary>
+      <div class="pbr-columns">
+        <div><h4>유리 너머 풍경이 보이는 이유</h4>
+          <p>빛이 다른 매질로 넘어갈 때 굴절률이 다르면 비스듬히 온 빛의 진행 방향이 꺾여요. 이게 <strong>굴절</strong>이에요. 유리판 안에서 거의 흩어지지 않고 반대쪽으로 나온 빛 덕분에 물체의 윤곽이 보여요.</p>
+        </div>
+        <div><h4>종이 너머 전등이 번지는 이유</h4>
+          <p>빛이 물체 반대편으로 빠져나오면 <strong>투과</strong>한 거예요. 얇은 종이에서는 섬유 사이로 빛이 여러 번 흩어진 뒤 통과해요. 그래서 빛은 보이지만 전등의 윤곽은 흐려지는 <strong>반투명</strong> 현상이 생겨요.</p>
+        </div>
+      </div>
+      <p>그림에서는 유리의 뒷면에서 다시 반사되는 경로를 생략했어요. 표면에서 반사되는 몫을 100까지 올리면 어떤 물체에서도 내부로 들어갈 빛이 남지 않아요.</p>
+      <div class="pbr-sources">
+        <a href="https://pbr-book.org/4ed/Reflection_Models/Specular_Reflection_and_Transmission" target="_blank" rel="noopener noreferrer">PBRT · 반사와 굴절 ↗</a>
+        <a href="https://pbr-book.org/4ed/Reflection_Models/Diffuse_Reflection" target="_blank" rel="noopener noreferrer">PBRT · 확산 반사 ↗</a>
+      </div>
+    </details>
+  </div>
+  <div class="pbr-bottom">
+    <a href="#color">← 반사색</a>
+    <a href="#linear" class="pbr-next">절반 밝기 맞춰 보기 <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<section class="pbr-lesson" data-lesson="linear" aria-labelledby="linear-question" hidden>
+  <div class="pbr-heading">
+    <h2 id="linear-question" tabindex="-1">회색 128은 흰색의 절반만큼 밝을까요?</h2>
+    <button type="button" id="linear-reset">초기화 <span aria-hidden="true">↺</span></button>
+  </div>
+  <div class="pbr-layout">
+    <div class="pbr-demo">
+      <div class="pbr-stage linear-stage">
+        <div class="linear-comparison">
+          <div class="linear-labels" aria-hidden="true"><span>흑백 반씩</span><span id="linear-patch-label">회색 128</span><span>흑백 반씩</span></div>
+          <div id="linear-field" role="img" aria-label="가운데 회색과 양쪽 흑백 격자의 밝기 비교">
+            <canvas id="linear-pattern" aria-hidden="true"></canvas>
+            <div id="linear-patch"></div>
+          </div>
+          <div class="linear-labels" aria-hidden="true"><span>50%</span><span id="linear-patch-light">21.6%</span><span>50%</span></div>
+        </div>
+        <div class="pbr-seg pbr-layers" role="group" aria-label="양쪽 흑백 격자 표시 방식">
+          <button type="button" data-linear-pattern="large" aria-pressed="true">흑백 격자</button>
+          <button type="button" data-linear-pattern="small" aria-pressed="false">작게 보기</button>
+          <button type="button" data-linear-pattern="mean" aria-pressed="false">평균 밝기</button>
+        </div>
+      </div>
+      <div class="pbr-observe">
+        <h3 id="linear-verdict">회색 128이 더 어두워요.</h3>
+        <p>양옆은 흰 칸과 검은 칸이 반반이라서 평균 광량이 흰색의 50%예요. ‘평균 밝기’를 누르고 가운데 회색을 바꿔 보세요. 언제 경계가 사라지나요?</p>
+      </div>
+    </div>
+    <div class="pbr-controls">
+      <div class="pbr-control">
+        <div class="pbr-row">
+          <label for="linear-byte">가운데 회색 <span>sRGB</span></label>
+          <output id="linear-code" for="linear-byte">128 / 255</output>
+        </div>
+        <input type="range" id="linear-byte" min="0" max="255" step="1" value="128">
+        <div class="pbr-seg" role="group" aria-label="가운데 회색의 기준값">
+          <button type="button" data-linear-byte="128" aria-pressed="true">중간값 128</button>
+          <button type="button" data-linear-byte="188" aria-pressed="false">광량 절반 188</button>
+        </div>
+      </div>
+      <div class="pbr-readout">
+        <div class="pbr-row">
+          <h3>상대 광량</h3>
+          <output id="linear-light" for="linear-byte">21.6%</output>
+        </div>
+        <div id="linear-chart" role="img" aria-label="sRGB 코드와 선형 광량의 관계">
+          <span class="linear-tick" style="top:0">100%</span>
+          <span class="linear-tick" style="top:50%">50%</span>
+          <span class="linear-tick" style="top:100%">0%</span>
+          <svg viewBox="0 0 255 100" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 0H255M0 50H255M0 100H255" stroke="#44464d"/>
+            <path d="M0 100L255 0" stroke="#adb3be" stroke-dasharray="4 5"/>
+            <path id="linear-curve" stroke="#9dd9ff" stroke-width="2.5"/>
+            <path id="linear-guide" stroke="#eeeeef"/>
+          </svg>
+          <i id="linear-marker"></i>
+          <div class="rail-scale"><span>0</span><span>sRGB</span><span>255</span></div>
+        </div>
+        <p>점선은 숫자를 그대로 읽은 값이에요. 파란 곡선은 sRGB를 풀어서 구한 <strong>선형 값</strong>이에요. 선형 값이 두 배면 빛도 두 배예요.</p>
+      </div>
+    </div>
+  </div>
+  <details class="pbr-detail linear-formula">
+    <summary>감마 2.2와 sRGB는 어떻게 다를까요?</summary>
+    <div class="pbr-columns">
+      <div>
+        <h4>그림 파일과 셰이더 사이</h4>
+        <p>sRGB는 어두운 색의 작은 차이에도 여러 숫자를 배정해 한정된 단계로 색을 저장해요. 검정과 흰색을 같은 비율로 섞을 때는 두 값을 선형으로 바꾼 뒤 평균을 내요. 조명의 세기를 더할 때도 선형 값을 써요.</p>
+        <p>화면에 표시할 때는 반대 방향으로 변환합니다. 선형 값 0.5는 8비트 sRGB로 약 187.52라서 소수점을 버리면 187, 반올림하면 188이에요. 실제로 188을 다시 읽으면 광량은 약 50.3%입니다.</p>
+      </div>
+      <div>
+        <h4>지금 고른 회색으로 계산하기</h4>
+        <p>입력값을 255로 나눈 수를 x라고 할게요. 감마 2.2는 x를 2.2제곱해 선형 값에 가깝게 구합니다. sRGB는 어두운 쪽에 짧은 직선 구간이 있어요.</p>
+        <pre class="pbr-code"><code id="linear-math"></code></pre>
+        <p class="pbr-small">이 실험은 검정을 0, 흰색을 1로 둬요. 화면 설정과 보는 거리에 따라 격자와 회색이 다르게 보일 수 있어요.</p>
+      </div>
+    </div>
+    <div class="pbr-sources"><a href="https://www.w3.org/TR/css-color-4/#predefined-sRGB" target="_blank" rel="noopener noreferrer">W3C · sRGB 변환식 ↗</a></div>
+  </details>
+  <div class="pbr-notes linear-import">
+    <h3>어떤 텍스처에 sRGB를 켤까요?</h3>
+    <p>도자기 타일에 입힐 맵을 고르고 sRGB 설정을 바꿔 보세요. 왼쪽은 올바르게 읽은 결과예요.</p>
+    <div class="pbr-layout">
+      <div class="pbr-demo">
+        <div class="pbr-stage linear-tiles">
+          <div class="pbr-pair">
+            <figure>
+              <canvas id="linear-reference" width="300" height="300" role="img" aria-label="기준 재질"></canvas>
+              <figcaption>기준 <span id="linear-reference-label"></span></figcaption>
+            </figure>
+            <figure>
+              <canvas id="linear-result" width="300" height="300" role="img" aria-label="현재 설정으로 읽은 재질"></canvas>
+              <figcaption>내 설정 <span id="linear-result-label"></span></figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+      <div class="pbr-controls">
+        <div class="pbr-control">
+          <div class="pbr-row" id="linear-map-label">텍스처 종류</div>
+          <div class="pbr-seg" role="group" aria-labelledby="linear-map-label">
+            <button type="button" data-linear-map="base" aria-pressed="false">기본 색상</button>
+            <button type="button" data-linear-map="rough" aria-pressed="true">거칠기</button>
+            <button type="button" data-linear-map="normal" aria-pressed="false">노멀</button>
+          </div>
+        </div>
+        <div class="pbr-control">
+          <div class="pbr-row" id="linear-mode-label">sRGB 변환</div>
+          <div class="pbr-seg" role="group" aria-labelledby="linear-mode-label">
+            <button type="button" data-linear-mode="on" aria-pressed="true">켜기</button>
+            <button type="button" data-linear-mode="off" aria-pressed="false">끄기</button>
+          </div>
+        </div>
+        <div class="pbr-readout" role="status" aria-atomic="true">
+          <h4 id="linear-result-title"></h4>
+          <p id="linear-result-note"></p>
+        </div>
+      </div>
+    </div>
+    <div class="pbr-columns">
+      <div><h4>색을 담은 맵</h4>
+        <p>glTF 2.0에서 기본 색상과 발광 텍스처의 RGB는 sRGB로 저장해요. 셰이더에 넘길 때 선형 값으로 한 번만 바꿔요. 엔진이 자동으로 바꾼다면 직접 또 변환할 필요가 없어요. 불투명도를 담은 알파 채널에는 이 변환을 적용하지 않아요.</p>
+      </div>
+      <div><h4>수치와 방향을 담은 맵</h4>
+        <p>거칠기와 금속성, 주변광 차폐(AO), 노멀 맵은 색상 변환을 끄고 읽어요. 예를 들어 노멀 맵의 RGB는 표면에 수직인 방향을 세 축으로 나눠 저장한 값이에요. 채널마다 읽은 값에 2를 곱하고 1을 빼면 방향 성분이 나와요.</p>
+      </div>
+    </div>
+    <details class="pbr-detail">
+      <summary>한 파일에 세 가지 맵을 담는 법</summary>
+      <p>채널마다 다른 흑백 지도를 넣을 수 있어요. glTF 2.0에서는 거칠기와 금속성을 한 텍스처에 담아요. 주변광 차폐도 같은 크기와 좌표를 쓴다면 그 파일을 차폐 슬롯에도 연결해 세 채널을 함께 쓸 수 있어요.</p>
+      <dl class="brdf-terms">
+        <dt>R · 주변광 차폐</dt><dd>흰색은 간접광이 그대로 닿는 곳, 검정은 가려진 곳이에요.</dd>
+        <dt>G · 거칠기</dt><dd>흰색일수록 반사된 상이 흐려지고 검정에 가까울수록 선명해져요.</dd>
+        <dt>B · 금속성</dt><dd>흰색은 드러난 금속, 검정은 비금속이에요. 경계에서는 한 픽셀에 두 재질이 섞일 수 있어요.</dd>
+      </dl>
+      <p>이 배치는 주변광 차폐(Occlusion), 거칠기(Roughness), 금속성(Metallic)의 첫 글자를 따서 ORM이라고도 불러요. 다른 포맷에서는 채널 순서와 쓰임이 다를 수 있으니 내보내기 설정을 확인하세요.</p>
+      <div class="pbr-sources"><a href="https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#materials" target="_blank" rel="noopener noreferrer">glTF 2.0 · 재질과 텍스처 ↗</a></div>
+    </details>
+  </div>
+  <div class="pbr-bottom">
+    <a href="#energy">← 빛의 분배</a>
+    <a href="#fresnel" class="pbr-next">파장과 각도 비교하기 <span aria-hidden="true">→</span></a>
   </div>
 </section>
 
@@ -221,13 +523,40 @@ result = (specular + diffuse)
   </div>
 
   <div class="pbr-notes">
-    <div class="pbr-row pbr-ray-heading"><h3>나머지 빛은 어디로 갈까요?</h3><output id="ray-settings"></output></div>
+    <div class="pbr-row pbr-ray-heading"><h3>각도가 달라지면 반사율은 어떻게 변할까요?</h3><output id="ray-settings"></output></div>
     <p>프레넬(Fresnel) 식은 빛이 두 물질의 경계에서 얼마나 반사될지 알려 줘요. 각도를 움직여 빛이 들어가는 방향과 양을 함께 살펴보세요.</p>
     <div class="pbr-ray-experiment">
     <div class="ray-scrub">
       <label for="ray-incidence">입사각</label>
       <input type="range" id="ray-incidence" min="0" max="90" step="1" value="0">
       <output for="ray-incidence" id="ray-value">0°</output>
+    </div>
+    <div class="pbr-layout angle-example">
+      <div class="spectrum-panel" id="angle-panel">
+        <div class="spectral-legend">
+          <span class="spectral-insulator">유전체 <output for="ray-incidence" id="angle-insulator-r"></output></span>
+          <span class="spectral-conductor"><span id="angle-material">구리</span> <output for="ray-incidence" id="angle-metal-r"></output></span>
+        </div>
+        <div class="spectrum-plot" id="angle-plot" role="img" aria-label="입사각에 따른 프레넬 반사율">
+          <span class="plot-y plot-y-top">100%</span><span class="plot-y plot-y-mid">50%</span><span class="plot-y plot-y-bottom">0%</span>
+          <svg viewBox="0 0 540 200" preserveAspectRatio="none" aria-hidden="true">
+            <path class="plot-grid" d="M0 0H540M0 100H540M0 200H540M180 0V200M360 0V200"/>
+            <path id="angle-metal-line"/><path id="angle-insulator-line"/><path id="angle-marker"/>
+          </svg>
+          <i id="angle-metal-dot" aria-hidden="true"></i><i id="angle-insulator-dot" aria-hidden="true"></i>
+        </div>
+        <div class="angle-scale" aria-hidden="true"><span>0°</span><span>30°</span><span>60°</span><span>90°</span></div>
+      </div>
+      <div class="pbr-controls">
+        <h4>유리창을 비스듬히 보면 왜 더 잘 비칠까요?</h4>
+        <p class="pbr-small">이번에는 파장을 고정하고 각도만 바꿔요. 표면에 수직으로 세운 선을 법선이라고 해요. 빛이 법선과 나란히 들어오면 0°, 표면을 스치는 한계가 90°예요.</p>
+        <div class="pbr-seg" role="group" aria-label="입사각 예시">
+          <button type="button" data-angle-step="0" aria-pressed="true">정면 0°</button>
+          <button type="button" data-angle-step="60" aria-pressed="false">경사 60°</button>
+          <button type="button" data-angle-step="85" aria-pressed="false">스침 85°</button>
+        </div>
+        <p class="pbr-small" id="angle-result"></p>
+      </div>
     </div>
     <div class="pbr-columns pbr-rays">
       <div><h4>유전체 · 비전도체</h4>
@@ -287,11 +616,48 @@ result = (specular + diffuse)
       </div>
     </details>
   </div>
+  <div class="pbr-notes f0-atlas">
+    <h3 id="f0-title">재질별 정면 반사율을 비교해 보세요</h3>
+    <p>공기에서 표면에 수직으로 빛을 비춘 예예요. 재질을 고르면 같은 조명 아래의 표면 반사만 볼 수 있어요. 다른 빛이 섞이지 않도록 확산광과 투과광은 숨겼어요.</p>
+    <div class="f0-picker">
+      <div class="f0-chips" role="group" aria-labelledby="f0-title">
+        <div><h4>금속</h4><div id="f0-conductors"></div></div>
+        <div><h4>유전체</h4><div id="f0-insulators"></div></div>
+      </div>
+      <div class="f0-sample">
+        <canvas id="f0-sphere" width="300" height="300" role="img" aria-label="정면 반사율을 적용한 표면 반사"></canvas>
+        <div>
+          <h4 id="f0-name"></h4>
+          <p id="f0-info"></p>
+          <p class="pbr-small" id="f0-input"></p>
+          <button type="button" id="f0-use"></button>
+        </div>
+      </div>
+    </div>
+    <div class="pbr-seg f0-view" role="group" aria-label="표에 표시할 값">
+      <button type="button" data-f0mode="linear" aria-pressed="true">선형 RGB</button>
+      <button type="button" data-f0mode="encoded" aria-pressed="false">sRGB</button>
+      <button type="button" data-f0mode="bytes" aria-pressed="false">8비트 sRGB</button>
+    </div>
+    <div class="pbr-columns f0-tables">
+      <table class="pbr-values"><caption>금속</caption><thead><tr><th scope="col">재질</th><th scope="col">R</th><th scope="col">G</th><th scope="col">B</th></tr></thead><tbody id="f0-metals"></tbody></table>
+      <table class="pbr-values"><caption>유전체</caption><thead><tr><th scope="col">재질</th><th scope="col">R</th><th scope="col">G</th><th scope="col">B</th></tr></thead><tbody id="f0-dielectrics"></tbody></table>
+    </div>
+    <p class="pbr-small" id="f0-caption"></p>
+    <details class="pbr-detail">
+      <summary>이 수치가 파장 그래프와 조금씩 다른 이유</summary>
+      <p>위 표는 Andrew Maximov의 강의에 나온 선형 RGB 근삿값을 사용했어요. 낮은 굴절률의 플라스틱과 유리는 0.03, 높은 굴절률의 유리와 루비는 0.08을 예로 들어요. 색상 칸은 반올림된 이 값으로 sRGB를 다시 계산했기 때문에 강의의 색상 칸과 조금 다를 수 있어요.</p>
+      <p>세 숫자는 빨강·초록·파랑 채널에 담는 값이에요. 특정 파장 세 곳의 반사율과 일치하지는 않아요. 위 그래프는 금속의 파장별 측정값으로, 흰빛 견본은 낮의 빛에 대한 눈의 반응까지 합쳐서 계산해요. 실제 금속의 표면 처리에 따라서도 결과가 달라져요.</p>
+      <p>물이나 유리가 검게 보이는 건 여기서 표면 반사만 봤기 때문이에요. 맑은 유리 안으로 들어간 빛은 대부분 통과해요. 안으로 들어간 빛이 전부 확산 반사되는 것은 아니에요.</p>
+      <div class="pbr-sources"><a href="https://www.youtube.com/watch?v=LNwMJeWFr0U&amp;t=723s" target="_blank" rel="noopener noreferrer">강의의 정면 반사율 표 ↗</a></div>
+    </details>
+  </div>
   <div class="pbr-bottom">
-    <a href="#color">← 반사색 비교</a>
+    <a href="#linear">← 색공간</a>
     <a href="#finish" class="pbr-next">거칠기 바꿔 보기 <span aria-hidden="true">→</span></a>
   </div>
 </section>
+
 <section class="pbr-lesson" data-lesson="finish" aria-labelledby="finish-question" hidden>
   <div class="pbr-heading">
     <h2 id="finish-question" tabindex="-1">거칠면 정면 반사율도 커질까요?</h2>
@@ -328,6 +694,13 @@ result = (specular + diffuse)
           <button type="button" data-grain="0.48" aria-pressed="false">중간</button>
           <button type="button" data-grain="0.80" aria-pressed="false">거칠게</button>
         </div>
+        <div class="gloss-pair">
+          <div class="pbr-row"><label for="lesson-gloss">매끄러움 <span lang="en">Glossiness</span></label><output for="lesson-gloss" id="gloss-control">0.36</output></div>
+          <input type="range" id="lesson-gloss" min="0" max="0.78" step="0.01" value="0.36">
+          <div class="gloss-track"><span>거칠게</span><i aria-hidden="true"></i><span>매끈하게</span></div>
+          <p id="gloss-note" class="pbr-small"></p>
+          <p class="pbr-small">여기서는 두 값의 합이 1인 규칙을 써요. 매끄러움 맵에서는 흰색일수록 매끈하고 거칠기 맵에서는 반대예요. 다른 셰이더로 옮길 땐 변환 규칙을 확인하세요.</p>
+        </div>
       </div>
       <div class="pbr-readout">
         <h3>작은 면들이 향하는 방향</h3>
@@ -339,7 +712,7 @@ result = (specular + diffuse)
   <div class="pbr-notes">
     <h3>하이라이트의 넓이와 정면 반사율</h3>
     <div class="pbr-columns">
-      <p>스펙큘러는 거울처럼 선명할 수도, 흐리게 번질 수도 있어요. 거칠기를 올리면 기울어진 작은 면이 많아져서 흐릿하게 넓어진 반사광이 보여요. 이때도 각각의 작은 면은 거울처럼 빛을 반사합니다.</p>
+      <p>스펙큘러는 거울처럼 선명할 수도, 흐리게 번질 수도 있어요. 거칠기를 올리면 작은 면이 여러 방향을 향해요. 좁은 조명이 비칠 때는 보통 하이라이트가 넓어지고 중심은 어두워져요. 이때도 각각의 작은 면은 거울처럼 빛을 반사합니다.</p>
       <p>반면 F₀는 작은 면에 수직으로 빛을 비췄을 때의 반사율이에요. 거칠기만 바꾸면 이 값은 그대로예요. 그렇다고 카메라가 받는 빛의 양이나 물체 전체의 밝기까지 항상 같다는 뜻은 아니에요.</p>
     </div>
     <details class="pbr-detail">
@@ -358,8 +731,339 @@ result = (specular + diffuse)
       </div>
     </details>
   </div>
+  <div class="pbr-notes">
+    <h3>무광인 천에도 반사가 있을까요?</h3>
+    <p>램프를 움직이면서 같은 표면을 세 가지로 나눠 보세요. 오른쪽의 흐린 빛이 가운데의 확산광과 합쳐져 왼쪽의 질감을 만들어요.</p>
+    <div class="pbr-layout weave-bench">
+      <div class="weave-stage">
+        <div class="weave-images">
+          <figure><canvas id="weave-both" role="img" aria-label="두 성분을 더한 표면"></canvas><figcaption>합친 모습</figcaption></figure>
+          <figure><canvas id="weave-diffuse" role="img" aria-label="확산 반사 성분"></canvas><figcaption>확산 반사</figcaption></figure>
+          <figure><canvas id="weave-spec" role="img" aria-label="표면 반사 성분"></canvas><figcaption>표면 반사</figcaption></figure>
+        </div>
+        <div class="pbr-row"><label for="weave-light">램프의 방향</label><output for="weave-light" id="weave-angle"></output></div>
+        <input id="weave-light" type="range" min="-70" max="70" step="1" value="-32">
+      </div>
+      <div class="pbr-controls">
+        <div class="pbr-control">
+          <div class="pbr-row" id="weave-label">비교할 재질</div>
+          <div class="pbr-seg" role="group" aria-labelledby="weave-label">
+            <button type="button" data-weave="cotton" aria-pressed="false">면</button>
+            <button type="button" data-weave="denim" aria-pressed="true">청바지</button>
+            <button type="button" data-weave="paper" aria-pressed="false">골판지</button>
+          </div>
+        </div>
+        <div class="pbr-control">
+          <div class="pbr-row" id="weave-normal">표면의 결 <span lang="en">Normal Map</span></div>
+          <div class="pbr-seg" role="group" aria-labelledby="weave-normal">
+            <button type="button" data-weave-view="on" aria-pressed="true">적용</button>
+            <button type="button" data-weave-view="off" aria-pressed="false">끄기</button>
+            <button type="button" data-weave-view="map" aria-pressed="false">맵 보기</button>
+          </div>
+          <p id="weave-note" class="pbr-small" role="status"></p>
+        </div>
+      </div>
+    </div>
+    <p class="pbr-small">표면을 살짝 휘어 놓고 결을 계산한 예시예요. 세 시료의 정면 반사율은 모두 4%로 고정했어요. 실측 사진이나 실제 섬유의 모든 산란을 재현한 결과는 아니에요. 두 성분은 화면의 밝기를 압축하기 전에 합쳐요.</p>
+    <details class="pbr-detail">
+      <summary>노멀 맵과 거칠기 맵을 어떻게 나눌까요?</summary>
+      <div class="pbr-columns">
+        <div><h4>결을 따라 빛이 움직이면 노멀 맵</h4><p>법선은 표면이 향하는 방향이에요. 노멀 맵은 셰이더가 읽는 방향을 위치마다 바꿔요. 푸른색은 이 예시에서 표면 바깥을 향하는 방향을 나타내고, 빨강과 초록은 두 축으로 얼마나 기울었는지 담아요. 모델의 외곽선은 그대로예요.</p></div>
+        <div><h4>비친 상이 번지면 거칠기 맵</h4><p>한 점 안에 보이지 않을 만큼 작은 면들이 얼마나 제각각인지 나타내요. 손이 자주 닿아 매끈해진 손잡이와 덜 닳은 부분을 비교하세요. 같은 재질이라도 위치마다 반사의 폭이 달라질 수 있어요.</p></div>
+      </div>
+    </details>
+    <details class="pbr-detail">
+      <summary>스펙큘러 맵이 없는데도 반사가 생기는 이유</summary>
+      <p>금속성·거칠기 방식에서는 금속의 반사색을 기본 색상의 RGB에 담고, 일반적인 유전체는 무채색 F₀를 상수나 굴절률에서 얻어요. 이때 별도의 RGB 반사색 맵을 생략할 수 있어요. 반사색과 광택을 직접 입력하는 방식은 채널 구성이 달라요.</p>
+      <p>깊은 홈에 환경이 과하게 비칠 때는 주변광이 얼마나 가려지는지 확인하세요. 엔진에 따라 작은 틈의 차폐를 반사 입력에도 곱하거나 별도의 반사 차폐를 계산해요. 재질 전체의 F₀를 낮추면 홈 밖의 반사까지 어두워져요. 실제 굴절률이 기본값과 다른 재질은 그에 맞춰 조절해요.</p>
+    </details>
+  </div>
   <div class="pbr-bottom">
-    <a href="pbr-study.html#patina">구리의 녹청을 마스크로 만들기 <span aria-hidden="true">↗</span></a>
+    <a href="#fresnel">← 프레넬</a>
+    <a href="#surface" class="pbr-next">페인트와 금속 구분하기 <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<section class="pbr-lesson" data-lesson="surface" aria-labelledby="surface-question" hidden>
+  <div class="pbr-heading">
+    <h2 id="surface-question" tabindex="-1">철에 칠한 페인트도 금속일까요?</h2>
+    <button id="surface-reset" type="button">초기화 <span aria-hidden="true">↺</span></button>
+  </div>
+  <div class="pbr-layout">
+    <div class="pbr-demo">
+      <div class="pbr-stage surface-stage">
+        <div class="pbr-pair">
+          <figure>
+            <canvas id="surface-medal" role="img" width="448" height="448" aria-label="페인트가 일부 벗겨진 철 메달"></canvas>
+            <figcaption id="surface-caption">철 위의 페인트</figcaption>
+          </figure>
+          <figure>
+            <canvas id="surface-mask" role="img" width="448" height="448" aria-label="철이 드러난 곳이 흰색인 금속성 맵"></canvas>
+            <figcaption id="surface-channel">금속성 맵</figcaption>
+          </figure>
+        </div>
+        <div class="pbr-seg pbr-layers" role="group" aria-label="메달의 겉층">
+          <button type="button" data-surface-cover="paint" aria-pressed="true">페인트</button>
+          <button type="button" data-surface-cover="gold" aria-pressed="false">금도금</button>
+          <button type="button" data-surface-cover="clear" aria-pressed="false">투명 코팅</button>
+        </div>
+      </div>
+      <div class="pbr-observe" role="status" aria-atomic="true">
+        <h3 id="surface-result"></h3>
+        <p id="surface-explain"></p>
+      </div>
+    </div>
+    <div class="pbr-controls">
+      <div class="pbr-control">
+        <div class="pbr-row"><label for="surface-wear">벗겨진 면적</label><output id="surface-percent" for="surface-wear"></output></div>
+        <input id="surface-wear" type="range" min="0" max="100" value="22" step="1">
+        <div class="pbr-seg" role="group" aria-label="겉층의 마모 상태">
+          <button type="button" data-surface-wear="0" aria-pressed="false">새것</button>
+          <button type="button" data-surface-wear="22" aria-pressed="true">부분 마모</button>
+          <button type="button" data-surface-wear="100" aria-pressed="false">전부 벗김</button>
+        </div>
+      </div>
+      <div class="pbr-readout">
+        <h3 id="surface-map-name">금속성 <span lang="en">Metallic</span></h3>
+        <div class="surface-key"><span id="surface-black"></span><span id="surface-white"></span></div>
+        <p id="surface-tip"></p>
+      </div>
+    </div>
+  </div>
+    <div class="medal-open">
+      <button type="button" id="open-medal" aria-haspopup="dialog" aria-controls="medal-preview">3D 메달로 확인하기 <span aria-hidden="true">↗</span></button>
+      <p class="pbr-small">지금 고른 재질과 마모 상태를 실제 셰이더에 연결해요. 빛을 옮겨 보면서 각 맵의 역할을 확인하세요.</p>
+    </div>
+    <dialog id="medal-preview" aria-labelledby="medal-title">
+      <div class="dialog-heading">
+        <h2 id="medal-title">조명 아래에서 검수하기</h2>
+        <button type="button" data-close="medal-preview" autofocus>닫기 ×</button>
+      </div>
+      <p id="medal-status" role="status">3D 메달을 준비하고 있어요.</p>
+      <div id="medal-body" hidden>
+        <div id="medal-stage">
+          <canvas tabindex="0" id="medal-canvas" aria-label="행성 메달. 드래그나 방향키로 회전하고 스크롤이나 두 손가락으로 확대해요."></canvas>
+          <button id="medal-home" type="button">시점 초기화 ↺</button>
+        </div>
+        <div class="pbr-row"><label for="medal-lamp">조명 방향</label><output for="medal-lamp" id="medal-angle"></output></div>
+        <input id="medal-lamp" type="range" min="-180" max="180" value="-45" step="1">
+        <div class="pbr-seg" role="group" aria-label="3D 메달에서 비교할 맵">
+          <button type="button" data-medal="full" aria-pressed="true">완성</button>
+          <button type="button" data-medal="normal" aria-pressed="false">노멀 끄기</button>
+          <button type="button" data-medal="roughness" aria-pressed="false">거칠기 고정</button>
+          <button type="button" data-medal="metal" aria-pressed="false">금속성 끄기</button>
+        </div>
+        <p id="medal-result" role="status"></p>
+        <p class="pbr-small">드래그나 방향키로 돌려 보세요. 앞뒤의 원판에는 직접 만든 맵을, 옆면에는 별도 재질을 썼어요. 도드라진 무늬는 노멀 맵으로 표현해서 옆에서 본 윤곽은 평평해요.</p>
+      </div>
+    </dialog>
+  <details class="pbr-detail surface-maps" id="surface-maps">
+    <summary>메달의 텍스처 맵 살펴보기</summary>
+    <div class="surface-texel">
+      <div class="pbr-seg" role="group" aria-label="맵에서 비교할 위치">
+        <button type="button" data-surface-place="planet" aria-pressed="true">행성</button>
+        <button type="button" data-surface-place="rim" aria-pressed="false">테두리</button>
+        <button type="button" data-surface-place="groove" aria-pressed="false">홈</button>
+      </div>
+      <output id="surface-xy"></output>
+    </div>
+    <p class="pbr-small" id="surface-pick-help">맵을 누르거나 맵 위에서 방향키로 점을 옮겨 보세요. 각 맵의 같은 위치를 0~255 값으로 읽어요.</p>
+    <div class="surface-map-grid">
+      <figure>
+        <figcaption>기본 색상<span>sRGB · 알파</span></figcaption>
+        <button type="button" class="surface-pixel" data-surface-probe="color" aria-label="기본 색상 맵에서 위치 선택" aria-describedby="surface-pick-help surface-color-rgb">
+          <canvas id="surface-tex-color" width="448" height="448" aria-hidden="true"></canvas>
+        </button>
+        <output id="surface-color-rgb" data-channels=" R   G   B   A "></output>
+        <button type="button" data-surface-save="color" aria-label="기본 색상과 알파 맵 PNG 저장">PNG 저장 <span aria-hidden="true">↓</span></button>
+      </figure>
+      <figure>
+        <figcaption>노멀<span>OpenGL · +Y</span></figcaption>
+        <button type="button" class="surface-pixel" data-surface-probe="normal" aria-label="노멀 맵에서 위치 선택" aria-describedby="surface-pick-help surface-normal-rgb">
+          <canvas id="surface-tex-normal" width="448" height="448" aria-hidden="true"></canvas>
+        </button>
+        <output id="surface-normal-rgb" data-channels=" R   G   B "></output>
+        <button type="button" data-surface-save="normal" aria-label="노멀 맵 PNG 저장">PNG 저장 <span aria-hidden="true">↓</span></button>
+      </figure>
+      <figure>
+        <figcaption>ORM<span>AO · 거칠기 · 금속성</span></figcaption>
+        <button type="button" class="surface-pixel" data-surface-probe="orm" aria-label="ORM 맵에서 위치 선택" aria-describedby="surface-pick-help surface-orm-rgb">
+          <canvas id="surface-tex-orm" width="448" height="448" aria-hidden="true"></canvas>
+        </button>
+        <output id="surface-orm-rgb" data-channels=" R   G   B "></output>
+        <button type="button" data-surface-save="orm" aria-label="ORM 맵 PNG 저장">PNG 저장 <span aria-hidden="true">↓</span></button>
+      </figure>
+      <figure id="surface-extra" hidden>
+        <figcaption>코팅 마스크<span>R · 코팅 강도</span></figcaption>
+        <button type="button" class="surface-pixel" data-surface-probe="coat" aria-label="코팅 마스크 맵에서 위치 선택" aria-describedby="surface-pick-help surface-coat-rgb">
+          <canvas id="surface-tex-coat" width="448" height="448" aria-hidden="true"></canvas>
+        </button>
+        <output id="surface-coat-rgb" data-channels=" R "></output>
+        <button type="button" data-surface-save="coat" aria-label="코팅 마스크 맵 PNG 저장">PNG 저장 <span aria-hidden="true">↓</span></button>
+      </figure>
+    </div>
+    <p>기본 색상의 RGB만 sRGB로 읽어요. 불투명도(A)와 나머지 맵은 색 보정 없이 데이터로 읽어요. 노멀은 위쪽이 +Y예요. −Y를 쓰는 엔진에서는 녹색 채널을 반전하세요.</p>
+    <p>ORM은 R에 주변광 차폐(AO), G에 거칠기, B에 금속성을 담아요. R이 낮을수록 주변 빛이 덜 닿아요. 구리 위의 투명막은 별도 코팅 맵으로 표현해요.</p>
+    <p class="pbr-small">448 × 448 픽셀의 연습용 맵이에요. 위 그림은 반사를 근사했어요. 거칠기는 그림 속 광택에 맞춰 따로 정했어요.</p>
+  </details>
+  <div class="pbr-notes">
+    <h3>사진 속 어떤 색을 남겨야 할까요?</h3>
+    <p>같은 메달에 여러 색의 에나멜을 입혔어요. 왼쪽에서 촬영 흔적을 지우고 오른쪽에서 빛을 옮겨 보세요.</p>
+    <div class="pbr-layout surface-albedo">
+      <div class="pbr-demo">
+        <div class="pbr-stage surface-stage">
+          <div class="pbr-pair">
+            <figure>
+              <canvas id="surface-base" role="img" width="448" height="448" aria-label="촬영 조명이 섞인 색상 이미지"></canvas>
+              <figcaption>기본 색상</figcaption>
+            </figure>
+            <figure>
+              <canvas id="surface-relit" role="img" width="448" height="448" aria-label="새 빛을 비춘 에나멜 메달"></canvas>
+              <figcaption>새 조명</figcaption>
+            </figure>
+          </div>
+          <div class="pbr-seg pbr-layers" role="group" aria-label="새 조명의 위치">
+            <button type="button" data-surface-light="-1" aria-pressed="false">왼쪽</button>
+            <button type="button" data-surface-light="0" aria-pressed="false">위쪽</button>
+            <button type="button" data-surface-light="1" aria-pressed="true">오른쪽</button>
+          </div>
+        </div>
+        <div class="pbr-observe" role="status" aria-atomic="true">
+          <h3 id="surface-check"></h3>
+          <p id="surface-hint"></p>
+        </div>
+      </div>
+      <div class="pbr-controls">
+        <div class="pbr-row"><h4 id="surface-corrections">촬영 흔적 지우기</h4><output id="surface-count"></output></div>
+        <div class="surface-actions" role="group" aria-labelledby="surface-corrections">
+          <button type="button" data-surface-clean="glare" aria-pressed="false">하이라이트 제거</button>
+          <button type="button" data-surface-clean="ao" aria-pressed="false">홈의 그늘 분리 <span lang="en">AO</span></button>
+          <button type="button" data-surface-clean="tint" aria-pressed="false">조명 색과 밝기 보정</button>
+        </div>
+        <div class="pbr-seg" role="group" aria-label="보정 전후 비교">
+          <button type="button" data-surface-all="0" aria-pressed="true">원본</button>
+          <button type="button" data-surface-all="1" aria-pressed="false">모두 보정</button>
+        </div>
+        <p class="pbr-small">촬영 효과를 따로 계산한 예시예요. 실제 사진에서는 밝기와 색을 직접 보정해야 해요.</p>
+      </div>
+    </div>
+    <div class="pbr-columns">
+      <div><h4>알베도에 남길 것</h4>
+        <p>불투명한 비금속에서 알베도는 물체가 빛을 산란시켜 되돌려 보내는 비율을 색으로 나타낸 값이에요. 안료의 색과 무늬를 남기고, 조명에 따라 움직이는 광택과 그림자는 셰이더에서 계산해요.</p>
+      </div>
+      <div><h4>다른 장면에서 확인할 것</h4>
+        <p>예전 디퓨즈 맵에는 조명 효과까지 그려 넣곤 했어요. 새 빛을 비췄을 때도 밝은 점이 붙어 있거나 홈이 두 번 어두워진다면 기본 색상에 촬영 흔적이 남았는지 확인해 보세요.</p>
+      </div>
+    </div>
+    <details class="pbr-detail" id="surface-capture">
+      <summary>실제 촬영에서 알베도를 얻는 방법</summary>
+      <p>광원과 렌즈에 각각 편광 필터를 달아요. 카메라와 광원의 위치, 광량, 노출을 고정하고 렌즈 필터만 90° 돌려 보세요.</p>
+      <div class="surface-pol">
+        <figure>
+          <canvas id="surface-parallel" role="img" width="448" height="448" aria-label="평행 편광에서 하이라이트와 에나멜의 색이 함께 보이는 메달"></canvas>
+          <figcaption>평행</figcaption>
+        </figure>
+        <figure>
+          <canvas id="surface-cross" role="img" width="448" height="448" aria-label="교차 편광으로 반짝임을 줄인 메달"></canvas>
+          <figcaption>교차</figcaption>
+        </figure>
+        <figure>
+          <canvas id="surface-difference" role="img" width="448" height="448" aria-label="평행과 교차의 차이인 표면 반사"></canvas>
+          <figcaption>차이</figcaption>
+        </figure>
+      </div>
+      <div class="pbr-row surface-gain">
+        <span id="surface-gain-label">차이만 밝게 보기</span>
+        <div class="pbr-seg" role="group" aria-labelledby="surface-gain-label">
+          <button type="button" data-surface-gain="1" aria-pressed="true">1배</button>
+          <button type="button" data-surface-gain="4" aria-pressed="false">4배</button>
+        </div>
+      </div>
+      <p class="pbr-small">표면 반사는 편광을 유지하고, 확산 반사는 편광을 잃어 두 사진에 절반씩 남는다고 가정했어요. 두 사진을 선형 색공간으로 바꾸고 평행 사진에서 교차 사진을 빼면 표면 반사가 남아요. 4배를 누르면 차이의 밝기만 4배로 표시해요.</p>
+      <dl class="brdf-terms">
+        <dt>교차 편광</dt><dd>두 편광축을 직각으로 맞추면 비금속 표면의 반짝임을 줄일 수 있어요. 교차 사진에는 조명에 따른 그늘이 남아 있어요. 실제로는 재질과 촬영 각도에 따라 반사 분리 정도가 달라져요.</dd>
+        <dt>차폐 분리</dt><dd>홈이나 접합부에 주변 빛이 잘 닿지 않는 현상을 주변광 차폐(AO)라고 해요. 여러 방향에서 고르게 비춰 이 그늘을 줄이고, 필요한 차폐 정보는 별도 AO 맵에 저장해 간접광에 적용해요. 틈에 낀 실제 안료나 먼지까지 지우지 않도록 주의하세요.</dd>
+        <dt>색과 노출</dt><dd>같은 빛에서 찍은 회색 카드와 컬러 차트로 화이트 밸런스와 노출을 맞추고 렌즈 때문에 주변부가 어두워진 부분을 보정해요. 밝은 곳이 하얗게 날아갔다면 노출을 낮춰 다시 찍어요.</dd>
+      </dl>
+      <p>금이나 구리의 기본 색상에는 금속의 정면 반사색이 들어가요. 이때는 교차 편광으로 얻은 어두운 사진을 그대로 쓰면 금속 고유의 색을 잃을 수 있어요.</p>
+      <div class="pbr-sources">
+        <a href="https://blog.polyhaven.com/photoscanned-texture-creation-process/" target="_blank" rel="noopener noreferrer">Poly Haven · 텍스처 촬영 ↗</a>
+        <a href="https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Khronos/KHR_materials_clearcoat/README.md" target="_blank" rel="noopener noreferrer">glTF · 투명 코팅 ↗</a>
+      </div>
+    </details>
+    <p class="pbr-small">메달은 높이로 표면의 기울기를 구해 스튜디오 조명을 근사한 그림이에요. 투명 코팅은 표면 반사와 아래층의 빛을 섞고 층 사이의 다중 반사는 생략했어요.</p>
+  </div>
+  <div class="pbr-bottom">
+    <a href="#finish">← 거칠기</a>
+    <a href="pbr-study.html#patina">녹청 맵 만들기 ↗</a>
+    <a href="#review" class="pbr-next">복습 문제 풀기 <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<section class="pbr-lesson" data-lesson="review" aria-labelledby="review-question" hidden>
+  <div class="pbr-heading">
+    <h2 id="review-question" tabindex="-1">재질을 보고 원인을 찾을 수 있나요?</h2>
+    <button type="button" id="review-reset">다시 풀기 <span aria-hidden="true">↺</span></button>
+  </div>
+  <div class="pbr-layout">
+    <div class="review-sheet">
+      <div class="pbr-row"><span id="review-topic"></span><output id="review-count"></output></div>
+      <progress id="review-progress" max="10" value="0" aria-label="풀어 본 문제"></progress>
+      <h3 id="review-prompt" tabindex="-1"></h3>
+      <div id="review-choices" role="group" aria-labelledby="review-prompt"></div>
+      <div id="review-feedback" role="status" aria-atomic="true"></div>
+      <div class="pbr-bottom" id="review-actions" hidden>
+        <a id="review-return" href="#color">실험 다시 보기</a>
+        <button type="button" class="pbr-next" id="review-next">다음 문제 →</button>
+      </div>
+    </div>
+    <aside class="pbr-controls review-index" aria-labelledby="review-nav-title">
+      <h3 id="review-nav-title">풀이 기록</h3>
+      <div id="review-list"></div>
+      <p class="pbr-small" id="review-storage">이 브라우저에 풀이 기록을 저장해요. 실험을 다시 보고 돌아와도 이어서 풀 수 있어요.</p>
+    </aside>
+  </div>
+  <div class="pbr-notes">
+    <h3>완성한 재질을 검수하는 순서</h3>
+    <p>자유 실험에서 같은 모델을 두고 한 번에 한 조건만 바꿔 보세요. 결과가 예상과 다르면 아래 순서로 확인해요.</p>
+    <div class="pbr-columns">
+      <div><h4>빛을 옮기면 얼룩도 움직이나요?</h4>
+        <p>조명 환경을 바꿔 보세요. 반짝임과 그늘은 바뀌고 무늬는 남아야 해요. 흰 점이나 그림자가 제자리에 붙어 있으면 기본 색상 맵에 촬영 당시의 빛이 남았는지 살펴보세요.</p></div>
+      <div><h4>정면과 가장자리에서 무엇이 달라지나요?</h4>
+        <p>금속성은 빛이 닿는 층을 보고 정하세요. 반사의 색이 이상하면 기본 색상과 금속성을, 반사의 폭이 이상하면 거칠기 맵의 방향과 색공간을 확인해요.</p></div>
+    </div>
+    <details class="pbr-detail">
+      <summary>왜 이 과정을 거칠까요? 그림체가 달라져도 쓸 수 있나요?</summary>
+      <div class="pbr-columns">
+        <div><h4>모양과 빛을 구분할 수 있어요</h4><p>하이라이트가 모서리를 따라 움직이면 입체감이 살아나요. 빛의 양을 지키면 표면이 뜻밖에 발광하는 오류도 줄어듭니다. 동화 같은 색과 과장된 비례를 골라도 빛이 맺히는 방식은 일관되게 만들 수 있어요.</p></div>
+        <div><h4>다른 장면에서도 다시 쓸 수 있어요</h4><p>재질과 조명을 분리하면 낮과 밤에 같은 에셋을 쓸 수 있어요. 측정한 굴절률이나 반사율을 출발점으로 삼으면, 작가는 어느 곳이 닳고 얼마나 매끈해졌는지에 집중할 수 있어요.</p></div>
+      </div>
+    </details>
+    <details class="pbr-detail">
+      <summary>수업의 바탕이 된 강의와 참고 자료</summary>
+      <p>Andrew Maximov의 <span lang="en">Physically Based Rendering for Artists</span>를 바탕으로 빛의 분배부터 재질 제작까지 실험으로 재구성했어요. 아래 시간은 원 강의에서 각 주제가 시작되는 지점이에요.</p>
+      <div class="pbr-sources course-timeline">
+        <a href="https://www.youtube.com/watch?v=LNwMJeWFr0U&amp;t=81s" target="_blank" rel="noopener noreferrer">01:21 환경 반사 ↗</a>
+        <a href="https://www.youtube.com/watch?v=LNwMJeWFr0U&amp;t=128s" target="_blank" rel="noopener noreferrer">02:08 빛과 에너지 ↗</a>
+        <a href="https://www.youtube.com/watch?v=LNwMJeWFr0U&amp;t=243s" target="_blank" rel="noopener noreferrer">04:03 감마 ↗</a>
+        <a href="https://www.youtube.com/watch?v=LNwMJeWFr0U&amp;t=363s" target="_blank" rel="noopener noreferrer">06:03 금속과 유전체 ↗</a>
+        <a href="https://www.youtube.com/watch?v=LNwMJeWFr0U&amp;t=521s" target="_blank" rel="noopener noreferrer">08:41 정면 반사율 ↗</a>
+        <a href="https://www.youtube.com/watch?v=LNwMJeWFr0U&amp;t=726s" target="_blank" rel="noopener noreferrer">12:06 편광 ↗</a>
+        <a href="https://www.youtube.com/watch?v=LNwMJeWFr0U&amp;t=851s" target="_blank" rel="noopener noreferrer">14:11 거칠기 ↗</a>
+        <a href="https://www.youtube.com/watch?v=LNwMJeWFr0U&amp;t=1038s" target="_blank" rel="noopener noreferrer">17:18 적층 재질 ↗</a>
+        <a href="https://www.youtube.com/watch?v=LNwMJeWFr0U&amp;t=1083s" target="_blank" rel="noopener noreferrer">18:03 알베도 ↗</a>
+        <a href="https://www.youtube.com/watch?v=LNwMJeWFr0U&amp;t=1217s" target="_blank" rel="noopener noreferrer">20:17 복습 ↗</a>
+      </div>
+      <div class="pbr-sources">
+        <a href="https://pbr-book.org/4ed/Reflection_Models/Specular_Reflection_and_Transmission" target="_blank" rel="noopener noreferrer">PBRT · 반사와 투과 ↗</a>
+        <a href="https://www.w3.org/TR/css-color-4/#color-conversion-code" target="_blank" rel="noopener noreferrer">W3C · sRGB 변환 ↗</a>
+        <a href="https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#materials" target="_blank" rel="noopener noreferrer">glTF · 재질과 맵 규격 ↗</a>
+        <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/physically-based-materials-in-unreal-engine" target="_blank" rel="noopener noreferrer">Unreal Engine · 재질 입력값 ↗</a>
+      </div>
+    </details>
+  </div>
+  <div class="pbr-bottom">
+    <a href="#surface">← 표면 제작</a>
     <a href="#studio" class="pbr-next">자유 실험 열기 <span aria-hidden="true">→</span></a>
   </div>
 </section>
@@ -404,7 +1108,7 @@ result = (specular + diffuse)
 <div class="inspector-footer"><button id="openReference">재질 참고값</button></div></aside></div>
 <div class="under-stage"><p id="pbrStatus" role="status" aria-live="polite">황동 · 스튜디오 조명</p></div>
 <nav class="pbr-study-links" aria-label="재질 원리와 관련 실험">
-<a href="#color">← 반사색 비교</a>
+<a href="#color">← 반사색 비교</a><a href="#review">복습으로 돌아가기</a>
 <a href="pbr-study.html#reflection">두 모델 나란히 보기 ↗</a><a href="pbr-study.html#patina">구리 녹청 만들기 ↗</a></nav>
 </section>
 </main><footer class="portfolio-footer"><span>© 2026 Studio Penumbra · 김소연</span><a href="https://studio-penumbra.com/#lab">Back to Lab ↗</a></footer>
@@ -432,8 +1136,13 @@ result = (specular + diffuse)
 </tbody>
 </table></dialog>
 <dialog id="infoModal" aria-labelledby="materialGuideTitle" aria-describedby="materialGuideIntro">
-<div class="dialog-heading"><h2 id="materialGuideTitle">PBR / BRDF 뜻과 원리</h2><button type="button" data-close="infoModal" aria-label="PBR / BRDF 설명 닫기" autofocus>닫기 ×</button></div>
-<p id="materialGuideIntro" class="guide-intro">재질을 그리는 접근법과, 그 안에서 빛의 반사를 계산하는 함수를 알아보세요.</p>
+<div class="dialog-heading"><h2 id="materialGuideTitle">PBR 학습 안내</h2><button type="button" data-close="infoModal" aria-label="PBR / BRDF 설명 닫기" autofocus>닫기 ×</button></div>
+<p id="materialGuideIntro" class="guide-intro">처음이라면 두 구의 반짝임부터 비교해 보세요. 화면 아래의 화살표를 따라가면 재질을 직접 만들고 복습까지 할 수 있어요.</p>
+<div class="course-start">
+<p><strong>빛을 읽을 때</strong>는 반사색과 빛의 분배로 시작해요. 색공간에서는 화면의 숫자를 빛의 양으로 바꾸고, 프레넬과 거칠기에서는 반사의 색과 폭을 따로 살펴봐요.</p>
+<p><strong>재질을 만들 때</strong>는 표면 제작에서 코팅을 벗기고 사진에서 조명 흔적을 지워 보세요. 복습에서 헷갈린 부분을 확인하고 자유 실험에서 모델과 노멀 맵을 불러올 수 있어요.</p>
+<nav aria-label="수업 바로 가기"><a href="#color">첫 실험</a><a href="#linear">색공간</a><a href="#surface">표면 제작</a><a href="#review">복습 문제</a><a href="#studio">자유 실험</a></nav>
+</div>
 <div class="concept-grid">
 <article class="concept-card" aria-labelledby="pbrConceptTitle">
 <h3 id="pbrConceptTitle">PBR</h3>

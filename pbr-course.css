@@ -1,0 +1,170 @@
+/* Let every lesson stay visible when the viewport narrows. */
+#pbr-main .pbr-path { gap:clamp(14px,2.4vw,40px); }
+.pbr-path .lab-heading, .pbr-path .pbr-help { flex:none; }
+.pbr-path .pbr-nav { gap:clamp(8px,1.45vw,25px); }
+.pbr-path .pbr-nav a { white-space:nowrap; }
+.pbr-lesson { scroll-margin-top:var(--lk-sticky,72px); }
+.pbr-lesson [hidden] { display:none!important; }
+.pbr-lesson .pbr-bottom .pbr-next { display:inline-flex; align-items:center; justify-content:center; min-height:44px; }
+.pbr-lesson .pbr-bottom .pbr-next:hover { background:white; color:#111; }
+.pbr-lesson .pbr-bottom a[data-resume] { text-decoration:underline; text-underline-offset:4px; }
+.pbr-lesson :is(h3,h4) { line-height:1.55; }
+.pbr-lesson .pbr-control .pbr-small { margin-top:8px; }
+.course-start { margin-top:16px; line-height:1.8; color:#dddfe4; }
+.course-start strong { color:#fff; font-weight:500; }
+.course-start nav { display:flex; flex-wrap:wrap; gap:0 22px; margin-top:8px; }
+.course-start a { display:inline-flex; align-items:center; min-height:44px; color:white; text-underline-offset:5px; }
+.pbr-path .pbr-help { white-space:nowrap; }
+.pbr-lesson .gloss-pair { margin-top:18px; }
+.pbr-lesson .gloss-pair output { color:white; }
+.pbr-lesson .gloss-track { display:flex; gap:10px; align-items:center; margin-top:10px; }
+.gloss-track i { height:12px; border-radius:3px; background:linear-gradient(90deg,black,white); flex:1; }
+.gloss-track span { font-size:13px; color:var(--pbr-copy); }
+.weave-bench { margin-top:18px; }
+.weave-stage { background:#1b1c20; border-radius:10px; padding:var(--pbr-in); }
+.weave-images { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(6px,1.2vw,22px); margin-bottom:18px; }
+.weave-images figure { margin:0; text-align:center; }
+.weave-images canvas { display:block; width:100%; height:auto; border-radius:8px; aspect-ratio:1; }
+.weave-images figcaption { margin-top:9px; font-size:14px; }
+.weave-bench+.pbr-small { margin-bottom:16px; }
+.f0-picker { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:var(--pbr-gap); margin-top:20px; }
+.f0-chips { display:grid; align-content:center; gap:18px; }
+.f0-chips h4 { margin-bottom:6px; }
+.f0-chips div div { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; }
+.f0-chips button { padding:9px 3px; display:flex; flex-direction:column; align-items:center; gap:7px; color:#dadee6; background:#1e2024; border:1px solid transparent; border-radius:8px; font-size:13px; word-break:keep-all; }
+.f0-chips button::before { content:""; width:30px; height:30px; border-radius:50%; background:var(--chip); box-shadow:0 0 0 1px #ffffff26; }
+.f0-chips button[aria-pressed=true] { background:#2b2e34; color:white; border-color:#e9ecf1; }
+.f0-chips button:hover { background:#303237; }
+.f0-sample { display:grid; grid-template-columns:33% minmax(0,1fr); align-items:center; gap:18px; border-radius:10px; padding:var(--pbr-in); background:linear-gradient(115deg,#33363c,#1b1d20 65%); }
+.f0-sample canvas { display:block; width:100%; height:auto; filter:drop-shadow(0 14px 9px #0006); }
+.f0-sample p { font-size:14px; }
+.f0-sample h4 { margin-bottom:8px; }
+#f0-use { text-align:left; margin-top:4px; color:#fff; text-decoration:underline; text-underline-offset:5px; }
+.f0-view { margin-top:24px; max-width:460px; background:#202227; }
+.pbr-columns.f0-tables { gap:0 var(--pbr-gap); margin:10px 0; }
+.f0-tables .pbr-values { margin-block:8px; }
+.f0-tables caption { text-align:left; font:500 16px/1.7 var(--f-ko); color:white; margin-bottom:6px; }
+.f0-tables thead th:first-child { text-align:left; font-family:var(--f-ko); }
+.f0-tables .pbr-values tbody th { padding-block:9px; line-height:1.4; }
+.f0-tables .pbr-values tbody td { width:20%; }
+.f0-chosen { background:#25282d; }
+#f0-caption { margin-bottom:18px; }
+.review-sheet { padding:clamp(18px,3vw,42px); border-radius:10px; background:var(--pbr-card); }
+.review-sheet .pbr-row span { font-size:15px; color:#e3e5eb; }
+.review-sheet progress { width:100%; display:block; appearance:none; background:#41434a; height:3px; border:0; margin:14px 0 22px; }
+.review-sheet progress::-webkit-progress-bar { background:#41434a; }
+.review-sheet progress::-webkit-progress-value { background:#e4e6eb; }
+.review-sheet progress::-moz-progress-bar { background:#e4e6eb; }
+#review-prompt { font-size:clamp(17px,1.5vw,21px); text-wrap:pretty; outline:0; }
+#review-choices { margin-top:20px; display:grid; gap:10px; }
+#review-choices button,#review-list button { display:flex; justify-content:space-between; align-items:center; gap:12px; text-align:left; line-height:1.6; }
+#review-choices button { min-height:52px; color:#ebecf2; border:1px solid #55575f; padding:12px 16px; border-radius:8px; font-size:15px; }
+#review-choices button:not([aria-disabled]):hover { background:#33353c; border-color:#b2b5bd; }
+#review-choices button[aria-disabled] { cursor:default; color:#bfc2ca; }
+#review-choices button span,#review-list button span { flex:none; font-size:13px; }
+#review-choices [data-outcome=correct] { border-color:#8cceae; color:#a7e8ca; background:#19302a; }
+#review-choices [data-outcome=missed] { border-color:#dc947d; color:#ffc6b3; background:#382523; }
+#review-feedback:not(:empty) { margin-top:20px; font-size:15px; line-height:1.85; color:#e4e5ea; }
+#review-actions { margin-top:20px; }
+#review-list { margin:12px 0; }
+#review-list button { width:100%; border-bottom:1px solid var(--pbr-edge); }
+#review-list button[aria-current] { color:white; font-weight:500; }
+#review-list button[aria-current]::before { content:""; border-radius:50%; background:currentColor; width:6px; height:6px; }
+#review-list button[aria-current] span { margin-left:auto; }
+#review-list button span { color:var(--pbr-dim); font-weight:400; }
+.course-timeline { gap:0 22px; }
+@media(max-width:1120px) {
+  .pbr-path .pbr-nav { gap:8px; flex:1; justify-content:space-between; }
+  .pbr-path .pbr-nav a { font-size:14px; }
+  .pbr-path .pbr-help { width:44px; font-size:0; gap:0; }
+  .pbr-help span { font-size:14px; }
+  .f0-picker { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+}
+@media(max-width:910px) {
+  #pbr-main .pbr-path { gap:10px; }
+  .pbr-path .pbr-nav { gap:4px; }
+  .f0-picker { grid-template-columns:minmax(0,1fr); }
+  .f0-sample { grid-template-columns:min(30%,154px) minmax(0,1fr); }
+}
+@media(max-width:820px) {
+  .pbr-path .pbr-nav a { font-size:13px; }
+  .f0-tables .pbr-values tbody td { width:21%; }
+  #review-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 20px; }
+  .review-index { margin-top:4px; }
+}
+@media(max-width:660px) {
+  #pbr-main .pbr-path { gap:2px; margin:4px auto 0; border-bottom:1px solid var(--pbr-edge); }
+  .pbr-path .pbr-nav { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); min-width:0; gap:0; }
+  .pbr-path .pbr-nav a { padding:0 2px; font-size:14px; }
+  .f0-chips button { padding-inline:2px; font-size:12px; }
+  .weave-stage { padding:14px 10px 8px; }
+  .weave-images figcaption { font-size:13px; }
+  .pbr-lesson #review-choices button { font-size:14px; padding:10px 12px; }
+  .pbr-lesson #review-feedback { font-size:14px; }
+  #review-list { gap:0 12px; }
+  #review-list button { gap:6px; font-size:13px; }
+  #review-list button span { font-size:12px; }
+  .f0-sample { gap:12px; padding:14px; }
+  .f0-sample h4 { font-size:15px; }
+}
+@media(max-width:375px) {
+  .pbr-path .pbr-nav a { font-size:13px; }
+  .f0-chips div div { gap:3px; }
+  #review-list { grid-template-columns:1fr; }
+}
+.pbr-values thead tr th:not(:first-child),.pbr-values tbody tr td { text-align:right; }
+.pbr-lesson .pbr-bottom { scroll-margin-top:var(--lk-sticky,72px); }
+.medal-open { display:flex; align-items:center; gap:18px; margin-top:22px; }
+.medal-open p.pbr-small { margin:0; }
+#open-medal { display:flex; gap:10px; flex:none; align-items:center; padding:8px 16px; border-radius:8px; font-weight:500; color:#141519; background:#eeeff2; }
+#open-medal:hover { color:black; background:white; }
+body[data-lab] #medal-preview { width:min(770px,calc(100vw - 24px)); max-height:93vh; max-height:93dvh; overscroll-behavior:contain; }
+#medal-preview .dialog-heading { margin-bottom:14px; padding-bottom:12px; }
+#medal-preview .dialog-heading button,#medal-home { background:#32343a; color:white; border-radius:8px; padding-inline:12px; min-height:44px; }
+#medal-home { position:absolute; top:6px; right:6px; background:#17181db0; font-size:13px; }
+#medal-stage { position:relative; width:100%; height:clamp(205px,43svh,460px); border-radius:10px; margin-bottom:14px; background:radial-gradient(ellipse 66% 69% at 46% 43%,#484b54,#202126 84%,#16171b); }
+#medal-canvas { display:block; width:100%; height:100%; cursor:grab; }
+#medal-canvas:active { cursor:grabbing; }
+#medal-result { font-size:14px; margin-top:12px; }
+html:has(#medal-preview[open]) { overflow:hidden; }
+@media(max-width:610px) {
+  .medal-open { display:grid; gap:10px; }
+  #open-medal { justify-content:center; }
+  body[data-lab] #medal-preview { padding:14px; }
+  #medal-preview h2 { font-size:17px; }
+  #medal-stage { height:min(39svh,82vw); }
+  #medal-preview .pbr-seg { display:grid; grid-template-columns:1fr 1fr; }
+  #medal-preview .dialog-heading { gap:4px; }
+  #medal-home { font-size:12px; padding-inline:8px; }
+}
+
+.angle-example { align-items:stretch; margin-top:16px; }
+#angle-panel .spectrum-plot { height:clamp(140px,19svh,212px); }
+#angle-panel .angle-scale { display:flex; justify-content:space-between; color:var(--pbr-copy); font:12px/1.5 var(--f-mono); margin:8px 0 0 44px; }
+#angle-metal-line { stroke:var(--spectrum); stroke-width:3; }
+#angle-insulator-line { stroke:#92d9ff; stroke-dasharray:6 4; }
+#angle-insulator-dot { background:#92d9ff; }
+#angle-marker { stroke:white; stroke-width:1; }
+.angle-example .pbr-seg { margin-top:14px; }
+@media(max-width:540px) {
+  #angle-panel .angle-scale { margin-left:36px; }
+  #angle-panel .spectrum-plot { height:130px; }
+}
+
+/* Supplement the site’s shared subset only for Korean syllables used in this course. */
+@font-face {
+  font-family:'IBM Plex Sans KR';
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+  src:url("assets/fonts/pbr-kr-400.woff2?v=d33fff4ac12f") format("woff2");
+  unicode-range:U+AC14,U+AC77,U+B054,U+B355,U+B46C,U+B4EF,U+B550,U+B9E8,U+B9F7,U+BA5C,U+BC11,U+BD24,U+C37C,U+CB49,U+CF24,U+CF2C,U+D295,U+D5F7;
+}
+@font-face {
+  font-family:'IBM Plex Sans KR';
+  font-style:normal;
+  font-weight:500;
+  font-display:swap;
+  src:url("assets/fonts/pbr-kr-500.woff2?v=a343c4fe3487") format("woff2");
+  unicode-range:U+AC14,U+AC77,U+B054,U+B355,U+B46C,U+B4EF,U+B550,U+B9E8,U+B9F7,U+BA5C,U+BC11,U+BD24,U+C37C,U+CB49,U+CF24,U+CF2C,U+D295,U+D5F7;
+}

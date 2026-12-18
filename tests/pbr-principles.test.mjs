@@ -112,12 +112,16 @@ test('studio pixels match shader readouts, including isolated black diffuse meta
   }
 });
 
-test('all four lessons have one navigation target and only free mode requires Three.js', () => {
+test('the learning path has one navigation target per lesson and preserves existing bookmarks', () => {
   const html = readFileSync(new URL('../brdf-viewer.html',import.meta.url),'utf8');
   const links = html.match(/<nav class="pbr-nav"[^>]*>([\s\S]*?)<\/nav>/)[1];
   const lessons = [...html.matchAll(/data-lesson="(\w+)"/g)].map(m=>m[1]);
-  assert.deepEqual(lessons,['color','fresnel','finish','studio']);
+  assert.deepEqual(lessons,['color','energy','linear','fresnel','finish','surface','review','studio']);
   assert.deepEqual([...links.matchAll(/href="#(\w+)"/g)].map(m=>m[1]),lessons);
+  const steps = html.split(/<section [^>]*data-lesson="/).slice(1);
+  for (const [i, step] of steps.slice(0,-1).entries()) {
+    assert.ok(step.includes('href="#' + lessons[i+1] + '" class="pbr-next"'), lessons[i]);
+  }
   assert.equal(new Set([...html.matchAll(/ id="([^"]+)"/g)].map(m=>m[1])).size,html.match(/ id="/g).length);
   assert.match(html,/pbr-principles\.mjs/);
   assert.doesNotMatch(html,/<script[^>]+src="pbr-viewer\.mjs/);
