@@ -31,9 +31,20 @@ test('Lab cards link directly to the experiment shown in the preview', () => {
     ['Composition Lab', 'https://pixel-pow.com/composition'],
     ['Light Lab', 'lighting-lab.html?scene=window-lamp#room-panel'],
     ['Focus Lab', 'focus-lab.html#compare'],
-    ['Shader Lab', 'shader-lab.html#mask'],
+    ['Shader Lab', 'shader-lab.html#start'],
     ['Game Feel Lab', 'impact-lab.html#guide'],
   ]) assert.equal(destinations.get(name), new URL(path, base).href, name);
+});
+
+test('the Shader Lab card introduces the same planet as the first experiment in both languages', () => {
+  const card = grid.split('id="shader-lab"')[1].split('</article>')[0];
+  const image = card.match(/<img[^>]+>/)?.[0];
+  assert.match(attribute(image, 'src'), /^assets\/work\/portfolio\/shader-planet\.webp\?v=[a-f0-9]{12}$/);
+  assert.match(card, /노드.*GLSL/);
+  assert.doesNotMatch(card, /노이즈|경계값|#mask/);
+  for (const text of [attribute(image, 'alt'), ...Array.from(card.matchAll(/<(?:p|figcaption)\b[^>]*>([^<]+)</g), m => m[1])]) {
+    assert.ok(text && english[text], text);
+  }
 });
 
 test('the list and previews share one labeled set of Labs in reading order', () => {

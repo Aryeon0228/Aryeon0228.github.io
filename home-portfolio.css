@@ -114,8 +114,8 @@ html:has(.work-viewer[open]) { overflow:hidden; }
 .lab-index:focus { outline:none; }
 .lab-index:focus-visible { outline:2px solid var(--w); outline-offset:5px; }
 .lab-list .lab-question { display:none; }
-/* Color is the variable being compared, even before a pointer enters the card. */
-#lab .work-card .lab-material-preview img { filter:none; }
+/* Preserve the planet’s warm city lights and the two reflection colors at rest. */
+#lab .work-card :is(.lab-planet-preview,.lab-material-preview) img { filter:none; }
 #lab .work-card-face,#lab .work-card:not([data-tactile-card]),.lab-script-variant { border-radius:10px; }
 #lab .lab-list:not(.is-list) .content-actions .lab-launch { flex-basis:max-content; min-width:max-content; }
 #lab .lab-list:not(.is-list) .content-actions { row-gap:0; }
