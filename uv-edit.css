@@ -1,0 +1,71 @@
+/* Six-panel UV practice. Keep the controls usable even beside another pane. */
+#uve-canvas {display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-3px}
+#uve-canvas:not([data-tool=move]) {cursor:ew-resize}
+#uve-canvas:active {cursor:grabbing}
+.uve {
+  container-type:inline-size;
+  color:var(--copy);font:400 14px/1.65 var(--f-ko,sans-serif);word-break:keep-all;
+  width:100%;min-width:0;margin:12px 0 0;
+}
+.uve * {box-sizing:border-box}
+.uve [hidden] {display:none!important}
+.uve :is(button,select,summary) {
+  min-height:44px;border:none;border-radius:8px;cursor:pointer;
+  color:var(--w);background-color:var(--raised);font:500 14px/1.45 var(--f-ko,sans-serif);
+}
+.uve button {min-width:44px;padding:8px 12px;text-align:center}
+.uve select {padding:6px 33px 6px 12px;background-position:right 10px center}
+#uv-study .uve :is(button,select):disabled {opacity:.43;cursor:default}
+.uve :is(button,select):not(:disabled):hover {background-color:var(--line)}
+.uve .uve-strip button[aria-pressed=true] {background:var(--w);color:var(--on)}
+.uve :is(button,select,summary):focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+.uve :where(.uve-bar,.uve-info,.uve-row,.uve-status,.uve-target,.uve-set label,.uve-strip,.uve-history,.uve-buttons) {display:flex;align-items:center;gap:6px}
+.uve :where(.uve-bar,.uve-status,.uve-row,.uve-info) {flex-wrap:wrap}
+.uve .uve-bar {gap:12px}
+.uve .uve-strip {background:var(--surface);padding:4px;border-radius:10px;gap:3px;min-width:0}
+.uve .uve-strip button {background:none;color:var(--copy);padding-inline:12px;flex:1;min-width:58px;white-space:nowrap}
+.uve .uve-history {margin-left:auto;gap:8px}
+.uve .uve-history button {color:var(--copy);font-weight:400;background:none;padding-inline:8px}
+.uve .uve-history button:last-child {background:var(--raised);color:var(--w);padding-inline:16px}
+.uve .uve-status {justify-content:space-between;margin:12px 0 8px}
+.uve .uve-info {gap:8px 20px;color:var(--support);font-variant-numeric:tabular-nums}
+.uve .uve-info strong {font:500 14px/1.6 var(--f-mono,monospace);color:var(--w);margin-left:4px}
+.uve p {margin:0}
+#uve-status {min-height:1.65em;color:var(--accent);font-variant-numeric:tabular-nums}
+#uve-warning {color:#ffcc93}
+html[data-theme=day] #uve-warning {color:#824200}
+.uve .uve-work {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:15px 0 8px}
+.uve .uve-set {background:var(--surface);border-radius:10px;padding:12px 18px 18px}
+.uve .uve-set strong {color:var(--w);font-size:15px;font-weight:500}
+.uve .uve-row {min-height:44px;margin-bottom:10px;justify-content:space-between;color:var(--support)}
+.uve .uve-buttons {align-items:stretch;gap:6px}
+.uve .uve-buttons+.uve-buttons {margin-top:6px}
+.uve .uve-buttons button {flex:1;padding:6px 8px}
+.uve [data-uve-when=move] button {font-size:18px}
+.uve .uve-buttons [data-uve-action=snap] {flex-grow:1.5}
+#uve-pack-note {margin-top:12px;color:var(--support)}
+.uve .uve-help {border-bottom:1px solid var(--line)}
+.uve .uve-help summary {display:flex;justify-content:space-between;align-items:center;background:none;list-style:none}
+.uve .uve-help summary:before {content:none}
+.uve .uve-help summary::-webkit-details-marker {display:none}
+.uve .uve-help summary:after {content:"＋";font-size:15px}
+.uve .uve-help[open] summary:after {content:"−"}
+.uve .uve-help p {padding:0 0 12px;max-width:76ch}
+@container (max-width:740px) {
+  .uve .uve-bar {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .uve .uve-strip button {padding-inline:4px;min-width:44px}
+  .uve .uve-history {grid-column:1/-1;margin:0;justify-content:flex-start}
+  .uve .uve-history button:last-child {margin-left:auto}
+  .uve .uve-work {grid-template-columns:minmax(0,1fr);gap:10px}
+  .uve .uve-status {margin-top:6px}
+  .uve .uve-info {gap:4px 12px}
+}
+@container (max-width:445px) {
+  .uve .uve-bar {grid-template-columns:1fr}
+  .uve .uve-set {padding:10px 12px 12px}
+  .uve .uve-buttons button {padding-inline:4px}
+  .uve .uve-info {gap:2px 10px}
+  .uve .uve-history {gap:4px}
+  .uve .uve-history button {padding-inline:5px}
+  .uve .uve-history button:last-child {padding-inline:12px}
+}

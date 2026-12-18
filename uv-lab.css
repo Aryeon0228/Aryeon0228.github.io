@@ -312,3 +312,5 @@ body[data-lab="uv"] .button-group > button:focus-visible { outline-offset: -3px;
   .meter i { transition: none; }
   .inspection-workbench button, #analysis-results button { transition: none; }
 }
+.inspector-back{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:var(--k8)}
+.inspector-back:hover{text-decoration:underline}

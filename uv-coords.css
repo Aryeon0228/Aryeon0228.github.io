@@ -1,0 +1,14 @@
+#uv-study .uco-sample{display:flex;flex-wrap:wrap;align-items:center;gap:10px;color:var(--copy);margin-top:14px}
+#uv-study .uco-sample i{display:block;width:30px;height:30px;border:1px solid var(--line);border-radius:8px}
+#uv-study .uco-sample output{font:500 14px var(--f-mono);color:var(--w)}
+#uv-study .uco-weights{display:grid;gap:8px;font:500 13px var(--f-mono);color:var(--copy)}
+#uv-study .uco-weights div{display:grid;align-items:center;grid-template-columns:1em max-content minmax(24px,1fr) 6ch;gap:8px}
+#uv-study .uco-weights div i{background:var(--line);border-radius:6px;overflow:hidden;height:10px}
+#uv-study .uco-weights div b{height:100%;display:block}
+#uv-study .uco-weights output{color:var(--w);text-align:right}
+#uv-study [data-mix]{font:400 13px/1.5 var(--f-mono)}
+#uv-study .uc-settings:has(.uco-weights) .uc-btn{min-width:44px}
+@media(max-width:400px){
+  #uv-study .uco-weights div{font-size:12px;gap:4px}
+  #uv-study .uc-settings:has(.uco-weights) .uc-btn{min-width:40px;padding:0 8px}
+}

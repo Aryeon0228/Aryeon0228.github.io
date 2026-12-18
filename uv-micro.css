@@ -1,0 +1,75 @@
+.um-demo {
+  container-type:inline-size;
+  --um-text:var(--w,#eff1f5);
+  --um-copy:var(--copy,#b9bdc5);
+  --um-panel:var(--surface,#1c1f24);
+  --um-line:var(--line,#383c42);
+  --um-base:var(--bg,#101112);
+  --um-berry:#ff98af;
+  --um-mint:#75dfc2;
+  --um-empty:#272f3f;
+  color:var(--um-text);
+  font:400 14px/1.55 var(--f-ko);
+  font-variant-numeric:tabular-nums;
+}
+.um-demo .um-view,.um-demo .um-picture,.um-demo .um-settings,.um-demo .um-control,.um-demo .um-weights,.um-demo .um-sliders {display:grid;min-width:0}
+.um-demo .um-view {grid-template-columns:minmax(0,1fr) minmax(295px,30%);gap:clamp(16px,2.2cqw,30px);align-items:start}
+.um-demo .um-picture {grid-template-columns:1fr 1fr;gap:5px clamp(10px,1.5cqw,22px);min-width:0}
+.um-demo .um-picture>* {min-width:0}
+.um-demo .um-row,.um-demo .um-control>span,.um-demo .um-tools,.um-demo .um-shares {display:flex;align-items:center;justify-content:space-between;gap:4px}
+.um-demo .um-row>span {color:var(--um-copy);font-family:var(--f-mono)}
+.um-demo .um-picture .um-row {margin-bottom:9px;flex-wrap:wrap}
+.um-demo canvas {width:100%;height:auto;display:block;touch-action:none;cursor:crosshair;aspect-ratio:1;border-radius:10px}
+.um-demo .um-tools {grid-column:1/-1;line-height:1.55;color:var(--um-copy);gap:14px}
+.um-demo button {background:none;font-size:14px;border:0;color:var(--um-text);min-height:44px;min-width:44px;padding:0;border-radius:8px;cursor:pointer}
+.um-demo .um-tools button {white-space:nowrap}
+.um-demo .um-tools button:hover {text-decoration:underline;text-underline-offset:4px}
+.um-demo .um-settings {border-radius:10px;align-content:start;gap:8px;background:var(--um-panel);padding:clamp(14px,1.7cqw,24px)}
+.um-demo .um-control {cursor:pointer}
+.um-demo .um-control input {height:44px;margin:0;width:100%;min-width:0;padding:0;accent-color:var(--um-text);cursor:pointer}
+.um-demo .um-sliders {gap:8px}
+.um-demo .um-control output {color:var(--um-copy)}
+.um-demo .um-choices {display:flex;gap:4px;padding:4px;border-radius:10px;background:var(--um-base)}
+.um-demo .um-choices button {flex:1;color:var(--um-copy)}
+.um-demo .um-choices button:hover {color:var(--um-text)}
+.um-demo .um-choices button[aria-pressed=true] {color:var(--um-base);background:var(--um-text);font-weight:500}
+.um-demo .um-result {border-top:1px solid var(--um-line);padding-top:10px}
+.um-demo .um-result .um-row {margin-bottom:7px}
+.um-demo .um-result .um-row>span,.um-demo .um-weights>span {display:flex;align-items:center;gap:8px}
+.um-demo .um-result [data-value=colour] {color:var(--um-text)}
+.um-demo .um-weights {grid-template-columns:1fr 1fr;gap:4px 16px;font-family:var(--f-mono)}
+.um-demo .um-weights>span {padding:4px 7px;background:var(--um-base);border-radius:5px}
+.um-demo .um-weights>span:only-child {grid-column:1/-1}
+.um-demo .um-result [data-value=colour] i,.um-demo .um-weights i {width:18px;height:18px;border-radius:4px;border:1px solid var(--um-line)}
+.um-demo .um-bar {display:flex;height:9px;margin:14px 0 7px;overflow:hidden;border-radius:3px;outline:1px solid var(--um-line)}
+.um-demo .um-bar i:nth-child(1) {background:var(--um-berry)}
+.um-demo .um-bar i:nth-child(2) {background:var(--um-mint)}
+.um-demo .um-bar i:nth-child(3) {background:var(--um-empty)}
+.um-demo .um-shares>span {display:grid;gap:2px;color:var(--um-copy)}
+.um-demo .um-shares output {color:var(--um-text)}
+.um-demo .um-shares>span:nth-child(2) {text-align:center}
+.um-demo .um-shares>span:nth-child(3) {text-align:right}
+.um-demo p[data-tip] {margin:4px 0 0;color:var(--um-copy);line-height:1.65;font-size:14px}
+.um-demo :is(button,input,canvas):focus-visible {outline:2px solid var(--um-text);outline-offset:2px}
+@container (max-width:895px) {
+  .um-demo .um-view {grid-template-columns:1fr;gap:8px}
+  .um-demo .um-sliders {grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .um-demo .um-settings {gap:5px}
+}
+@container (max-width:475px) {
+  .um-demo .um-picture .um-row {display:grid;gap:0;margin-bottom:6px}
+  .um-demo .um-sliders {gap:12px}
+  .um-demo .um-tools {gap:9px}
+  .um-demo .um-shares>span {gap:0}
+}
+@container (max-width:318px) {
+  .um-demo .um-control>span {flex-wrap:wrap}
+  .um-demo .um-control input {align-self:end}
+  .um-demo .um-sliders .um-control>span {display:grid}
+}
+.um-demo .um-tools button {flex:none}
+.um-demo .um-tools span {min-width:0}
+.um-demo .um-result [data-value=colour] i {width:48px;height:23px}
+.um-demo .um-control output {color:var(--accent);font-weight:500}
+.um-demo .um-control input::-webkit-slider-thumb {background:var(--um-text)}
+.um-demo .um-control input::-webkit-slider-runnable-track {background:radial-gradient(circle,var(--support) 1.5px,transparent 1.7px) left center / 10px 100% repeat-x}

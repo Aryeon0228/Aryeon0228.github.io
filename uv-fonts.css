@@ -1,0 +1,16 @@
+@font-face {
+  font-family:'IBM Plex Sans KR';
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+  src:url("assets/fonts/uv-kr-400.woff2?v=e58ad5f92f67") format("woff2");
+  unicode-range:U+AC14,U+AC16,U+B367,U+B480,U+B4EF,U+B538,U+B790,U+BA39,U+BAB0,U+BB3B,U+BB58,U+BC11,U+BD81,U+C37C,U+C8E0,U+CB49,U+D034,U+D131,U+D329,U+D3C8;
+}
+@font-face {
+  font-family:'IBM Plex Sans KR';
+  font-style:normal;
+  font-weight:500;
+  font-display:swap;
+  src:url("assets/fonts/uv-kr-500.woff2?v=896a91f277b5") format("woff2");
+  unicode-range:U+AC14,U+AC16,U+B367,U+B480,U+B4EF,U+B538,U+B790,U+BA39,U+BAB0,U+BB3B,U+BB58,U+BC11,U+BD81,U+C37C,U+C8E0,U+CB49,U+D034,U+D131,U+D329,U+D3C8;
+}

@@ -1,0 +1,36 @@
+.ua-demo {container-type:inline-size;font:400 14px/1.6 var(--f-ko);color:var(--w)}
+.ua-demo .ua-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.6cqw,20px)}
+.ua-demo canvas {width:100%;height:auto;display:block;aspect-ratio:9/7;border-radius:10px}
+.ua-demo canvas[data-ua-map=true] {cursor:pointer;touch-action:manipulation}
+.ua-demo .ua-name {display:block;min-height:40px;padding:8px 1px;font-weight:500}
+.ua-demo .ua-options {display:flex;flex-wrap:wrap;align-items:center;gap:14px clamp(18px,3.8cqw,66px)}
+.ua-demo .ua-group>span {display:block;margin-bottom:6px;color:var(--copy)}
+.ua-demo .ua-group>div {display:flex;gap:5px;flex-wrap:wrap}
+.ua-demo .ua-options .uc-slider {flex:1;min-width:min(100%,230px)}
+.ua-demo .ua-options .uc-slider input {display:block}
+.ua-demo .ua-size {display:none}
+.ua-demo .ua-feedback {margin-top:16px}
+.ua-demo .ua-data,.ua-demo .ua-axes {display:flex;align-items:center;flex-wrap:wrap;gap:6px clamp(15px,3.2cqw,56px);color:var(--support)}
+.ua-demo .ua-data output {margin-left:6px;color:var(--w)}
+.ua-demo .ua-note {margin-top:8px;color:var(--copy)}
+.ua-demo .ua-axes {margin-bottom:14px;gap:6px 20px}
+.ua-demo .ua-axes span {display:inline-flex;align-items:center;gap:7px}
+.ua-demo .ua-axes span::before {content:"";display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid var(--line);background:#fff8de}
+.ua-demo .ua-axes span:nth-child(1)::before {background:#ff8f97}
+.ua-demo .ua-axes span:nth-child(2)::before {background:#76efd8}
+.ua-demo .ua-axes span:nth-child(3)::before {background:#9bbaff}
+@container (max-width:660px){
+  .ua-demo .ua-size {display:block;margin-bottom:8px}
+  .ua-demo .ua-size .ua-group>span {display:none}
+  #uv-study .ua-demo .ua-group button {padding:6px 8px;flex:auto;min-width:44px}
+  #uv-study .ua-demo .ua-size .ua-group button {background:transparent;color:var(--support);padding:4px 1px}
+  #uv-study .ua-demo .ua-size .ua-group button[aria-pressed=true] {color:var(--w);background:var(--surface)}
+  .ua-demo .ua-pair:not([data-size="1"]){grid-template-columns:1fr}
+  .ua-demo .ua-pair[data-size="2"] .ua-pane:first-child,
+  .ua-demo .ua-pair[data-size="0"] .ua-pane:last-child {display:none}
+  .ua-demo .ua-group {width:100%}
+  .ua-demo .ua-data span {display:grid}
+  .ua-demo .ua-data output {margin:1px 0 0}
+  .ua-demo .ua-data {gap:6px 10px;justify-content:space-between}
+  .ua-demo .ua-axes {display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+}
