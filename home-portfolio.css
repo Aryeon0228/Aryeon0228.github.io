@@ -135,19 +135,20 @@ html:has(.work-viewer[open]) { overflow:hidden; }
 .lab-list:not(.is-list) .lab-group + .lab-group { margin-top:26px; }
 .lab-list:not(.is-list) .lab-topic { display:flex; align-items:center; gap:16px; margin-bottom:12px; }
 .lab-list:not(.is-list) .lab-topic::after { content:""; height:1px; background:var(--ln); flex:1; }
+/* Only previews use the three-card layout. All topics share the same list columns. */
 @media(min-width:641px) {
-  #lab .lab-group--trio .work-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #lab .lab-list:not(.is-list) .lab-group--trio .work-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
   #lab .lab-list:not(.is-list) .lab-group--trio :where(.work-card:not([data-tactile-card]),.work-card-face) {
     display:flex; flex-direction:column;
   }
-  .lab-group--trio .lab-mini-preview { order:2; align-self:stretch; margin-block:auto 8px; }
-  #lab .lab-group--trio .work-description { order:1; margin:0 0 6px; }
-  #lab .lab-group--trio .content-actions { order:3; margin-top:0; }
-  .lab-group--trio .lab-palette-preview > img { max-height:140px; object-fit:cover; object-position:center 36%; }
+  .lab-list:not(.is-list) .lab-group--trio .lab-mini-preview { order:2; align-self:stretch; margin-block:auto 8px; }
+  #lab .lab-list:not(.is-list) .lab-group--trio .work-description { order:1; margin:0 0 6px; }
+  #lab .lab-list:not(.is-list) .lab-group--trio .content-actions { order:3; margin-top:0; }
+  .lab-list:not(.is-list) .lab-group--trio .lab-palette-preview > img { max-height:140px; object-fit:cover; object-position:center 36%; }
 }
 @media(min-width:641px) and (max-width:960px) {
-  #lab .lab-group--trio :is(.work-card:not([data-tactile-card]),.work-card-face) { padding:16px; }
-  #lab .lab-group--trio .work-grid { gap:12px; }
+  #lab .lab-list:not(.is-list) .lab-group--trio :where(.work-card:not([data-tactile-card]),.work-card-face) { padding:16px; }
+  #lab .lab-list:not(.is-list) .lab-group--trio .work-grid { gap:12px; }
 }
 /* The two links in Color and Prompt can wrap. Align primary actions within a row. */
 @supports (grid-template-rows:subgrid) {

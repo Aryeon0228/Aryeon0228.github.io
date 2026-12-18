@@ -51,6 +51,16 @@ test('the list and previews share one labeled set of Labs in reading order', () 
   assert.equal(new Set(cards.map(card => card.url.href)).size, cards.length);
 });
 
+test('the three-column Lab preview cannot change the spacing of list rows', () => {
+  const css = readFileSync(new URL('../home-portfolio.css', import.meta.url), 'utf8');
+  const rules = css.matchAll(/([^{}]*\.lab-group--trio\b[^{}]*)\{([^{}]*)\}/g);
+  for (const [, selector, declarations] of rules) {
+    if (/\b(?:padding|gap|margin)(?:-[\w-]+)?\s*:/.test(declarations)) {
+      assert.match(selector, /\.lab-list:not\(\.is-list\)/, selector.trim());
+    }
+  }
+});
+
 test('the renamed Prompt Lab still uses its established address', () => {
   const feature = html.split('id="prompt-lab"')[1].split('</article>')[0];
   assert.match(feature, />Prompt Lab<\/h3>/);
