@@ -32,6 +32,7 @@ test('Lab cards link directly to the experiment shown in the preview', () => {
     ['Light Lab', 'lighting-lab.html?scene=window-lamp#room-panel'],
     ['Focus Lab', 'focus-lab.html#compare'],
     ['Shader Lab', 'shader-lab.html#start'],
+    ['UV Lab', 'uv-lab.html#start'],
     ['Game Feel Lab', 'impact-lab.html#guide'],
   ]) assert.equal(destinations.get(name), new URL(path, base).href, name);
 });
@@ -43,6 +44,20 @@ test('the Shader Lab card introduces the same planet as the first experiment in 
   assert.match(card, /노드.*GLSL/);
   assert.doesNotMatch(card, /노이즈|경계값|#mask/);
   for (const text of [attribute(image, 'alt'), ...Array.from(card.matchAll(/<(?:p|figcaption)\b[^>]*>([^<]+)</g), m => m[1])]) {
+    assert.ok(text && english[text], text);
+  }
+});
+
+test('UV Lab shows the suitcase and matching layout in the same order as the first lesson', () => {
+  const card = grid.split('id="uv-lab"')[1].split('</article>')[0];
+  const images = card.match(/<img[^>]+>/g);
+  assert.deepEqual(images.map(tag => attribute(tag, 'src').split('?')[0]), [
+    'assets/work/portfolio/uv-mocha.webp', 'assets/work/portfolio/uv-atlas.webp'
+  ]);
+  assert.match(card, /모카의 우주 여행 가방/);
+  assert.match(card, /미니 UV 에디터/);
+  const words = Array.from(card.matchAll(/<(?:p|span|figcaption)\b[^>]*>([^<]+)</g), m => m[1]);
+  for (const text of [...words, ...images.map(tag => attribute(tag, 'alt'))]) {
     assert.ok(text && english[text], text);
   }
 });
