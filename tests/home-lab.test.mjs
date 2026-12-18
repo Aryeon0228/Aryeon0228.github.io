@@ -15,7 +15,7 @@ const cards = Array.from(grid.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)
 });
 
 test('each Lab launch names the visible action and its destination in both languages', () => {
-  assert.equal(cards.length, 12);
+  assert.equal(cards.length, 11);
   assert.equal(new Set(cards.map(card => card.action)).size, cards.length);
   for (const { title, action, label } of cards) {
     assert.ok(label?.includes(action) && label.includes(title), title);
@@ -28,13 +28,27 @@ test('Lab cards link directly to the experiment shown in the preview', () => {
   const destinations = new Map(cards.map(({title, url}) => [title, url.href]));
   for (const [name, path] of [
     ['PBR Lab', 'brdf-viewer.html'],
-    ['Interactive 3D Web', 'crossing/'],
     ['Composition Lab', 'https://pixel-pow.com/composition'],
     ['Light Lab', 'lighting-lab.html?scene=window-lamp#room-panel'],
     ['Focus Lab', 'focus-lab.html#compare'],
     ['Shader Lab', 'shader-lab.html#mask'],
     ['Game Feel Lab', 'impact-lab.html#guide'],
   ]) assert.equal(destinations.get(name), new URL(path, base).href, name);
+});
+
+test('the list and previews share one labeled set of Labs in reading order', () => {
+  const groups = [...grid.matchAll(/role="group" aria-labelledby="(lab-topic-[\w-]+)">\s*<p class="lab-topic" id="([^"]+)">([^<]+)<\/p>\s*<div class="work-grid">([\s\S]*?)<\/article>\s*<\/div>\s*<\/div>/g)];
+  assert.deepEqual(groups.map(([, label, id, topic, content]) => {
+    assert.equal(label, id);
+    assert.ok(english[topic], topic);
+    return [topic, ...Array.from(content.matchAll(/class="lab-card-title"[^>]*>([^<]+)/g), m => m[1])];
+  }), [
+    ['색과 빛', 'Color Lab', 'Light Lab', 'Focus Lab'],
+    ['재질과 셰이더', 'Shader Lab', 'PBR Lab', 'UV Lab', 'Interior Lab'],
+    ['인터랙션', 'UI/UX Lab', 'Game Feel Lab'],
+    ['장면 구성', 'Prompt Lab', 'Composition Lab'],
+  ]);
+  assert.equal(new Set(cards.map(card => card.url.href)).size, cards.length);
 });
 
 test('the renamed Prompt Lab still uses its established address', () => {
@@ -49,6 +63,10 @@ test('Composition is an ordinary final lab and only the game and train are featu
   const selected = html.split('class="selected-grid"')[1].split('</article>\n</div>')[0];
   assert.deepEqual([...selected.matchAll(/class="feature feature-(\w+)"/g)].map(m => m[1]), ['game', 'train']);
   assert.doesNotMatch(selected, /Composition Lab|구도랩/);
+  assert.match(selected, /id="interactive-web"/);
+  assert.match(selected, /href="crossing\/"/);
+  assert.match(selected, /href="crossing\/#album"/);
+  assert.doesNotMatch(grid, /interactive-web|Interactive 3D Web|crossing\/|기차/);
   assert.equal(cards.at(-1).title, 'Composition Lab');
   assert.equal(html.match(/id="composition-lab"/g).length, 1);
   assert.match(grid, /id="composition-lab" class="work-card work-card--mini-preview"/);

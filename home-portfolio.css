@@ -120,7 +120,59 @@ html:has(.work-viewer[open]) { overflow:hidden; }
 #lab .lab-list:not(.is-list) .content-actions .lab-launch { flex-basis:max-content; min-width:max-content; }
 #lab .lab-list:not(.is-list) .content-actions { row-gap:0; }
 #lab .prompt-card .lab-feature-role { font-size:13px; color:var(--g2); }
-#lab .lab-list.is-list { grid-template-columns:1fr; gap:0; border-block:1px solid var(--ln2); }
+/* Topics share a single index. Only the rules between topics run edge to edge. */
+.lab-topic { margin:0; color:var(--copy); font:500 14px/1.5 var(--f-ko); word-break:keep-all; }
+.lab-list.is-list { border-block:1px solid var(--ln2); }
+.lab-list.is-list .lab-group + .lab-group { border-top:1px solid var(--ln2); }
+#lab .is-list .work-grid { display:block; min-width:0; }
+@media(min-width:851px) {
+  .is-list .lab-group { display:grid; grid-template-columns:clamp(146px,17%,204px) minmax(0,1fr); }
+  .is-list .lab-topic { padding:22px 16px 0 0; }
+}
+@media(max-width:850px) {
+  .is-list .lab-topic { padding:16px 0 0; font-size:13px; color:var(--g2); }
+}
+.lab-list:not(.is-list) .lab-group + .lab-group { margin-top:26px; }
+.lab-list:not(.is-list) .lab-topic { display:flex; align-items:center; gap:16px; margin-bottom:12px; }
+.lab-list:not(.is-list) .lab-topic::after { content:""; height:1px; background:var(--ln); flex:1; }
+@media(min-width:641px) {
+  #lab .lab-group--trio .work-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #lab .lab-list:not(.is-list) .lab-group--trio :where(.work-card:not([data-tactile-card]),.work-card-face) {
+    display:flex; flex-direction:column;
+  }
+  .lab-group--trio .lab-mini-preview { order:2; align-self:stretch; margin-block:auto 8px; }
+  #lab .lab-group--trio .work-description { order:1; margin:0 0 6px; }
+  #lab .lab-group--trio .content-actions { order:3; margin-top:0; }
+  .lab-group--trio .lab-palette-preview > img { max-height:140px; object-fit:cover; object-position:center 36%; }
+}
+@media(min-width:641px) and (max-width:960px) {
+  #lab .lab-group--trio :is(.work-card:not([data-tactile-card]),.work-card-face) { padding:16px; }
+  #lab .lab-group--trio .work-grid { gap:12px; }
+}
+/* The two links in Color and Prompt can wrap. Align primary actions within a row. */
+@supports (grid-template-rows:subgrid) {
+  @media(min-width:641px) {
+    #lab .lab-list:not(.is-list) .work-card[data-tactile-card] {
+      display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:subgrid; grid-row:span 4; row-gap:0;
+    }
+    #lab .lab-list:not(.is-list) .work-card-face {
+      display:grid; grid-row:1/-1; grid-template-rows:subgrid; row-gap:10px; height:auto;
+    }
+    #lab .lab-list:not(.is-list) .work-card-face .work-description { grid-row:2/4; }
+    #lab .lab-list:not(.is-list) .work-card-face .lab-mini-preview { grid-row:1/4; }
+    #lab .lab-list:not(.is-list) .work-card-face .content-actions {
+      grid-area:4/1/5/-1; align-content:flex-start; margin-top:0;
+    }
+    #lab .lab-list:not(.is-list) .lab-group--trio .work-card-face { grid-template-columns:minmax(0,1fr); }
+    #lab .lab-list:not(.is-list) .lab-group--trio .work-description { grid-row:2; }
+    #lab .lab-list:not(.is-list) .lab-group--trio .lab-mini-preview { grid-area:3/1; align-self:end; margin:0 0 8px; }
+    @media(max-width:1079px) {
+      #lab .lab-list:not(.is-list) .work-card .work-card-face { grid-template-columns:minmax(0,1fr); }
+      #lab .lab-list:not(.is-list) .work-card--mini-preview .work-description { grid-row:2; margin-bottom:6px; }
+      #lab .lab-list:not(.is-list) .work-card-face .lab-mini-preview { grid-area:3/1; align-self:end; margin:0 0 8px; }
+    }
+  }
+}
 #lab .is-list .work-card { border:0; padding:0; border-radius:0; background:none; }
 #lab .is-list .work-card + .work-card { border-top:1px solid var(--ln); }
 #lab .is-list .work-card-face,#lab .is-list .work-card:not([data-tactile-card]) {
@@ -203,7 +255,7 @@ html[data-theme="day"] .career-date { color:var(--copy); }
 .teaching-actions a { font-size:13px; gap:6px; }
 .course-detail[open] { width:100%; max-width:700px; margin-bottom:12px; }
 .course-detail[open] .career-term:first-of-type { margin-top:10px; }
-.legacy-anchor,#composition-lab,#lab-toolbar,#lab-tools,#lab-experiments,#lab-experiments>.work-card,
+.legacy-anchor,#interactive-web,#lab-toolbar,#lab-tools,#lab-experiments .work-card,
 #career .career-entry,#teaching-offer,#awards .detail-row[id],#lab-showcases { scroll-margin-top:20px; }
 /* Keep the switch for the bookmarked view within reach. */
 #lab-experiments,#teaching,#teaching-work,#company-work,#career-teaching-title { scroll-margin-top:92px; }

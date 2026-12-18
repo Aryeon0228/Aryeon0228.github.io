@@ -10,7 +10,8 @@ const links = [];
 let pendingFrame = 0;
 
 // Compact list rows keep their links and pointer shortcuts, without tilting.
-for (const card of document.querySelectorAll('#lab-experiments .work-card')) {
+const labIndex = document.getElementById('lab-experiments');
+for (const card of labIndex.querySelectorAll('.work-card')) {
   const face = document.createElement('div');
   face.className = 'work-card-face';
   face.append(...card.childNodes);
@@ -21,7 +22,7 @@ for (const card of document.querySelectorAll('#lab-experiments .work-card')) {
   cards.push(state);
 
   const track = (event) => {
-    if (card.parentElement.classList.contains('is-list') || !canTrack() || event.pointerType !== 'mouse' || (!effects.tilt && !effects.light)) return;
+    if (labIndex.classList.contains('is-list') || !canTrack() || event.pointerType !== 'mouse' || (!effects.tilt && !effects.light)) return;
     state.pointer = { x: event.clientX, y: event.clientY };
     card.dataset.tactileActive = '';
     schedule();
@@ -31,7 +32,7 @@ for (const card of document.querySelectorAll('#lab-experiments .work-card')) {
   card.addEventListener('pointerleave', () => resetCard(state));
   card.addEventListener('pointercancel', () => resetCard(state));
   card.addEventListener('pointerdown', (event) => {
-    if (!card.parentElement.classList.contains('is-list') && canTrack() && effects.tilt && event.pointerType === 'mouse' && event.button === 0 &&
+    if (!labIndex.classList.contains('is-list') && canTrack() && effects.tilt && event.pointerType === 'mouse' && event.button === 0 &&
         (card.hasAttribute('data-lab-card') || event.target.closest('a'))) {
       card.dataset.tactilePressed = '';
     }
