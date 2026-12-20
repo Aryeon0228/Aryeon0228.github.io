@@ -27,21 +27,16 @@ html:has(.work-viewer[open]) { overflow:hidden; }
 .content-heading h2 { display:flex; align-items:center; gap:12px; font:400 clamp(26px,2.55vw,36px)/1.38 var(--f-ko); letter-spacing:-.035em; }
 .star-heading .section-heading-star { position:relative; top:auto; left:auto; width:13px; height:13px; color:var(--w); }
 .viewer-links { display:flex; flex-wrap:wrap; gap:4px 24px; }
-.portfolio-section .section-jump,.feature .feature-more,.viewer-links a,.viewer-case,.teaching-actions a,.hero-cta a {
+.portfolio-section .section-jump,.feature .feature-more,.viewer-links a,.viewer-case,.teaching-actions a {
   display:inline-flex; align-items:center; gap:9px; min-height:44px;
   font:400 14px/1.45 var(--f-ko); color:var(--support); text-decoration:none;
 }
-:is(.section-jump,.feature-more,.viewer-links a,.viewer-case,.teaching-actions a,.hero-cta a:not(.primary-action)):hover {
+:is(.section-jump,.feature-more,.viewer-links a,.viewer-case,.teaching-actions a):hover {
   color:var(--w); text-decoration:underline; text-underline-offset:5px;
 }
-.hero-cta a.primary-action {
-  display:inline-flex; align-items:center; gap:14px; min-height:46px; padding:0 18px;
-  color:var(--k0); background:var(--w); border-radius:9px; font:500 15px/1.45 var(--f-ko);
-}
-.primary-action:active { transform:translateY(1px); }
-.primary-action:hover .portfolio-icon,.section-jump[href^="#"]:hover .portfolio-icon { transform:translateY(2px); }
+.section-jump[href^="#"]:hover .portfolio-icon { transform:translateY(2px); }
 
-/* Name and links occupy only the lit copy area. All the empty space remains draggable. */
+/* Name and introduction occupy only the lit copy area. All the empty space remains draggable. */
 .hero-inner { padding-block:56px 18px; }
 .hero-mark { gap:8px; margin-bottom:24px; }
 .hero-mark .lbl { font:400 clamp(13px,1.08vw,15px)/1.5 var(--f-lat); color:var(--support); letter-spacing:.025em; }
@@ -49,8 +44,6 @@ html:has(.work-viewer[open]) { overflow:hidden; }
 .hero-name .ko { margin-left:5px; letter-spacing:.08em; }
 .hero-role { z-index:4; margin-top:24px; max-width:100%; }
 .hero-intro { font:400 clamp(16px,1.42vw,19px)/1.6 var(--f-ko); color:var(--w); letter-spacing:-.02em; }
-.hero-cta { display:flex; align-items:center; flex-wrap:wrap; gap:0 26px; margin-top:24px; }
-.hero-cta a { gap:12px; font-size:15px; }
 .console { flex-wrap:nowrap; gap:8px; padding-bottom:22px; }
 .console .rack { border-radius:10px; }
 .hero-playback>button:first-child { border-radius:9px 0 0 9px; }
@@ -338,7 +331,7 @@ html[data-theme="day"] .career-date { color:var(--copy); }
   .site-header .nav-shortcuts { gap:9px; }
   .hero-inner { padding-top:40px; }
   .hero-mark { margin-bottom:18px; }
-  .hero-role,.hero-cta { margin-top:18px; }
+  .hero-role { margin-top:18px; }
   .hero-intro { font-size:15px; }
   .about-intro { grid-template-columns:1fr; }
   .about-intro .contact-links { margin:0; }
@@ -403,9 +396,6 @@ html[data-theme="day"] .career-date { color:var(--copy); }
   .site-header .wordmark>span:last-child { display:block; }
   .site-header .menu-toggle { gap:9px; padding-inline-start:7px; }
   .site-links>a { padding-block:13px; }
-  .hero-cta { gap:2px 18px; }
-  .hero-cta a,.hero-cta a.primary-action { font-size:14px; gap:8px; }
-  .hero-cta a.primary-action { min-height:44px; padding-inline:16px; }
 }
 @media(max-width:600px) {
   .hero { min-height:clamp(650px,100svh - var(--nav-height),840px); }
@@ -427,7 +417,6 @@ html[data-theme="day"] .career-date { color:var(--copy); }
 }
 @media(max-width:359px) {
   .site-header .wordmark>span:last-child { display:none; }
-  .hero-cta { gap:2px 14px; }
   .hero-intro { font-size:13.8px; }
   .job-image { aspect-ratio:1.22; }
   .game-entry { grid-template-columns:62px 1fr 17px; gap:5px 11px; }
@@ -445,9 +434,8 @@ html[data-theme="day"] .career-date { color:var(--copy); }
   .hero-mark .lbl { font-size:12px; }
   .hero-name { font-size:clamp(40px,13svh,60px); }
   .hero-name .ko { font-size:16px; }
-  .hero-role,.hero-cta { margin-top:12px; }
-  .hero-intro,.hero-cta a,.hero-cta a.primary-action { font-size:14px; }
-  .hero-cta a.primary-action { min-height:44px; }
+  .hero-role { margin-top:12px; }
+  .hero-intro { font-size:14px; }
   .console { padding-bottom:10px; }
   .hero-veil,html[data-theme="day"] .hero-veil { background:linear-gradient(90deg,var(--k0),transparent 62%); }
   .hero-fb::before { top:46%; left:71%; width:28vw; }

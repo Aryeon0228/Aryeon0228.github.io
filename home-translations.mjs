@@ -15,8 +15,6 @@ export const english = {
   "학력": "Education",
   "수상": "Awards",
   "소개 · 연락": "About & contact",
-  "대표작 보기": "View work",
-  "랩 둘러보기": "Explore labs",
   "장면 정보": "Scene info",
   "경력 바로 보기": "View experience",
   "색 블록 위에 꽃과 나무가 자란 Colorzzle의 스테이지 완료 화면": "Colorzzle’s stage clear screen with trees and flowers growing on colored blocks",
