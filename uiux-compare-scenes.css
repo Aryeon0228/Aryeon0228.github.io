@@ -1,0 +1,135 @@
+.uxs-scene {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font: 400 18px/1.4 var(--f-ko);
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.uxs-scene [data-diff] { position: relative; }
+.uxs-scene svg { display: block; flex: none; }
+.uxs-month, .uxs-chat-top, .uxs-chat-name, .uxs-prices, .uxs-total, .uxs-ticket-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Weather */
+.uxs-weather {
+  background: linear-gradient(153deg, #8ed3ff, #c6eaff 55%, #ffeac8);
+  color: #143c66;
+  padding: 26px 30px;
+}
+.uxs-harbor { position: absolute; inset: 0; width: 100%; height: 100%; }
+.uxs-location {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 20px;
+  font-weight: 600;
+}
+.uxs-temperature {
+  display: block;
+  width: max-content;
+  font: 500 78px/1 var(--f-lat);
+  margin: 10px 0 8px;
+}
+.uxs-weather.uxs-alt .uxs-temperature { color: #eefaff; }
+.uxs-forecast { position: relative; font-size: 16px; font-weight: 500; }
+
+/* Railway ticket */
+.uxs-train { background: #fff9ec; color: #1e334c; }
+.uxs-panorama {
+  display: block;
+  height: 110px;
+  background: #846d69 url('assets/work/crossing-preview.webp?v=cfbf53251be4') center 52% / cover;
+}
+.uxs-panorama > span {
+  position: absolute;
+  top: 16px;
+  left: 22px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 15px;
+  padding: 5px 10px;
+  background: #192937df;
+  color: #fff9ec;
+  border-radius: 6px;
+}
+.uxs-route {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 26px 13px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed #c2b5a2;
+  font-size: 22px;
+  font-weight: 600;
+}
+.uxs-route > span { margin-left: auto; color: #595248; font-size: 15px; font-weight: 500; }
+.uxs-ticket-info { margin: 0 26px; color: #62584c; font-size: 15px; }
+.uxs-ticket-info > span:last-child { text-align: right; }
+.uxs-ticket-info [data-diff] {
+  display: block;
+  width: max-content;
+  height: 44px;
+  font: 500 22px/44px var(--f-mono);
+  color: #1e334c;
+}
+.uxs-ticket-info > span:last-child [data-diff] { margin-left: auto; }
+.uxs-train:not(.uxs-alt) .uxs-ticket-info > span:first-child [data-diff],
+.uxs-train.uxs-alt .uxs-ticket-info > span:last-child [data-diff] { font-size: 34px; }
+
+/* Reservation */
+.uxs-calendar { padding: 23px 25px; background: #252040; color: #efedff; }
+.uxs-month { margin: 0 13px; font-size: 21px; font-weight: 600; }
+.uxs-month svg { color: #c1b2f6; }
+.uxs-days {
+  margin-top: 13px;
+  height: 184px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  place-items: center;
+  font: 500 18px/1 var(--f-mono);
+}
+.uxs-weekday { color: #c4bfdf; font: 500 15px/1 var(--f-ko); }
+.uxs-days > span:nth-child(7n) { color: #ffabb6; }
+.uxs-days [data-diff] {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #bffbe4;
+  color: #252040;
+}
+.uxs-calendar.uxs-alt [data-diff] { background: transparent; color: #bffbe4; }
+
+/* Messages */
+.uxs-chat { padding: 14px 25px; background: #fff; color: #1c2437; }
+.uxs-chat-top { margin-bottom: 3px; font-size: 23px; font-weight: 600; }
+.uxs-chat-row { display: flex; gap: 14px; align-items: center; height: 70px; }
+.uxs-chat-row > span { flex: 1; }
+.uxs-chat-name { font-weight: 600; }
+.uxs-chat-name > span { color: #647187; font: 400 15px/1 var(--f-mono); }
+.uxs-message { display: block; margin-top: 3px; width: max-content; font-size: 16px; color: #516079; }
+.uxs-chat.uxs-alt .uxs-message[data-diff] { left: 12px; }
+
+/* Receipt */
+.uxs-price { padding: 24px 28px; background: #103c40; color: #ecfdf8; }
+.uxs-price-top { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 600; }
+.uxs-price-top svg { color: #96efe0; }
+.uxs-prices { margin: 19px 0; }
+.uxs-prices > span { display: grid; gap: 10px; line-height: 28px; }
+.uxs-prices > span:first-child { color: #c3ddd9; }
+.uxs-prices [data-diff] { width: 120px; text-align: right; font-family: var(--f-mono), var(--f-ko); }
+.uxs-price.uxs-alt .uxs-prices [data-diff] { text-align: left; }
+.uxs-total { border-top: 1px solid #52807c; padding-top: 16px; font-weight: 600; }
+.uxs-total > span { color: #96efe0; font: 500 22px/1.4 var(--f-mono), var(--f-ko); }

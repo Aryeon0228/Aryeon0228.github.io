@@ -259,3 +259,100 @@ body[data-lab="uiux"] :is(input, select):focus-visible { outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   body[data-lab="uiux"] *, body[data-lab="uiux"] *::before, body[data-lab="uiux"] *::after { transition: none !important; scroll-behavior: auto; }
 }
+
+/* The same palette follows the experiments into the full-screen sheet. */
+body[data-lab="uiux"] {
+  --ux-mint: #78e3c6;
+  --ux-peach: #ffad81;
+  --ux-violet: #b5a5ff;
+  --ux-error: #ff9fa8;
+  --ux-on-mint: #0a241f;
+  --ux-mint-hover: #a0f0db;
+}
+
+.experiment-nav .nav-group a[aria-current="page"],
+.context-switch button[aria-pressed="true"],
+.experiment-controls .lab-button:is(.primary, [aria-pressed="true"]):enabled,
+.uiux-review-controls .review-switch button[aria-pressed="true"],
+.uiux-behavior-stage .bh-recall [data-check]:enabled,
+.uiux-behavior-stage .lab-button.bh-fitts-start:enabled,
+.review-device-body > .review-button:first-of-type,
+#save-note:enabled {
+  background-color: var(--ux-mint);
+  color: var(--ux-on-mint);
+  font-weight: 500;
+}
+.experiment-nav .nav-group a[aria-current="page"]:hover,
+.context-switch button[aria-pressed="true"]:hover,
+.experiment-controls .lab-button:is(.primary, [aria-pressed="true"]):enabled:hover,
+.uiux-review-controls .review-switch button[aria-pressed="true"]:hover,
+.uiux-behavior-stage .bh-recall [data-check]:enabled:hover,
+.uiux-behavior-stage .lab-button.bh-fitts-start:enabled:hover,
+.review-device-body > .review-button:first-of-type:hover:enabled,
+#save-note:enabled:hover {
+  background-color: var(--ux-mint-hover);
+  color: var(--ux-on-mint);
+}
+.experiment-nav .mobile-picker select { color: var(--ux-mint); }
+.experiment-controls .control-value { color: var(--ux-peach); }
+.experiment-controls input[type="range"]::-webkit-slider-thumb { background: var(--ux-peach); }
+.experiment-controls input[type="range"]::-moz-range-thumb { background: var(--ux-peach); }
+.experiment-controls .pc-check input { accent-color: var(--ux-mint); }
+.experiment-controls select:disabled { opacity: .58; cursor: default; }
+.frame-actions [data-feedback="copied"] { color: var(--ux-mint); }
+
+/* Keep the dot samples on dark surfaces in all three states. */
+.pc-color-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+.pc-color-choices button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 68px;
+  padding: 8px 2px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: #090c0d;
+  color: var(--k8);
+  font: 400 14px/1.4 var(--f-ko);
+}
+.pc-color-choices svg { display: block; width: 54px; max-width: 100%; height: 20px; }
+.pc-color-choices button:hover { background: #242829; color: var(--k10); }
+.pc-color-choices button[aria-pressed="true"] {
+  border-color: var(--ux-mint);
+  background: #102621;
+  color: var(--ux-mint);
+  font-weight: 500;
+}
+body[data-lab="uiux"] .pc-color-choices button:focus-visible { outline-offset: 1px; }
+
+/* The action background and its contrasting ink are set by the slider. */
+.pc-booking[data-accent="title"] .pc-booking-title,
+.pc-booking[data-accent="time"] .pc-booking-details > div:first-child strong {
+  color: var(--ux-mint);
+}
+
+/* No answer-specific cues in the timed choices, menus or memory digits. */
+.uiux-behavior-stage :is([data-progress], [data-geometry]),
+.uiux-review-stage .review-task .mini-label,
+.uiux-review-controls .review-question .mini-label { color: var(--ux-violet); }
+.uiux-behavior-stage .bh-results .mini-label { color: var(--ux-mint); }
+.uiux-behavior-stage .bh-fitts-field.is-running .bh-fitts-target {
+  background: var(--ux-peach);
+  color: var(--k0);
+}
+.uiux-behavior-stage .bh-fitts-field :is(.bh-fitts-start, .bh-fitts-target) { transition: none; }
+
+/* Both review variants use the same visual language. */
+.review-camera { background: #302c47; color: var(--ux-violet); }
+.review-breadcrumb [aria-current="step"] { color: var(--ux-mint); font-weight: 600; }
+.review-progress::after { background: var(--ux-mint); }
+.review-feedback.error, .review-item [data-action="remove"] { color: var(--ux-error); }
+.review-help summary { color: var(--ux-mint); }

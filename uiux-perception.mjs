@@ -1,8 +1,14 @@
 import {captureControls, restoreControls} from './uiux-session.mjs?v=3ba308e9f6f1';
-// Color remains a stimulus only where the experiment compares color grouping.
-// Screen approximations of Mocha Mousse and Cloud Dancer.
-const COLORS = { ink: '#ececec', muted: '#a6a6a6', stimulus: '#d9d9d9', mocha: '#a47864', cloud: '#f0eee9', ground: '#000000' };
-const colorDescription = '모카 무스(갈색)와 클라우드 댄서(부드러운 흰색)';
+// Keep non-color cues uniform. Only the selected grouping signal changes.
+const COLORS = {
+  ink: '#ececec', guide: 'var(--ux-peach)', ground: '#000000', stimulus: 'var(--ux-mint)',
+  peach: 'var(--ux-peach)', violet: 'var(--ux-violet)',
+};
+const PAIRS = {
+  vivid: [COLORS.stimulus, COLORS.peach, '민트', '살구'],
+  dusk: [COLORS.violet, COLORS.stimulus, '보라', '민트'],
+  mocha: ['#a47864', '#f0eee9', '모카 무스', '클라우드 댄서'],
+};
 const source = (title, path) => ({ title, url: `https://www.nngroup.com/${path}` });
 const SOURCES = {
   proximity: source('NN/g · Proximity Principle in Visual Design', 'articles/gestalt-proximity/'),
@@ -47,11 +53,49 @@ const mountedState = (controls, extra = () => ({}), cleanup = emptyCleanup) => (
   getState: () => ({ controls: captureControls(controls), ...extra() }),
 });
 
+// Three columns of pairs, or two rows of pairs. Interleaving keeps the same
+// color counts and coordinates while separating the members of each pair.
+const dotColors = [COLORS.stimulus, COLORS.peach, COLORS.violet];
+export function proximityColor(mode, position, rows) {
+  if (mode === 'grouped') return dotColors[Math.floor(position / 2)];
+  if (mode === 'interleaved') return dotColors[position % (rows ? 2 : 3)];
+  return dotColors[0];
+}
+
+const proximityModes = [
+  ['single', '한 색', '색은 그대로 두고 점 사이의 간격만 바꿔 보세요.'],
+  ['grouped', '묶음별', '같은 색끼리 붙여 놓았어요. 간격을 같게 해도 묶음이 보이나요?'],
+  ['interleaved', '엇갈리게', '가까운 두 점의 색이 달라요. 간격과 색 중 어느 쪽을 먼저 따라가나요?'],
+];
+
 function mountProximity({ stage, controls, signal, state }) {
-  const scene = canvas(stage, 'proximity', '같은 크기와 색의 점 24개. 점 사이 간격을 바꾸는 근접성 실험.');
-  controls.innerHTML = actions([['proximity-even', '같은 간격'], ['proximity-group', '간격 벌리기']]) + range('proximity-gap', '묶음 사이 간격', 0, 100, 85, '%') + select('proximity-axis', '간격을 벌릴 방향', [['columns', '가로 · 세 묶음'], ['rows', '세로 · 두 묶음']]) + '<p class="control-note">점의 크기, 색, 개수는 그대로입니다.</p>';
-  // Tighter view box keeps the original centers and radii, even at the widest spacing.
+  const scene = canvas(stage, 'proximity', '같은 크기의 점 24개. 간격과 색이 묶음에 미치는 영향.');
+  controls.innerHTML = actions([['proximity-even', '같은 간격'], ['proximity-group', '간격 벌리기']])
+    + range('proximity-gap', '묶음 사이 간격', 0, 100, 85, '%')
+    + select('proximity-axis', '간격을 벌릴 방향', [['columns', '가로 · 세 묶음'], ['rows', '세로 · 두 묶음']])
+    + `<div class="control-group">
+        <span class="control-label" id="pc-dot-label">점의 색</span>
+        <div class="pc-color-choices" role="group" aria-labelledby="pc-dot-label">
+          ${proximityModes.map(([key, label]) => `<button type="button" data-dot-mode="${key}"><svg viewBox="0 0 54 20" aria-hidden="true"></svg>${label}</button>`).join('')}
+        </div>
+      </div><p class="control-note" data-color-note></p>`;
+  const modes = [...controls.querySelectorAll('[data-dot-mode]')];
+  let mode = proximityModes.some(([key]) => key === state?.mode) ? state.mode : 'single';
   scene.art.ownerSVGElement.setAttribute('viewBox', '100 35 560 330');
+  function updateModes() {
+    const rows = value(controls, 'proximity-axis').value === 'rows';
+    for (const button of modes) {
+      const key = button.dataset.dotMode;
+      button.setAttribute('aria-pressed', String(key === mode));
+      button.querySelector('svg').innerHTML = Array.from({length: 12}, (_, i) => {
+        const col = i % (rows ? 3 : 6), row = Math.floor(i / (rows ? 3 : 6));
+        const x = rows ? 21 + col * 6 : 5 + col * 8 + Math.floor(col / 2) * 2;
+        const y = rows ? 2 + row * 5 + Math.floor(row / 2) : 6 + row * 8;
+        return `<circle cx="${x}" cy="${y}" r="${rows ? 2 : 3}" fill="${proximityColor(key, rows ? row : col, rows)}"/>`;
+      }).join('');
+    }
+    query(controls, '[data-color-note]').textContent = proximityModes.find(([key]) => key === mode)[2];
+  }
   function draw() {
     const strength = Number(value(controls, 'proximity-gap').value);
     const rows = value(controls, 'proximity-axis').value === 'rows';
@@ -60,37 +104,56 @@ function mountProximity({ stage, controls, signal, state }) {
       const col = i % 6, row = Math.floor(i / 6);
       const x = 380 + (col - 2.5) * 54 + (rows ? 0 : (Math.floor(col / 2) - 1) * extra);
       const y = 200 + (row - 1.5) * 54 + (rows ? (Math.floor(row / 2) - .5) * extra : 0);
-      return `<circle cx="${x}" cy="${y}" r="10" fill="${COLORS.stimulus}"/>`;
+      return `<circle cx="${x}" cy="${y}" r="10" fill="${proximityColor(mode, rows ? row : col, rows)}"/>`;
     }).join('');
     value(controls, 'proximity-even').setAttribute('aria-pressed', String(strength === 0));
     value(controls, 'proximity-group').setAttribute('aria-pressed', String(strength === 85));
     setOutput(controls, 'proximity-gap', `${strength}%`);
-    scene.desc.textContent = strength === 0 ? '같은 색의 점 24개가 일정한 간격으로 놓여 있습니다.' :
-      `같은 색의 점 24개. ${rows ? '두 행씩' : '두 열씩'} 가까이 놓이고, 묶음 사이 간격 설정은 ${strength}%입니다.`;
+    const gap = strength === 0 ? '같은 간격' : `${rows ? '두 행' : '두 열'}씩 묶고 간격을 ${strength}%로 설정`;
+    const colors = mode === 'single' ? '모두 민트색' : `${rows ? '두' : '세'} 색을 ${mode === 'grouped' ? '묶음별로' : '엇갈리게'} 배치`;
+    scene.desc.textContent = `점 24개. ${gap}. ${colors}.`;
     scene.caption.hidden = true;
   }
-  ['proximity-gap', 'proximity-axis'].forEach(id => listen(controls, id, draw, signal));
+  for (const button of modes) on(button, 'click', () => {
+    mode = button.dataset.dotMode;
+    updateModes();
+    draw();
+  }, signal);
+  listen(controls, 'proximity-gap', draw, signal);
+  listen(controls, 'proximity-axis', () => { updateModes(); draw(); }, signal);
   for (const [id, n] of [['proximity-even', 0], ['proximity-group', 85]]) listen(controls, id, () => { value(controls, 'proximity-gap').value = n; draw(); }, signal, 'click');
-  restoreControls(controls, state?.controls); draw();
-  return mountedState(controls);
+  restoreControls(controls, state?.controls);
+  updateModes();
+  draw();
+  return mountedState(controls, () => ({ mode }));
+}
+
+const colorPairControl = () => select('color-pair', '색 조합', Object.entries(PAIRS).map(([id, pair]) => [id, pair[2] + ' · ' + pair[3]]));
+function colorPair(controls, enabled) {
+  const input = value(controls, 'color-pair');
+  input.closest('.control-group').hidden = !enabled;
+  return PAIRS[input.value];
 }
 
 function mountSimilarity({ stage, controls, signal, state }) {
   const scene = canvas(stage, 'similarity', '같은 간격의 도형 24개. 색과 형태의 유사성 실험.');
-  controls.innerHTML = select('similarity-cue', '같게 보이는 단서', [['color', '색'], ['shape', '형태'], ['both', '색 + 형태'], ['none', '단서 없음 · 모두 같은 점']]) + select('similarity-pattern', '단서의 배치', [['columns', '세로로 반복'], ['rows', '가로로 반복'], ['mixed', '위치를 섞어서']]) + '<p class="control-note">간격은 고정되어 있습니다. 떨어져 있어도 같은 색이나 형태를 먼저 찾아보세요.</p>';
+  controls.innerHTML = select('similarity-cue', '같게 보이는 단서', [['color', '색'], ['shape', '형태'], ['both', '색 + 형태'], ['none', '단서 없음 · 모두 같은 점']]) + select('similarity-pattern', '단서의 배치', [['columns', '세로로 반복'], ['rows', '가로로 반복'], ['mixed', '위치를 섞어서']]) + colorPairControl() + '<p class="control-note">간격은 고정되어 있습니다. 떨어져 있어도 같은 색이나 형태를 먼저 찾아보세요.</p>';
   function draw() {
     const cue = value(controls, 'similarity-cue').value;
     const pattern = value(controls, 'similarity-pattern').value;
+    const hasColor = cue === 'color' || cue === 'both';
+    const [first, second, a, b] = colorPair(controls, hasColor);
+    const colorDescription = a + '·' + b;
     scene.art.innerHTML = Array.from({ length: 24 }, (_, i) => {
       const col = i % 6, row = Math.floor(i / 6);
       const group = pattern === 'columns' ? col % 2 : pattern === 'rows' ? row % 2 : (col + row + Math.floor(col / 3)) % 2;
       const x = 180 + col * 80, y = 95 + row * 70;
-      const fill = cue === 'none' || cue === 'shape' ? COLORS.stimulus : group ? COLORS.cloud : COLORS.mocha;
+      const fill = !hasColor ? COLORS.stimulus : group ? second : first;
       return group && (cue === 'shape' || cue === 'both') ? `<rect x="${x - 11}" y="${y - 11}" width="22" height="22" rx="2" fill="${fill}"/>` : `<circle cx="${x}" cy="${y}" r="12" fill="${fill}"/>`;
     }).join('');
     caption(scene, cue === 'none' ? '간격과 모양이 모두 같습니다. 어느 방향으로 읽히나요?' : '공간은 그대로인데, 무엇이 같은 묶음으로 보이나요?', `같은 간격의 도형 24개. ${cue === 'none' ? '모두 같은 원입니다.' : `${cue === 'color' ? colorDescription : cue === 'shape' ? '원과 사각형' : `${colorDescription}, 원과 사각형`} 단서가 ${pattern === 'columns' ? '열' : pattern === 'rows' ? '행' : '섞인 위치'}에 반복됩니다.`}`);
   }
-  ['similarity-cue', 'similarity-pattern'].forEach(id => listen(controls, id, draw, signal));
+  ['similarity-cue', 'similarity-pattern', 'color-pair'].forEach(id => listen(controls, id, draw, signal));
   restoreControls(controls, state?.controls); draw();
   return mountedState(controls);
 }
@@ -108,7 +171,7 @@ function mountClosure({ stage, controls, signal, state }) {
     const gap = Number(value(controls, 'closure-gap').value);
     scene.art.innerHTML = paths.map(({ d, pieces }) => {
       const line = (100 - gap) / pieces, space = gap / pieces;
-      return `${guide ? `<path d="${d}" fill="none" stroke="${COLORS.muted}" stroke-opacity=".35" stroke-width="2"/>` : ''}<path d="${d}" fill="none" stroke="${COLORS.stimulus}" stroke-width="7" stroke-linecap="butt" pathLength="100" stroke-dasharray="${line} ${space}" stroke-dashoffset="${line / 2}"/>`;
+      return `${guide ? `<path d="${d}" fill="none" stroke="${COLORS.guide}" stroke-opacity=".85" stroke-width="2"/>` : ''}<path d="${d}" fill="none" stroke="${COLORS.stimulus}" stroke-width="7" stroke-linecap="butt" pathLength="100" stroke-dasharray="${line} ${space}" stroke-dashoffset="${line / 2}"/>`;
     }).join('');
     setOutput(controls, 'closure-gap', `${gap}%`);
     value(controls, 'closure-guide').setAttribute('aria-pressed', String(guide));
@@ -124,21 +187,24 @@ function mountClosure({ stage, controls, signal, state }) {
 
 function mountContinuity({ stage, controls, signal, state }) {
   const scene = canvas(stage, 'continuity', '교차하는 두 선에서 시선이 이어지는 방향을 관찰하는 연속성 실험.');
-  controls.innerHTML = range('continuity-angle', '각 선의 기울기', 12, 30, 22, '°') + actions([['continuity-color', '두 선 색 구분'], ['continuity-cover', '교차점 가리기']]) + '<p class="control-note">먼저 같은 색으로 관찰한 뒤 색을 구분해 보세요. 색을 바꿔도 선의 위치는 같습니다.</p>';
+  controls.innerHTML = range('continuity-angle', '각 선의 기울기', 12, 30, 22, '°') + actions([['continuity-color', '두 선 색 구분'], ['continuity-cover', '교차점 가리기']]) + colorPairControl() + '<p class="control-note">먼저 같은 색으로 관찰한 뒤 색을 구분해 보세요. 색을 바꿔도 선의 위치는 같습니다.</p>';
   let distinguish = state?.distinguish === true, cover = state?.cover === true;
   function draw() {
     const angle = Number(value(controls, 'continuity-angle').value);
+    const [first, second, a, b] = colorPair(controls, distinguish);
+    const colorDescription = a + '·' + b;
     const dy = Math.tan(angle * Math.PI / 180) * 260;
     const top = 200 - dy, bottom = 200 + dy;
-    scene.art.innerHTML = `<g fill="none" stroke-width="7" stroke-linecap="round"><path d="M120 ${top} L640 ${bottom}" stroke="${distinguish ? COLORS.mocha : COLORS.stimulus}"/><path d="M120 ${bottom} L640 ${top}" stroke="${distinguish ? COLORS.cloud : COLORS.stimulus}"/></g>${cover ? `<circle cx="380" cy="200" r="42" fill="${COLORS.ground}"/>` : ''}<g class="pc-endpoints" fill="${COLORS.ink}" text-anchor="middle"><text x="87" y="${top + 6}">A</text><text x="673" y="${top + 6}">B</text><text x="87" y="${bottom + 6}">C</text><text x="673" y="${bottom + 6}">D</text></g>`;
+    scene.art.innerHTML = `<g fill="none" stroke-width="7" stroke-linecap="round"><path d="M120 ${top} L640 ${bottom}" stroke="${distinguish ? first : COLORS.stimulus}"/><path d="M120 ${bottom} L640 ${top}" stroke="${distinguish ? second : COLORS.stimulus}"/></g>${cover ? `<circle cx="380" cy="200" r="42" fill="${COLORS.ground}"/>` : ''}<g class="pc-endpoints" fill="${COLORS.ink}" text-anchor="middle"><text x="87" y="${top + 6}">A</text><text x="673" y="${top + 6}">B</text><text x="87" y="${bottom + 6}">C</text><text x="673" y="${bottom + 6}">D</text></g>`;
     setOutput(controls, 'continuity-angle', `${angle}°`);
     for (const [id, enabled, off, active] of [['continuity-color', distinguish, '두 선 색 구분', '같은 색으로 보기'], ['continuity-cover', cover, '교차점 가리기', '교차점 보이기']]) {
       value(controls, id).setAttribute('aria-pressed', String(enabled));
       value(controls, id).textContent = enabled ? active : off;
     }
-    caption(scene, distinguish ? '모카 무스는 A–D, 클라우드 댄서는 C–B로 이어집니다.' : 'A에서 출발하면 B와 D 중 어디로 시선이 이어지나요?', `A와 D, C와 B를 잇는 두 직선이 ${angle * 2}도 각도로 교차합니다. ${cover ? '중앙은 원으로 가려져 있습니다.' : ''} ${distinguish ? `두 선을 ${colorDescription}으로 구분합니다.` : '두 선은 같은 색입니다.'}`);
+    caption(scene, distinguish ? `A–D는 ${a}, C–B는 ${b}입니다.` : 'A에서 출발하면 B와 D 중 어디로 시선이 이어지나요?', `A와 D, C와 B를 잇는 두 직선이 ${angle * 2}도 각도로 교차합니다. ${cover ? '중앙은 원으로 가려져 있습니다.' : ''} ${distinguish ? `두 선을 ${colorDescription}으로 구분합니다.` : '두 선은 같은 색입니다.'}`);
   }
   listen(controls, 'continuity-angle', draw, signal);
+  listen(controls, 'color-pair', draw, signal);
   listen(controls, 'continuity-color', () => { distinguish = !distinguish; draw(); }, signal, 'click');
   listen(controls, 'continuity-cover', () => { cover = !cover; draw(); }, signal, 'click');
   restoreControls(controls, state?.controls); draw();
@@ -217,7 +283,7 @@ function mountCommonFate({ stage, controls, signal, announce = () => {}, state }
 
 function mountHierarchy({ stage, controls, signal, announce = () => {}, state }) {
   stage.innerHTML = `<div class="pc-experiment pc-hierarchy"><div class="pc-booking" data-booking><div class="pc-booking-kicker">EQUIPMENT RENTAL</div><div class="pc-booking-heading"><p class="pc-booking-title">Sony FX3</p><p class="pc-booking-description">시네마 카메라 · 대여 가능</p></div><div class="pc-booking-details"><div><span>이용 일시</span><strong>내일 10:00–17:00</strong></div><div><span>구성품</span><strong>본체 · 배터리 2개 · 충전기</strong></div></div><div class="pc-booking-bottom"><p>신분증을 지참해 대여 데스크에서 수령하세요.</p><button type="button" class="pc-booking-action" data-reserve>예약 내용 확인</button></div></div><p class="experiment-caption pc-caption" data-caption hidden>장비명, 대여 시간, 확인 버튼 중 무엇이 먼저 보이나요?</p></div>`;
-  controls.innerHTML = actions([['hierarchy-flat', '위계 낮추기'], ['hierarchy-clear', '위계 높이기']]) + range('hierarchy-size', '크기 차이', 0, 100, 80, '%') + range('hierarchy-contrast', '대비 차이', 0, 100, 75, '%') + range('hierarchy-spacing', '묶음 사이 여백', 0, 100, 65, '%') + '<label class="pc-check"><input id="pc-hierarchy-align" type="checkbox" data-control="hierarchy-align" checked>왼쪽 기준선 정렬</label>' + '<p class="control-note">내용은 같습니다. 한 번에 하나씩 바꾸며 읽는 순서를 비교해 보세요.</p>';
+  controls.innerHTML = actions([['hierarchy-flat', '위계 낮추기'], ['hierarchy-clear', '위계 높이기']]) + range('hierarchy-size', '크기 차이', 0, 100, 80, '%') + range('hierarchy-contrast', '대비 차이', 0, 100, 75, '%') + range('hierarchy-spacing', '묶음 사이 여백', 0, 100, 65, '%') + select('hierarchy-accent', '강조색 위치', [['action', '예약 버튼'], ['title', '장비명'], ['time', '이용 일시'], ['none', '강조색 없음']]) + '<label class="pc-check"><input id="pc-hierarchy-align" type="checkbox" data-control="hierarchy-align" checked>왼쪽 기준선 정렬</label>' + '<p class="control-note">내용은 같습니다. 한 번에 하나씩 바꾸며 읽는 순서를 비교해 보세요.</p>';
   const booking = query(stage, '[data-booking]');
   function update() {
     const size = Number(value(controls, 'hierarchy-size').value);
@@ -227,8 +293,11 @@ function mountHierarchy({ stage, controls, signal, announce = () => {}, state })
     booking.style.setProperty('--pc-title-size', `${16 + size * .22}px`);
     booking.style.setProperty('--pc-title-weight', String(Math.round(400 + size * 3)));
     booking.style.setProperty('--pc-section-gap', `${9 + spacing * .22}px`);
-    booking.style.setProperty('--pc-action-bg', mix('#333333', COLORS.stimulus, contrast / 100));
-    booking.style.setProperty('--pc-action-color', contrast > 45 ? '#000000' : '#ececec');
+    const accent = value(controls, 'hierarchy-accent').value;
+    booking.dataset.accent = accent;
+    const background = mix('#333333', accent === 'action' ? '#78e3c6' : '#d9d9d9', contrast / 100);
+    booking.style.setProperty('--pc-action-bg', background);
+    booking.style.setProperty('--pc-action-color', buttonInk(background));
     booking.style.setProperty('--pc-support', mix('#ececec', '#a6a6a6', contrast / 100));
     const aligned = value(controls, 'hierarchy-align').checked;
     booking.classList.toggle('pc-unaligned', !aligned);
@@ -237,7 +306,7 @@ function mountHierarchy({ stage, controls, signal, announce = () => {}, state })
     query(stage, '[data-caption]').hidden = true;
     query(stage, '[data-caption]').textContent = '장비명, 대여 시간, 확인 버튼 중 무엇이 먼저 보이나요?';
   }
-  ['hierarchy-size', 'hierarchy-contrast', 'hierarchy-spacing', 'hierarchy-align'].forEach(id => listen(controls, id, update, signal));
+  ['hierarchy-size', 'hierarchy-contrast', 'hierarchy-spacing', 'hierarchy-align', 'hierarchy-accent'].forEach(id => listen(controls, id, update, signal));
   for (const [id, levels] of [['hierarchy-flat', [0, 0, 0, false]], ['hierarchy-clear', [80, 75, 65, true]]]) listen(controls, id, () => {
     ['hierarchy-size', 'hierarchy-contrast', 'hierarchy-spacing'].forEach((key, i) => { value(controls, key).value = levels[i]; });
     value(controls, 'hierarchy-align').checked = levels[3]; update();
@@ -251,6 +320,20 @@ function mountHierarchy({ stage, controls, signal, announce = () => {}, state })
   return mountedState(controls);
 }
 
+// Pick whichever ink has the greater contrast against the current button.
+export function relativeLuminance(background) {
+  const [r, g, b] = background.slice(1).match(/../g).map(hex => {
+    const c = parseInt(hex, 16) / 255;
+    return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
+  });
+  return .2126 * r + .7152 * g + .0722 * b;
+}
+
+export function buttonInk(background) {
+  const lightness = relativeLuminance(background);
+  return (lightness + .05) ** 2 >= .0525 ? '#000000' : '#ffffff';
+}
+
 function mix(a, b, t) {
   const rgb = hex => hex.slice(1).match(/../g).map(v => parseInt(v, 16));
   const aa = rgb(a), bb = rgb(b);
@@ -261,7 +344,7 @@ export const perceptionModules = [
   {
     id: 'proximity', title: '근접성', en: 'Proximity', week: 2, category: '시지각',
     summary: '가까이 놓인 요소를 서로 관련된 묶음으로 인식합니다.',
-    prompt: '간격만 바꾸면 몇 개의 묶음으로 보이나요?',
+    prompt: '간격과 색을 바꾸면 몇 묶음으로 보이나요?',
     applications: { service: '입력칸과 해당 라벨을 가깝게 놓고, 서로 다른 질문 사이에는 여백을 둡니다.', game: '아이콘과 수량을 붙여 놓고, 서로 다른 장비 묶음 사이에는 더 큰 여백을 둡니다.' },
     sources: [SOURCES.proximity], mount: mountProximity,
   },
@@ -295,7 +378,7 @@ export const perceptionModules = [
   },
   {
     id: 'hierarchy', title: '시각적 위계', en: 'Visual hierarchy', week: 2, category: '시지각',
-    summary: '크기, 대비, 간격, 정렬로 정보가 읽히는 순서를 만듭니다.',
+    summary: '크기와 색, 대비, 간격, 정렬에 따라 정보를 읽는 순서가 달라집니다.',
     prompt: '같은 예약 화면에서 무엇이 가장 먼저 보이나요?',
     applications: { service: '예약 화면에서 장비명, 이용 시간, 다음 행동의 순서를 사용자의 목표에 맞춰 정합니다.', game: '전투 중 필요한 체력과 현재 목표를 우선 보이게 하고 보조 정보와 차이를 둡니다.' },
     sources: [SOURCES.hierarchy], mount: mountHierarchy,

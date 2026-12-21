@@ -1,0 +1,51 @@
+/* Each example is drawn at 420 × 272 and scaled as one scene by the comparison view. */
+.uxex-screen {
+  position: relative; display: block; width: 100%; height: 100%; overflow: hidden;
+  padding: 24px 28px; text-align: left; white-space: nowrap; font: 400 18px/1.4 var(--f-ko);
+  letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums;
+}
+.uxex-screen svg { display: block; flex: none; }
+.uxex-screen [data-diff] { position: relative; }
+.uxex-heading { display: flex; align-items: center; gap: 12px; font-size: 23px; font-weight: 600; }
+
+.uxex-form { background: #f9faff; color: #1d2541; }
+.uxex-camera { display: grid; place-items: center; width: 44px; height: 44px; background: #e1e6ff; color: #3e4ec3; border-radius: 12px; }
+.uxex-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 22px 0 18px; font-size: 16px; font-weight: 500; }
+.uxex-field {
+  display: flex; align-items: center; justify-content: space-between; margin-top: 7px; height: 52px; padding: 0 14px;
+  border-radius: 9px; border: 1.5px solid #c6cbda; background: white; font-size: 18px;
+}
+.uxex-field svg { color: #727c93; }
+.uxex-invalid { border-color: #cb4353; box-shadow: inset 0 0 0 .5px #cb4353; }
+.uxex-error { display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 12px; background: #ffe9ed; border-radius: 9px; color: #a12132; font-size: 17px; font-weight: 500; }
+
+.uxex-player { background: linear-gradient(125deg, #43334e, #231f3d 80%); color: #fff8f6; }
+.uxex-track { display: flex; gap: 18px; align-items: center; font: 600 24px/1.35 var(--f-lat); }
+.uxex-cover { width: 86px; height: 86px; border-radius: 10px; }
+.uxex-track > span { flex: 1; }
+.uxex-track > span > span { display: block; margin-top: 4px; color: #d4cadd; font: 400 17px var(--f-lat); }
+.uxex-track > svg:last-child { color: #f3bdc6; }
+.uxex-timeline { display: block; height: 5px; margin: 23px 0 8px; border-radius: 5px; background: linear-gradient(90deg,#ffbaa2 36.5%, #655978 36.5%); }
+.uxex-timeline::before { display: block; content: ''; width: 13px; height: 13px; margin-left: 36.5%; background: #ffbaa2; border-radius: 50%; transform: translate(-50%, -4px); }
+.uxex-times { display: flex; justify-content: space-between; color: #d4cadd; font: 15px/1.2 var(--f-mono); }
+.uxex-transport { display: flex; align-items: center; justify-content: space-between; margin: 17px 10px 0; }
+.uxex-transport > svg:first-child, .uxex-transport > svg:last-child { color: #d4cadd; }
+.uxex-play { display: grid; place-items: center; width: 60px; height: 60px; color: #291e3a; background: #ffbaa2; border-radius: 50%; }
+.uxex-next svg { transform: scaleX(-1); }
+.uxex-next.uxex-low { top: 9px; }
+
+.uxex-cart { background: #fff9f0; color: #30251f; padding: 18px 32px; }
+.uxex-count { display: grid; place-items: center; border-radius: 50%; width: 27px; height: 27px; color: white; background: #ad4925; font: 500 16px var(--f-mono); }
+.uxex-item { display: flex; align-items: center; gap: 20px; margin-top: 18px; font-size: 20px; font-weight: 500; }
+.uxex-item > span > span { display: block; width: fit-content; margin-top: 3px; color: #6c4939; font: 500 18px/1.4 var(--f-mono); }
+.uxex-loose .uxex-item > span > span { top: 31px; }
+
+.uxex-settings { padding: 27px 30px; background: #162b32; color: #f1fcfc; }
+.uxex-settings .uxex-heading { margin-bottom: 16px; }
+.uxex-setting { display: flex; align-items: center; gap: 16px; height: 84px; color: #e2f2f3; font-size: 20px; }
+.uxex-setting + .uxex-setting { border-top: 1px solid #375159; }
+.uxex-setting svg { color: #add4d6; }
+.uxex-toggle { display: flex; align-items: center; margin-left: auto; width: 64px; height: 36px; padding: 4px; background: #60747d; border-radius: 20px; }
+.uxex-toggle::before { content: ''; width: 28px; height: 28px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px #0a132c2b; }
+.uxex-on { background: #21b997; }
+.uxex-on, .uxex-stuck { justify-content: flex-end; }

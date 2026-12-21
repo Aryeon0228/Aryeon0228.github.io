@@ -1,4 +1,6 @@
-import {perceptionModules} from './uiux-perception.mjs?v=b8e2e313330b';
+import {mountLayout} from './uiux-layout.mjs?v=55af9d9c9515';
+import {mountCompare} from './uiux-compare.mjs?v=1eebaf9da1c7';
+import {perceptionModules} from './uiux-perception.mjs?v=ad0bef6c9a14';
 import {behaviorModules} from './uiux-behavior.mjs?v=97d1a45fffe3';
 import {reviewModules} from './uiux-review.mjs?v=1c62aaa0ad99';
 import {createExperimentSession} from './uiux-session.mjs?v=3ba308e9f6f1';
@@ -29,11 +31,33 @@ function buildNavigation(){
  select.addEventListener('change',()=>location.hash=select.value);mobile.append(label,select);nav.prepend(mobile,container);const foot=document.createElement('p');foot.className='nav-footnote';foot.textContent='한 조건을 바꾼 뒤, 무엇이 달라졌는지 설명해보세요.';container.append(foot);
 }
 function updateApplication(){if(active)$('application-copy').textContent=active.applications?.[context]||'';}
+const modes = document.querySelectorAll('.ux-modes a');
+let mode;
 function renderModule(){
- let id='';try{id=decodeURIComponent(location.hash.slice(1));}catch{}const module=modules.find(m=>m.id===id)||modules[0];
- if(active?.id===module.id)return;resetCopy();clearTimeout(toastTimer);$('lab-toast').textContent='';
+ let id='';try{id=decodeURIComponent(location.hash.slice(1));}catch{}
+ const module = modules.find(m => m.id === id);
+ mode = module ? 'principles' : id === 'compare' ? 'compare' : 'layout';
+ for (const link of modes) {
+  const selected = link.dataset.mode === mode;
+  if (selected) link.setAttribute('aria-current', 'page');
+  else link.removeAttribute('aria-current');
+  if (selected && module) link.href = '#' + id;
+  $('uiux-' + link.dataset.mode).hidden = !selected;
+ }
+ if(active && active===module)return;resetCopy();clearTimeout(toastTimer);$('lab-toast').textContent='';
  if(active)drafts[active.id]=$('reflection').value;
- rememberExperiment();controller?.abort();cleanup?.();controller=new AbortController();cleanup=null;snapshot=null;active=module;
+ rememberExperiment();controller?.abort();cleanup?.();cleanup=null;snapshot=null;active=module;
+ if (!module) {
+  const panel = $('uiux-' + mode);
+  const compare = mode === 'compare';
+  document.title = (compare ? '두 화면 비교' : '직접 배치') + ' · UI/UX Lab | Studio Penumbra';
+  if (!panel.hasChildNodes()) {
+   if (compare) mountCompare(panel);
+   else mountLayout(panel, tabStorage);
+  }
+  return;
+ }
+ controller=new AbortController();
  const index=modules.indexOf(module);
  $('experiment-page').dataset.experiment=module.id;
  document.title=module.title+' · UI/UX Lab | Studio Penumbra';
@@ -59,6 +83,11 @@ function renderModule(){
 }
 buildNavigation();renderModule();
 function revealExperiment(){
+ if (!active) {
+  $(mode === 'layout' ? 'uxl-heading' : 'uxc-question')?.focus({preventScroll:true});
+  window.scrollTo({top:0,behavior:'instant'});
+  return;
+ }
  const heading=$('experiment-heading');
  const first=$('mobile-experiment').getClientRects().length?$('mobile-experiment'):heading;
  first.focus({preventScroll:true});
@@ -66,12 +95,15 @@ function revealExperiment(){
 }
 document.querySelector('.skip-link')?.addEventListener('click',event=>{event.preventDefault();revealExperiment();});
 window.addEventListener('hashchange',()=>{
- const previous=active;
+ const previous=active, previousMode=mode;
  renderModule();
- if(active!==previous)revealExperiment();
+ if(mode!==previousMode && active){
+  $('experiment-heading').focus({preventScroll:true});
+  window.scrollTo({top:0,behavior:'instant'});
+ }else if(active!==previous || mode!==previousMode)revealExperiment();
 });
 $('reset-experiment').addEventListener('click',()=>{const id=active.id;drafts[id]=$('reflection').value;experimentSession.clear(id);active=null;renderModule();revealExperiment();announce('현재 실험을 처음 상태로 되돌렸어요.');});
-$('copy-link').addEventListener('click',async()=>{const selected=active.id,url=new URL(location.href);url.hash=active.id;if(active.id!=='heuristics')url.searchParams.delete('rule');try{await navigator.clipboard.writeText(url.href);if(active.id!==selected)return;resetCopy();$('copy-link').dataset.feedback='copied';$('copy-link').textContent='복사 완료';copyTimer=setTimeout(resetCopy,4000);}catch{if(active.id!==selected)return;announce('주소창의 링크를 복사해주세요. 현재 실험 주소가 표시되어 있어요.');history.replaceState(null,'',url);}});
+$('copy-link').addEventListener('click',async()=>{const selected=active.id,url=new URL(location.href);url.hash=active.id;if(active.id!=='heuristics')url.searchParams.delete('rule');try{await navigator.clipboard.writeText(url.href);if(active?.id!==selected)return;resetCopy();$('copy-link').dataset.feedback='copied';$('copy-link').textContent='복사 완료';copyTimer=setTimeout(resetCopy,4000);}catch{if(active?.id!==selected)return;announce('주소창의 링크를 복사해주세요. 현재 실험 주소가 표시되어 있어요.');history.replaceState(null,'',url);}});
 document.querySelectorAll('[data-context]').forEach(button=>button.addEventListener('click',()=>{context=button.dataset.context;document.querySelectorAll('[data-context]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));updateApplication();}));
 $('reflection').addEventListener('input',()=>{drafts[active.id]=$('reflection').value;updateNoteStatus();});
 $('save-note').addEventListener('click',()=>{drafts[active.id]=$('reflection').value;const nextNotes={...notes,[active.id]:drafts[active.id]};try{localStorage.setItem(storageKey,JSON.stringify(nextNotes));notes=nextNotes;updateNoteStatus();}catch{$('save-status').textContent='저장하지 못했어요. 기록 파일 저장으로 파일을 보관하세요.';}});

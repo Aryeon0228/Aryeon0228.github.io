@@ -1,0 +1,43 @@
+.uxd-player, .uxd-inventory, .uxd-menu {
+  display: block; position: relative; width: 100%; height: 100%; overflow: hidden;
+  text-align: left; font: 400 18px/1.35 var(--f-ko); letter-spacing: 0; white-space: nowrap;
+}
+.uxd-player { color: #2b2444; background: #fff5ea; }
+.uxd-track { height: 188px; padding: 0 24px; display: flex; gap: 22px; align-items: center; }
+.uxd-cover { display: block; width: 144px; height: 144px; border-radius: 12px; }
+.uxd-meta { display: block; flex: 1; }
+.uxd-playing { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 600; color: #a23750; }
+.uxd-playing > span { width: 8px; height: 8px; border-radius: 50%; background: #d54b53; }
+.uxd-song { display: block; margin-top: 5px; font: 600 29px/1.25 var(--f-lat); letter-spacing: -.025em; }
+.uxd-artist { display: block; color: #67566a; font: 400 18px/1.4 var(--f-lat); }
+.uxd-progress { display: block; height: 5px; border-radius: 3px; margin: 16px 0 6px; background: linear-gradient(to right,#d54b53 40%,#e6d6d1 40%); }
+.uxd-clock { display: flex; justify-content: space-between; color: #67566a; font: 400 15px/1.4 var(--f-mono); }
+.uxd-tabs { display: grid; height: 84px; grid-template-columns: repeat(4,1fr); background: #fffdf9; border-top: 1px solid #eaded7; }
+.uxd-tabs > span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 16px; font-weight: 500; }
+.uxd-glyph { position: relative; display: block; width: 36px; height: 36px; padding: 2px; }
+.uxd-glyph svg, .uxd-menu svg { display: block; width: 100%; height: 100%; }
+
+.uxd-inventory {
+  background: radial-gradient(ellipse at 50% -50%, #384877, transparent 78%), #111728;
+  color: #fff5de; padding: 0 20px;
+}
+.uxd-inventory-head { display: flex; align-items: center; justify-content: space-between; height: 70px; border-bottom: 1px solid #49516a; font: 600 24px/1.3 var(--f-lat); }
+.uxd-inventory-head > span { color: #c6cee3; font: 400 16px/1.4 var(--f-mono); }
+.uxd-items { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 22px; text-align: center; }
+.uxd-slot { display: grid; position: relative; place-items: center; height: 86px; border-radius: 10px; border: 3px solid; background: radial-gradient(#454661,#1d243a 78%); }
+.uxd-slot svg { width: 72px; height: 72px; filter: drop-shadow(0 3px 3px #02082791); }
+.uxd-violet { border-color: #ba9bff; }
+.uxd-gold { border-color: #f9c361; }
+.uxd-item-name { display: block; margin-top: 10px; font-size: 18px; font-weight: 500; letter-spacing: -.03em; }
+.uxd-grade { display: block; margin-top: 4px; font-size: 16px; color: #bdc9e1; }
+
+.uxd-menu { color: #152342; background: #edf1fb; padding: 0 20px; }
+.uxd-menu-title { display: flex; align-items: center; padding-left: 6px; height: 65px; font: 600 24px/1.3 var(--f-lat); }
+.uxd-menu-list { display: block; border-radius: 14px; padding: 0 18px; background: #fff; }
+.uxd-menu-row { display: flex; align-items: center; height: 62px; gap: 14px; font-size: 19px; font-weight: 500; }
+.uxd-menu-row + .uxd-menu-row { border-top: 1px solid #e5ebf5; }
+.uxd-menu-icon { display: block; width: 36px; height: 36px; padding: 7px; color: #fff; border-radius: 10px; background: #5366d5; }
+.uxd-menu-row:nth-child(2) .uxd-menu-icon { background: #098078; }
+.uxd-menu-row:nth-child(3) .uxd-menu-icon { background: #c05936; }
+.uxd-chevron { position: relative; display: block; width: 24px; height: 24px; margin-left: auto; color: #56647f; }
+.uxd-inset { right: 10px; }

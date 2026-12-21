@@ -1,0 +1,165 @@
+/* Practice modes share the original lab header and palette. */
+.ux-top {
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+  margin:0 auto; padding:20px 0; border-bottom:1px solid var(--k2);
+}
+body[data-lab="uiux"] .ux-top .uiux-heading {padding:0}
+.ux-modes {
+  display:flex; padding:4px; gap:4px; background:var(--k1); border-radius:10px;
+}
+.ux-modes a {
+  display:grid; place-items:center; min-height:44px; padding:0 22px;
+  font-size:15px; font-weight:500; color:var(--k7); border-radius:8px; text-decoration:none;
+}
+.ux-modes a:hover {color:white; background:var(--k2)}
+.ux-modes [aria-current="page"] {color:var(--ux-mint); background:#243732; font-weight:600}
+#uiux-principles {margin-top:20px}
+#uiux-layout {
+  max-width:1180px; margin:auto; padding:26px 0 32px;
+  color:var(--k9); font-size:15px; line-height:1.5;
+}
+.uxl-intro {text-align:center; margin:0 auto 24px}
+#uxl-heading {font-size:clamp(20px,2vw,26px); font-weight:600; letter-spacing:-.035em; text-wrap:balance; outline:0}
+#uxl-heading span {color:var(--ux-mint); white-space:nowrap}
+.uxl-intro p {margin:8px 0 0; color:var(--k7)}
+.uxl-workbench {
+  display:grid; grid-template-columns:minmax(190px, .76fr) minmax(392px, 2fr) minmax(300px,1fr);
+  gap:clamp(14px,2vw,28px); align-items:start;
+}
+.uxl-list h3 {margin:6px 0 16px; font-size:16px}
+.uxl-missions {display:grid; gap:10px}
+#uiux-layout button, #uiux-layout select {
+  display:flex; align-items:center; justify-content:center; min-height:44px; gap:8px;
+  font:500 15px/1.4 var(--f-ko); padding:8px; border:1px solid transparent;
+  border-radius:8px; color:var(--k9); background:#2a2c30; cursor:pointer;
+}
+#uiux-layout :is(button,select):not([data-item]):enabled:hover {background-color:#383b41; color:white}
+#uiux-layout button:disabled {cursor:default; opacity:.5}
+#uiux-layout .uxl-missions button {
+  gap:14px; padding:10px; text-align:left; justify-content:start; background:var(--k1); border-radius:10px;
+}
+#uiux-layout .uxl-missions [aria-pressed="true"] {
+  border-color:var(--ux-mint); background:#182c29; color:var(--ux-mint); font-weight:600;
+}
+.uxl-missions img {width:clamp(48px,4.5vw,64px); height:54px; border-radius:6px; object-fit:cover}
+.uxl-missions small {display:block; margin-top:4px; color:var(--k7); font-size:13px; font-weight:400}
+.uxl-rules {margin-top:20px; font-size:14px; color:var(--k7); line-height:1.65}
+.uxl-rules summary {cursor:pointer; padding:10px 0; border-top:1px solid var(--k2); color:var(--k8)}
+.uxl-rules summary:hover {color:var(--ux-mint)}
+.uxl-rules ul {margin:8px 0; padding-left:18px}
+.uxl-rules li {margin-bottom:6px}
+.uxl-stage {
+  scroll-margin:64px 0 12px; align-self:stretch; min-width:0; display:flex; align-items:center; flex-direction:column; justify-content:center;
+  padding:24px 14px 16px; border-radius:14px; border:1px solid #292b32;
+  background:radial-gradient(circle,#ffffff12 .8px,transparent 1px) center/16px 16px,
+    radial-gradient(ellipse at 65% 24%,#383246 0,transparent 69%), #16191e;
+}
+.uxl-frame {position:relative; width:min(100%,360px); aspect-ratio:360 / 472; scroll-margin:90px 0 12px}
+.uxl-card {
+  position:absolute; left:0; top:0; width:360px; height:472px; overflow:hidden;
+  transform:scale(var(--uxl-scale,1)); transform-origin:top left; border-radius:16px;
+  box-shadow:0 18px 36px -12px #0009,0 1px 3px #0004; user-select:none; -webkit-user-select:none;
+}
+.uxl-art {position:relative; height:156px; background:#312940}
+.uxl-art img {width:100%; height:100%; object-fit:cover; object-position:center 53%; display:block}
+.uxl-art span {
+  position:absolute; top:16px; left:18px; background:#141725bf; border:1px solid #ffffff40; border-radius:6px;
+  color:#fff; padding:5px 10px; font:500 11px/1.3 var(--f-mono); letter-spacing:.08em;
+}
+.uxl-paper {position:relative; height:316px}
+#uiux-layout .uxl-paper button {
+  position:absolute; width:max-content; min-height:0; border:0; padding:0; border-radius:2px;
+  white-space:pre; touch-action:none; cursor:grab; font:400 16px/1.3 var(--f-ko);
+  letter-spacing:-.025em; opacity:1; transition:none; -webkit-touch-callout:none;
+}
+#uiux-layout .uxl-paper :is([data-item="0"],[data-item="3"]) {font-weight:650; font-family:var(--f-lat)}
+#uiux-layout .uxl-paper [data-item="4"] {width:312px; height:48px; border-radius:9px; font-weight:600}
+#uiux-layout .uxl-paper button:enabled:hover {outline:1px dashed var(--uxl-outline); outline-offset:4px}
+#uiux-layout .uxl-paper button:enabled:active {cursor:grabbing}
+#uiux-layout .uxl-paper button:is([aria-pressed="true"],:focus-visible) {
+  z-index:2; outline:2px solid var(--uxl-outline); outline-offset:4px;
+}
+#uiux-layout .uxl-paper button:focus-visible {outline-style:double; outline-width:4px}
+.uxl-paper [aria-pressed="true"]::before, .uxl-paper [aria-pressed="true"]::after {
+  content:""; position:absolute; width:6px; height:6px; background:white; border:1.5px solid var(--uxl-outline);
+}
+.uxl-paper [aria-pressed="true"]::before {top:-9px; left:-9px}
+.uxl-paper [aria-pressed="true"]::after {right:-9px; bottom:-9px}
+.uxl-guide {pointer-events:none; position:absolute; inset-block:0; border-left:1px dashed var(--uxl-outline); z-index:3}
+#uxl-hint {margin:16px 0 0; color:var(--k7); text-align:center; font-size:13px}
+.uxl-tools {padding:16px 20px 20px; min-width:0; background:var(--k1); border-radius:12px}
+.uxl-row {display:flex; align-items:center; justify-content:space-between; gap:6px; min-height:36px}
+.uxl-editor label,.uxl-editor #uxl-color {font-weight:500; color:var(--k9)}
+#uiux-layout [data-do="undo"] {width:44px; margin-right:-8px; background:transparent}
+#uiux-layout #uxl-element {display:block; width:100%; padding:8px 12px; font-size:16px; border-color:#45474c; appearance:auto; color-scheme:dark}
+.uxl-position {margin:12px 0 20px}
+.uxl-position button {flex:1}
+.uxl-position [data-move="up"] {margin-left:8px}
+.uxl-row output,.uxl-contrast {font-size:14px; color:var(--ux-mint); font-variant-numeric:tabular-nums}
+.uxl-contrast.uxl-low {color:var(--ux-peach)}
+#uiux-layout #uxl-size {display:block; width:100%; padding:0; margin:0 0 12px; height:44px; accent-color:var(--ux-mint); cursor:pointer}
+.uxl-swatches {display:grid; grid-template-columns:repeat(6,1fr); margin:4px -4px 0}
+#uiux-layout [data-swatch] {position:relative; padding:0; background:none}
+#uiux-layout [data-swatch]::before {
+  content:""; position:absolute; width:29px; height:29px; border-radius:50%;
+  border:1px solid #ffffff40; background-color:var(--swatch);
+}
+#uiux-layout [data-swatch]:hover::before {outline:1px solid #fff; outline-offset:3px}
+#uiux-layout [data-swatch][aria-pressed="true"]::before {outline:2px solid white; outline-offset:3px}
+.uxl-swatches svg {position:relative; display:none}
+.uxl-swatches [aria-pressed="true"] svg {display:block}
+.uxl-commands {margin-top:28px; display:grid; grid-template-columns:.95fr 1.55fr; gap:8px}
+#uiux-layout .uxl-primary {color:#0c2720; font-weight:600; background:var(--ux-mint); min-height:48px}
+#uiux-layout button.uxl-primary:enabled:hover {color:#071512; background:#9ff1d7}
+.uxl-report {scroll-margin:100px 0 16px}
+#uiux-layout .uxl-report h3 {display:flex; justify-content:space-between; align-items:baseline; font-size:17px; outline:none}
+.uxl-report h3 b {color:var(--ux-mint); font-size:26px}
+.uxl-report ul {list-style:none; padding:0; margin:16px 0; font-size:14px}
+.uxl-report li {display:grid; grid-template-columns:48px 1fr; gap:8px; padding:9px 0; border-top:1px solid var(--k2); color:var(--k8)}
+.uxl-report strong {color:var(--ux-mint); font-weight:500}
+.uxl-report .uxl-revise strong {color:var(--ux-peach)}
+#uiux-layout [data-do="example"] {width:min(100%,360px); margin-top:14px; background:#17191f; border-color:var(--k4)}
+#uiux-layout [data-do="example"][aria-pressed="true"] {color:var(--ux-mint); border-color:currentColor}
+.uxl-report .uxl-commands {margin-top:16px}
+@media(max-width:1040px) {
+  .uxl-workbench {grid-template-columns:minmax(0,1.4fr) minmax(290px,1fr); gap:16px}
+  .uxl-list {grid-column:1/-1; display:contents}
+  .uxl-list h3 {display:none}
+  .uxl-missions {grid-column:1/-1; grid-template-columns:repeat(3,minmax(0,1fr))}
+  .uxl-rules {grid-column:1/-1; order:4; margin:0}
+  #uiux-layout .uxl-missions button {padding:6px; gap:10px}
+  .uxl-missions img {width:52px; height:48px}
+  .uxl-stage {padding:16px 12px}
+  .uxl-tools {padding:12px 16px 16px}
+}
+@media(max-width:760px) {
+  .ux-top {padding:10px 0; justify-content:center}
+  .ux-modes {width:100%; max-width:440px; gap:2px; padding:3px}
+  .ux-modes a {flex:1 1 0; white-space:nowrap; padding:0 3px; font-size:14px}
+  #uiux-layout {max-width:490px; padding:14px 0 20px}
+  #uxl-heading {font-size:19px}
+  .uxl-intro {margin-bottom:14px}
+  .uxl-intro p {font-size:14px; margin-top:6px}
+  .uxl-workbench {grid-template-columns:minmax(0,1fr); gap:12px}
+  .uxl-missions {gap:6px}
+  #uiux-layout .uxl-missions button {font-size:14px; padding:4px; justify-content:center}
+  .uxl-missions img, .uxl-missions small, #uxl-hint {display:none}
+  .uxl-stage {padding:12px; overflow:hidden}
+  .uxl-tools {padding:8px 14px 14px}
+  .uxl-editor {display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:4px 8px}
+  .uxl-editor > * {grid-column:1/-1}
+  .uxl-editor > .uxl-row:first-child {grid-column:2; grid-row:1}
+  .uxl-editor > .uxl-row:first-child label {position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden}
+  #uiux-layout #uxl-element {grid-column:1; grid-row:1}
+  .uxl-position {margin:4px 0}
+  .uxl-editor .uxl-row {min-height:24px}
+  .uxl-editor .uxl-swatches {margin-top:0}
+  #uiux-layout #uxl-size {margin:0}
+  .uxl-commands {margin-top:8px}
+  .uxl-report {padding-top:6px}
+}
+@media(max-width:380px) {
+  #uiux-layout .uxl-missions button,.ux-modes a {font-size:13px}
+  .uxl-stage {padding:8px}
+  .uxl-position [data-move="up"] {margin-left:0}
+}
