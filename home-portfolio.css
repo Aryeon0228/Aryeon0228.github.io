@@ -296,7 +296,7 @@ html[data-theme="day"] .career-date { color:var(--copy); }
 /* Writing and contact. */
 #research h3 { font-weight:500; font-size:clamp(18px,1.7vw,22px); }
 #research .detail-row p { margin-top:4px; }
-#research .detail-row .paper-title { font-size:var(--body-size); margin:10px 0 16px; color:var(--support); line-height:1.65; text-wrap:pretty; }
+#research .detail-row .paper-summary { margin:6px 0 14px; color:var(--g2); font-size:13px; line-height:1.65; text-wrap:pretty; }
 #research .publication-tags { margin-bottom:10px; }
 .detail-row .content-actions { gap:0 20px; }
 .detail-row .content-actions a { font-size:14px; }
