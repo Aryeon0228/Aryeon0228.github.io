@@ -1,0 +1,102 @@
+/* Fixed illustrations and movable pieces share the board's 360 × 472 space. */
+.ugm-scene, .ugm-cargo, .ugm-stat, .ugm-prize, .ugm-next, .ugm-home, .ugm-chip {
+  box-sizing: border-box; width: 100%; height: 100%; position: relative;
+  overflow: hidden; font: 500 16px/1.25 var(--f-ko); text-align: center; letter-spacing: 0; white-space: nowrap;
+}
+.ugm-scene { display: block; isolation: isolate; color: #fff; }
+.ugm-scene svg, .ugm-cargo svg, .ugm-prize svg, .ugm-chip svg { display: block; flex: none; }
+
+/* Ship's stores */
+.ugm-hold { background: #0d3147; }
+.ugm-sea {
+  height: 96px; padding: 21px 0 0 22px; background: linear-gradient(115deg,#0d3147 25%,#236678 50%,#6cc9c9);
+  text-align: left; font: 600 26px/1.35 var(--f-ko);
+}
+.ugm-sea svg { width: 360px; height: 96px; position: absolute; top: 0; left: 0; z-index: -1; }
+.ugm-sea { isolation: isolate; }
+.ugm-sea span { display: block; color: #9debd7; font: 500 14px/1.4 var(--f-ko); }
+.ugm-shelf {
+  position: relative; height: 144px; margin: 24px 16px 0; background: #081e31;
+  border-radius: 14px; box-shadow: inset 0 0 0 1px #386073;
+}
+.ugm-shelf + .ugm-shelf { margin-top: 40px; }
+.ugm-shelf > span { position: absolute; left: 4px; bottom: calc(100% + 4px); color: #c1e7ed; font-size: 15px; }
+.ugm-cargo {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  border: 2px solid var(--tone); border-radius: 13px; color: #fcfbf4;
+  background: radial-gradient(ellipse at 50% 36%,#306377,#162d47 75%);
+  box-shadow: inset 0 -6px 0 #111c313d;
+}
+.ugm-cargo svg { width: 71px; height: 71px; filter: drop-shadow(0 3px 2px #020d1a55); }
+.ugm-cargo > span {
+  position: absolute; top: 7px; right: 8px; border-radius: 5px; padding: 2px 4px;
+  background: #0a1f34; color: var(--tone); font: 500 14px/1.2 var(--f-mono);
+}
+
+/* Weapon comparison */
+.ugm-armory {
+  padding-top: 16px;
+  background: radial-gradient(ellipse at 50% -10%,#57477b,transparent 60%), #171329;
+}
+.ugm-armory-title { display:flex; align-items:center; gap:14px; padding:0 30px; font-size:22px; color:#ffe8b7; }
+.ugm-armory-title::before, .ugm-armory-title::after { content:""; flex:1; height:1px; background:#a68974; }
+.ugm-weapons { display: grid; grid-template-columns: repeat(2, 164px); gap: 12px; margin: 16px 10px 0; }
+.ugm-weapon {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  color: #f6f1ff; font: 600 18px/1.25 var(--f-ko);
+  background: radial-gradient(ellipse at center, #4179c55c, transparent 69%);
+}
+.ugm-weapon + .ugm-weapon { background: radial-gradient(ellipse at center, #d85e455e, transparent 69%); }
+.ugm-weapon > span { font-size: 14px; font-weight: 400; color: #c9c1df; }
+.ugm-weapon svg { width: 126px; height: 126px; color:#b19d78; filter: drop-shadow(0 5px 3px #11052470); }
+.ugm-trays { position: absolute; left: 10px; top: 246px; display: flex; gap: 12px; }
+.ugm-trays span { width: 164px; height: 210px; background: #0e0c1e; border-radius: 10px; box-shadow: inset 0 0 0 1px #4d3e5a; }
+.ugm-stat {
+  display:flex; flex-direction:column; justify-content:center; align-items:stretch; gap:4px;
+  padding: 0 12px; text-align:left; background: #292341; border-radius: 7px; box-shadow: inset 3px 0 var(--tone); color:#f3f1ff;
+}
+.ugm-stat > span:first-child { color:#cac0dc; font-size:14px; }
+.ugm-stat > span:last-child { display:flex; align-items:center; justify-content:space-between; }
+.ugm-stat b { font:500 22px/1.1 var(--f-mono); color:var(--tone); }
+
+/* Sunset expedition */
+.ugm-sky { background: linear-gradient(#ffb273, #fca892 28%, #251e3d 48%); }
+.ugm-sky > svg { position: absolute; width: 360px; height: 236px; inset: 0; z-index: -1; }
+.ugm-sky > span { display: block; padding-top: 22px; color: #6e2c37; font-size: 17px; font-weight: 600; }
+.ugm-sky > b { display: block; margin-top: 108px; font: 600 32px/1.35 var(--f-ko); color: #fff6d1; text-shadow: 0 3px 3px #37234d; }
+.ugm-sky::after { content: ""; position:absolute; left:24px; right:24px; top:223px; height:1px; background: #ac7e83; }
+.ugm-prize {
+  display: flex; justify-content: center; gap: 8px; align-items: center; padding: 6px; border-radius: 10px;
+  text-align: left; background: #3e3057; color: #e4d8ed; font-size: 15px;
+}
+.ugm-prize svg { width: 42px; height: 42px; }
+.ugm-prize b { display: block; margin-top: 2px; font: 500 20px/1.2 var(--f-mono); color: var(--tone); }
+.ugm-next, .ugm-home {
+  display: flex; align-items: center; justify-content: center; border-radius: 13px;
+  font-size: 18px; font-weight: 600;
+}
+.ugm-next { background:var(--tone); color:var(--on-tone); box-shadow: inset 0 -5px #28153929; }
+.ugm-home { color:var(--tone); border:2px solid var(--tone); background:#302548; }
+
+/* Reconnaissance skill tree */
+.ugm-system {
+  background-color: #081a2a;
+  background-image: radial-gradient(#324452 1px,transparent 1.3px), radial-gradient(ellipse at center,#14314a,transparent 76%);
+  background-size: 16px 16px, auto;
+}
+.ugm-circuits, .ugm-circuits svg { position:absolute; inset:0; width:100%; height:100%; }
+.ugm-drone {
+  position: relative; display: flex; align-items: center; height: 72px; padding: 0 20px 0 14px;
+  gap: 10px; font-size: 21px; font-weight: 600; border-bottom: 1px solid #295067; background: #0c2539;
+}
+.ugm-drone > svg { width: 56px; height: 56px; }
+.ugm-drone span { margin-left: auto; font: 500 16px/1 var(--f-mono); color: #7cece5; }
+.ugm-chip {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  background: #10243c; border-radius: 10px; border: 2px solid var(--tone); color: #eef7ff;
+  font-size: 16px; font-weight: 600;
+}
+.ugm-chip > svg { width: 28px; height: 28px; }
+.ugm-chip::before, .ugm-chip::after { content:""; position:absolute; left:50%; transform:translateX(-50%); height:3px; width:22px; background:var(--tone); }
+.ugm-chip::before { top:0; }
+.ugm-chip::after { bottom:0; }

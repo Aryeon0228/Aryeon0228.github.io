@@ -1,21 +1,24 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#000000"><title>UI/UX Lab | Studio Penumbra</title>
-<meta name="description" content="카드의 글자와 버튼을 직접 배치하고 두 화면을 비교해 보세요. 색과 간격, 시각적 위계가 시선에 미치는 영향을 실험합니다.">
+<meta name="description" content="게임 HUD와 메뉴, 앱과 카드에 필요한 요소를 직접 배치하고 두 화면을 비교해 보세요. 색과 간격, 시각적 위계가 시선에 미치는 영향을 실험합니다.">
 <link rel="icon" type="image/png" href="assets/penumbra.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap"><link rel="stylesheet" href="fonts-kr.css?v=f5f1e4258488">
 <link rel="stylesheet" href="penumbra-ui.css?v=164270ef4933"><link rel="stylesheet" href="lab-navigation.css?v=92bb80db9502"><link rel="stylesheet" href="lab-shell.css?v=478189637747"><link rel="stylesheet" href="lab-kit.css?v=7156ae9e3ed6"><link rel="stylesheet" href="uiux-perception.css?v=aff6bbf61897"><link rel="stylesheet" href="uiux-behavior.css?v=ed8e26c0ce2b"><link rel="stylesheet" href="uiux-review.css?v=2aa04049ea8a"><link rel="stylesheet" href="uiux-lab.css?v=f87c4444c150">
 <script src="penumbra-ui.js?v=6fe9293ba561" defer></script><script src="lab-shell.js?v=b794c3fe6da1" defer></script>
-<script type="module" src="uiux-lab.mjs?v=da6e5f64d6e2"></script>
+<script type="module" src="uiux-lab.mjs?v=7bb0f0a4d632"></script>
 <script src="lab-navigation.js?v=263f95e71844" defer></script>
 <link rel="stylesheet" href="lab-polish.css?v=4d06a4dd47ce">
 <script type="module" src="lab-polish.mjs?v=30613cb6f99b"></script>
 <link rel="stylesheet" href="lab-typography.css?v=20628783388b">
 <link rel="stylesheet" href="lab-interface.css?v=998a54355e5c">
-<link rel="stylesheet" href="uiux-layout.css?v=4af5b57d8918">
+<link rel="stylesheet" href="uiux-layout.css?v=1286a28b16f6">
 <link rel="stylesheet" href="uiux-compare.css?v=577f743e9f3f">
 <link rel="stylesheet" href="uiux-compare-examples.css?v=839e84d740a1">
 <link rel="stylesheet" href="uiux-compare-scenes.css?v=347574db4399">
 <link rel="stylesheet" href="uiux-compare-details.css?v=3ebdaa1d2bce">
+<link rel="stylesheet" href="uiux-huds.css?v=03f8b8bb1584">
+<link rel="stylesheet" href="uiux-menus.css?v=d1827d65615c">
+<link rel="stylesheet" href="uiux-apps.css?v=5d0885f13d89">
 </head><body data-lab="uiux"><a class="skip-link" href="#main-content">실험으로 건너뛰기</a>
 <div class="site-header"><nav class="site-nav nav-wrap" aria-label="주 메뉴">
   <a class="wordmark" href="https://studio-penumbra.com/#home" aria-label="Studio Penumbra 처음으로"><span class="brand-orbit" aria-hidden="true"><svg viewBox="0 0 36 28" focusable="false"><defs><linearGradient id="brand-limb" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0" stop-color="#ddd"/><stop offset=".52" stop-color="#999" stop-opacity=".3"/><stop offset="1" stop-color="#777" stop-opacity=".12"/></linearGradient><linearGradient id="brand-crescent" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0" stop-color="#eee" stop-opacity=".3"/><stop offset=".3" stop-color="#fff"/><stop offset=".65" stop-color="#ddd" stop-opacity=".8"/><stop offset="1" stop-color="#999" stop-opacity=".08"/></linearGradient><linearGradient id="brand-ring-shadow" gradientUnits="userSpaceOnUse" x1="1" y1="14" x2="35" y2="14"><stop offset="0" stop-color="#999"/><stop offset=".38" stop-color="#bbb"/><stop offset=".53" stop-color="#999" stop-opacity=".65"/><stop offset=".63" stop-color="#777" stop-opacity="0"/><stop offset=".74" stop-color="#777" stop-opacity="0"/><stop offset=".88" stop-color="#999" stop-opacity=".8"/><stop offset="1" stop-color="#aaa"/></linearGradient></defs><ellipse cx="18" cy="14" rx="17" ry="4" fill="none" stroke="#777"/><circle cx="18" cy="14" r="10.5" fill="#000" stroke="url(#brand-limb)"/><path d="M18 3.5A10.5 10.5 0 0 0 18 24.5" fill="none" stroke="url(#brand-crescent)" stroke-width="1.6"/><path d="M1 14A17 4 0 0 0 35 14" fill="none" stroke="url(#brand-ring-shadow)"/></svg></span><span><small>STUDIO</small>PENUMBRA</span></a>

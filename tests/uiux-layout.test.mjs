@@ -11,7 +11,7 @@ function boxesFor(mission, values = mission.example) {
   });
 }
 
-for (const mission of missions) {
+for (const mission of missions.filter(m=>!m.pieces)) {
   test(`${mission.name} starts with room to improve and has a full-credit example`, () => {
     const start = evaluateLayout(mission, boxesFor(mission, mission.start));
     assert.ok(start.score < 100);
@@ -21,7 +21,7 @@ for (const mission of missions) {
   });
 }
 
-const ticket = missions[0];
+const ticket = missions.find(m=>m.id==='ticket');
 // A centered ticket with the two groups in reverse order from the supplied example.
 function centeredTicket(keySize = 34) {
   const boxes = boxesFor(ticket, [

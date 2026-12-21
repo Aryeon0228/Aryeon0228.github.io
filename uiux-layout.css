@@ -15,19 +15,26 @@ body[data-lab="uiux"] .ux-top .uiux-heading {padding:0}
 .ux-modes [aria-current="page"] {color:var(--ux-mint); background:#243732; font-weight:600}
 #uiux-principles {margin-top:20px}
 #uiux-layout {
-  max-width:1180px; margin:auto; padding:26px 0 32px;
+  max-width:1180px; margin:auto; padding:20px 0 32px;
   color:var(--k9); font-size:15px; line-height:1.5;
 }
-.uxl-intro {text-align:center; margin:0 auto 24px}
+.uxl-intro {text-align:center; margin:0 auto 20px}
 #uxl-heading {font-size:clamp(20px,2vw,26px); font-weight:600; letter-spacing:-.035em; text-wrap:balance; outline:0}
 #uxl-heading span {color:var(--ux-mint); white-space:nowrap}
 .uxl-intro p {margin:8px 0 0; color:var(--k7)}
 .uxl-workbench {
-  display:grid; grid-template-columns:minmax(190px, .76fr) minmax(392px, 2fr) minmax(300px,1fr);
+  display:grid; grid-template-columns:minmax(204px, .84fr) minmax(392px, 2fr) minmax(300px,1fr);
   gap:clamp(14px,2vw,28px); align-items:start;
 }
-.uxl-list h3 {margin:6px 0 16px; font-size:16px}
-.uxl-missions {display:grid; gap:10px}
+.uxl-list, .uxl-rules {grid-column:1}
+.uxl-rules {grid-row:2}
+.uxl-stage {grid-area:1/2/3/3}
+.uxl-tools {grid-area:1/3/3/4}
+.uxl-list h3 {margin:0; font-size:16px}
+.uxl-progress {display:flex; align-items:center; justify-content:space-between; gap:8px}
+.uxl-progress span {color:var(--ux-mint); font:500 14px var(--f-mono); white-space:nowrap}
+.uxl-categories {display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:12px 0 14px}
+.uxl-missions {display:grid; gap:7px}
 #uiux-layout button, #uiux-layout select {
   display:flex; align-items:center; justify-content:center; min-height:44px; gap:8px;
   font:500 15px/1.4 var(--f-ko); padding:8px; border:1px solid transparent;
@@ -36,21 +43,26 @@ body[data-lab="uiux"] .ux-top .uiux-heading {padding:0}
 #uiux-layout :is(button,select):not([data-item]):enabled:hover {background-color:#383b41; color:white}
 #uiux-layout button:disabled {cursor:default; opacity:.5}
 #uiux-layout .uxl-missions button {
-  gap:14px; padding:10px; text-align:left; justify-content:start; background:var(--k1); border-radius:10px;
+  gap:12px; padding:8px; text-align:left; justify-content:start; background:var(--k1); border-radius:10px;
 }
 #uiux-layout .uxl-missions [aria-pressed="true"] {
   border-color:var(--ux-mint); background:#182c29; color:var(--ux-mint); font-weight:600;
 }
-.uxl-missions img {width:clamp(48px,4.5vw,64px); height:54px; border-radius:6px; object-fit:cover}
+.uxl-thumb {flex:none; width:46px; height:46px; border-radius:7px; overflow:hidden; background:#222a40}
+.uxl-thumb :is(img,svg) {display:block; width:100%; height:100%; object-fit:cover}
+#uiux-layout #uxl-jump {display:none}
+#uiux-layout .uxl-categories button {font-size:14px; font-weight:500; background:#1e2022; color:var(--k7); padding:4px}
+#uiux-layout .uxl-categories button[aria-pressed="true"] {background:var(--ux-mint); color:var(--ux-on-mint); font-weight:600}
+#uiux-layout [data-do="shuffle"] {margin-top:12px; width:100%; background:transparent; border:1px solid var(--k3); font-size:14px}
 .uxl-missions small {display:block; margin-top:4px; color:var(--k7); font-size:13px; font-weight:400}
-.uxl-rules {margin-top:20px; font-size:14px; color:var(--k7); line-height:1.65}
+.uxl-rules {margin-top:-10px; font-size:14px; color:var(--k7); line-height:1.65}
 .uxl-rules summary {cursor:pointer; padding:10px 0; border-top:1px solid var(--k2); color:var(--k8)}
 .uxl-rules summary:hover {color:var(--ux-mint)}
 .uxl-rules ul {margin:8px 0; padding-left:18px}
 .uxl-rules li {margin-bottom:6px}
 .uxl-stage {
-  scroll-margin:64px 0 12px; align-self:stretch; min-width:0; display:flex; align-items:center; flex-direction:column; justify-content:center;
-  padding:24px 14px 16px; border-radius:14px; border:1px solid #292b32;
+  scroll-margin:64px 0 12px; align-self:start; min-width:0; display:flex; align-items:center; flex-direction:column; justify-content:center;
+  padding:20px 14px 8px; border-radius:14px; border:1px solid #292b32;
   background:radial-gradient(circle,#ffffff12 .8px,transparent 1px) center/16px 16px,
     radial-gradient(ellipse at 65% 24%,#383246 0,transparent 69%), #16191e;
 }
@@ -67,13 +79,28 @@ body[data-lab="uiux"] .ux-top .uiux-heading {padding:0}
   color:#fff; padding:5px 10px; font:500 11px/1.3 var(--f-mono); letter-spacing:.08em;
 }
 .uxl-paper {position:relative; height:316px}
+.uxl-card.uxl-mono {filter:grayscale(1)}
+.uxl-paper.uxl-scene {height:472px; isolation:isolate}
+.uxl-background {position:absolute; inset:0; pointer-events:none}
+.uxl-background > svg {display:block}
+.uxl-widget {display:block; transform-origin:left top; pointer-events:none}
+.uxl-widget svg {display:block}
+#uiux-layout .uxl-paper.uxl-scene button {
+  display:block; background:none; color:white; font:400 15px/1 var(--f-ko); letter-spacing:0;
+  white-space:normal; text-align:left; border-radius:5px;
+}
+#uiux-layout .uxl-scene button[aria-pressed="true"] {
+  box-shadow:0 0 0 5px #07172459,0 0 0 7px #071724; outline-offset:4px;
+}
+#uiux-layout .uxl-scene button:enabled:active {opacity:.88}
+.uxl-h-guide {pointer-events:none; position:absolute; inset-inline:0; border-top:1px dashed var(--uxl-outline); z-index:3}
 #uiux-layout .uxl-paper button {
   position:absolute; width:max-content; min-height:0; border:0; padding:0; border-radius:2px;
   white-space:pre; touch-action:none; cursor:grab; font:400 16px/1.3 var(--f-ko);
   letter-spacing:-.025em; opacity:1; transition:none; -webkit-touch-callout:none;
 }
-#uiux-layout .uxl-paper :is([data-item="0"],[data-item="3"]) {font-weight:650; font-family:var(--f-lat)}
-#uiux-layout .uxl-paper [data-item="4"] {width:312px; height:48px; border-radius:9px; font-weight:600}
+#uiux-layout .uxl-paper:not(.uxl-scene) :is([data-item="0"],[data-item="3"]) {font-weight:650; font-family:var(--f-lat)}
+#uiux-layout .uxl-paper:not(.uxl-scene) [data-item="4"] {width:312px; height:48px; border-radius:9px; font-weight:600}
 #uiux-layout .uxl-paper button:enabled:hover {outline:1px dashed var(--uxl-outline); outline-offset:4px}
 #uiux-layout .uxl-paper button:enabled:active {cursor:grabbing}
 #uiux-layout .uxl-paper button:is([aria-pressed="true"],:focus-visible) {
@@ -86,7 +113,19 @@ body[data-lab="uiux"] .ux-top .uiux-heading {padding:0}
 .uxl-paper [aria-pressed="true"]::before {top:-9px; left:-9px}
 .uxl-paper [aria-pressed="true"]::after {right:-9px; bottom:-9px}
 .uxl-guide {pointer-events:none; position:absolute; inset-block:0; border-left:1px dashed var(--uxl-outline); z-index:3}
-#uxl-hint {margin:16px 0 0; color:var(--k7); text-align:center; font-size:13px}
+.uxl-stage-bar {width:min(100%,360px); margin:8px 0 0; display:flex; align-items:center; justify-content:space-between}
+#uiux-layout .uxl-stage-bar button {background:transparent; font-size:13px; gap:6px; color:var(--k8)}
+#uiux-layout .uxl-stage-bar button[aria-pressed="true"] {background:#33413e; color:var(--ux-mint)}
+#uiux-layout .uxl-stage-bar button svg {width:17px}
+.uxl-keys {margin-top:14px; color:var(--k6); text-align:center; font-size:12px}
+.uxl-placement {display:flex; justify-content:space-between; margin-top:16px}
+.uxl-coords {white-space:pre; font:500 14px var(--f-mono); color:var(--ux-mint)}
+#uiux-layout .uxl-reveal button[data-item][aria-pressed="false"]:enabled {
+  outline:2px dashed #ffdb8a; outline-offset:2px; box-shadow:0 0 0 5px #141521b3;
+}
+#uiux-layout .uxl-reveal button[data-item][aria-pressed="false"]:enabled:hover {
+  outline-color:var(--uxl-outline); outline-style:solid;
+}
 .uxl-tools {padding:16px 20px 20px; min-width:0; background:var(--k1); border-radius:12px}
 .uxl-row {display:flex; align-items:center; justify-content:space-between; gap:6px; min-height:36px}
 .uxl-editor label,.uxl-editor #uxl-color {font-weight:500; color:var(--k9)}
@@ -94,7 +133,10 @@ body[data-lab="uiux"] .ux-top .uiux-heading {padding:0}
 #uiux-layout #uxl-element {display:block; width:100%; padding:8px 12px; font-size:16px; border-color:#45474c; appearance:auto; color-scheme:dark}
 .uxl-position {margin:12px 0 20px}
 .uxl-position button {flex:1}
-.uxl-position [data-move="up"] {margin-left:8px}
+.uxl-position:not(.uxl-nudge) [data-move="up"] {margin-left:8px}
+.uxl-nudge [data-move="center"] {order:1; margin-left:8px}
+.uxl-position.uxl-nudge {margin-top:6px; margin-bottom:10px}
+
 .uxl-row output,.uxl-contrast {font-size:14px; color:var(--ux-mint); font-variant-numeric:tabular-nums}
 .uxl-contrast.uxl-low {color:var(--ux-peach)}
 #uiux-layout #uxl-size {display:block; width:100%; padding:0; margin:0 0 12px; height:44px; accent-color:var(--ux-mint); cursor:pointer}
@@ -115,7 +157,7 @@ body[data-lab="uiux"] .ux-top .uiux-heading {padding:0}
 #uiux-layout .uxl-report h3 {display:flex; justify-content:space-between; align-items:baseline; font-size:17px; outline:none}
 .uxl-report h3 b {color:var(--ux-mint); font-size:26px}
 .uxl-report ul {list-style:none; padding:0; margin:16px 0; font-size:14px}
-.uxl-report li {display:grid; grid-template-columns:48px 1fr; gap:8px; padding:9px 0; border-top:1px solid var(--k2); color:var(--k8)}
+.uxl-report li {display:grid; grid-template-columns:max-content 1fr; gap:8px; padding:9px 0; border-top:1px solid var(--k2); color:var(--k8)}
 .uxl-report strong {color:var(--ux-mint); font-weight:500}
 .uxl-report .uxl-revise strong {color:var(--ux-peach)}
 #uiux-layout [data-do="example"] {width:min(100%,360px); margin-top:14px; background:#17191f; border-color:var(--k4)}
@@ -123,13 +165,19 @@ body[data-lab="uiux"] .ux-top .uiux-heading {padding:0}
 .uxl-report .uxl-commands {margin-top:16px}
 @media(max-width:1040px) {
   .uxl-workbench {grid-template-columns:minmax(0,1.4fr) minmax(290px,1fr); gap:16px}
-  .uxl-list {grid-column:1/-1; display:contents}
-  .uxl-list h3 {display:none}
-  .uxl-missions {grid-column:1/-1; grid-template-columns:repeat(3,minmax(0,1fr))}
-  .uxl-rules {grid-column:1/-1; order:4; margin:0}
-  #uiux-layout .uxl-missions button {padding:6px; gap:10px}
-  .uxl-missions img {width:52px; height:48px}
-  .uxl-stage {padding:16px 12px}
+  .uxl-stage, .uxl-tools {grid-area:auto}
+  .uxl-list {grid-column:1/-1; display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:6px; align-items:center}
+  #uiux-layout .uxl-list [data-do="shuffle"] {display:flex; margin:0; width:auto}
+  .uxl-list .uxl-progress {display:block; padding-right:6px}
+  .uxl-list .uxl-progress h3 {display:none}
+  .uxl-rules {grid-column:1/-1; grid-row:auto; order:4}
+  .uxl-categories, .uxl-missions {display:none}
+  #uiux-layout #uxl-jump {display:block; width:100%; min-width:0; background:#1a1c20; color:var(--ux-mint); font-size:16px; color-scheme:dark; appearance:auto; padding-inline:12px}
+  .uxl-rules {margin:0}
+  .uxl-rules ul {padding-left:20px}
+  .uxl-rules summary {border:none}
+  .uxl-workbench {position:relative}
+  .uxl-stage {padding:16px 12px 6px}
   .uxl-tools {padding:12px 16px 16px}
 }
 @media(max-width:760px) {
@@ -141,10 +189,14 @@ body[data-lab="uiux"] .ux-top .uiux-heading {padding:0}
   .uxl-intro {margin-bottom:14px}
   .uxl-intro p {font-size:14px; margin-top:6px}
   .uxl-workbench {grid-template-columns:minmax(0,1fr); gap:12px}
-  .uxl-missions {gap:6px}
-  #uiux-layout .uxl-missions button {font-size:14px; padding:4px; justify-content:center}
-  .uxl-missions img, .uxl-missions small, #uxl-hint {display:none}
-  .uxl-stage {padding:12px; overflow:hidden}
+  .uxl-stage {padding:12px 12px 4px; overflow:hidden}
+  #uiux-layout #uxl-jump {font-size:14px; padding-inline:6px}
+  #uiux-layout .uxl-list [data-do="shuffle"] {font-size:13px; padding:4px 6px; gap:3px}
+  .uxl-list .uxl-progress {padding-right:0}
+  .uxl-progress span {font-size:12px}
+  .uxl-stage-bar {margin-top:4px}
+  .uxl-keys {display:none}
+  .uxl-placement {margin-top:6px}
   .uxl-tools {padding:8px 14px 14px}
   .uxl-editor {display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:4px 8px}
   .uxl-editor > * {grid-column:1/-1}
@@ -159,7 +211,11 @@ body[data-lab="uiux"] .ux-top .uiux-heading {padding:0}
   .uxl-report {padding-top:6px}
 }
 @media(max-width:380px) {
-  #uiux-layout .uxl-missions button,.ux-modes a {font-size:13px}
+  .ux-modes a {font-size:13px}
   .uxl-stage {padding:8px}
-  .uxl-position [data-move="up"] {margin-left:0}
+  .uxl-position:not(.uxl-nudge) [data-move="up"] {margin-left:0}
+  #uiux-layout .uxl-list [data-do="shuffle"] svg {display:none}
+  #uiux-layout #uxl-jump {font-size:13px}
+  .uxl-nudge [data-move="center"] {margin-left:0}
+  #uiux-layout .uxl-stage-bar button {padding-inline:3px; font-size:12px}
 }

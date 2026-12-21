@@ -1,4 +1,4 @@
-import {mountLayout} from './uiux-layout.mjs?v=55af9d9c9515';
+import {mountLayout} from './uiux-layout.mjs?v=c9353ac2a372';
 import {mountCompare} from './uiux-compare.mjs?v=1eebaf9da1c7';
 import {perceptionModules} from './uiux-perception.mjs?v=ad0bef6c9a14';
 import {behaviorModules} from './uiux-behavior.mjs?v=97d1a45fffe3';
