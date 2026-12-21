@@ -15,7 +15,7 @@ function harness(saved='ko') {
     closest() { return false; }
   }
   const text = value => ({nodeType:3,data:value});
-  const title=text('김소연 | Studio Penumbra'), copy=text('  게임 아트를 만들고, 만드는 법을 가르칩니다.\n'), menu=text('메뉴');
+  const title=text('김소연 | Studio Penumbra'), copy=text('  게임 아트 제작과 교육을 병행합니다.\n'), menu=text('메뉴');
   const image = new Element({'aria-label':'행성과 고리 회전'});
   const p = new Element({},[copy]), menuElement = new Element({},[menu]);
   const ko=new Element(), en=new Element(); ko.dataset.language='ko'; en.dataset.language='en';
@@ -37,11 +37,11 @@ function harness(saved='ko') {
 test('English changes copy, metadata and accessible labels without replacing content nodes; Korean restores exact whitespace',()=>{
   const h=harness();const sameNode=h.p.childNodes[0];h.language('en');
   assert.equal(h.root.lang,'en');assert.equal(h.storage.get('penumbra-language'),'en');
-  assert.equal(h.copy.data,'  I create game art and teach how it is made.\n');
+  assert.equal(h.copy.data,'  I work as a game artist and educator.\n');
   assert.equal(h.title.data,'Soyoun Kim | Studio Penumbra');
   assert.equal(h.image.getAttribute('aria-label'),'Rotate the planet and rings');
   assert.equal(h.p.childNodes[0],sameNode);
-  h.language('ko');assert.equal(h.copy.data,'  게임 아트를 만들고, 만드는 법을 가르칩니다.\n');
+  h.language('ko');assert.equal(h.copy.data,'  게임 아트 제작과 교육을 병행합니다.\n');
   assert.equal(h.image.getAttribute('aria-label'),'행성과 고리 회전');
 });
 test('saved English also translates dynamic menu and accessibility changes, then restores their latest Korean source',()=>{
@@ -52,7 +52,23 @@ test('saved English also translates dynamic menu and accessibility changes, then
 });
 test('new About copy matches the supplied English wording, and inline fragments retain word boundaries',()=>{
   assert.equal(english['AI를 활용해 작업과 학습을 돕는 웹과 앱을 제작합니다.'],'I use AI to build web tools and apps for creation and learning.');
-  assert.equal(english['막히는 지점을 함께 짚고 실현 가능한 해법을 찾습니다.'],'I collaborate to pinpoint bottlenecks and find practical solutions.');
+  assert.equal(english['제작 과정의 문제를 분석하고 구체적인 개선 방향을 제시합니다.'],'I analyze production challenges and recommend specific improvements.');
   assert.match(english['주당 담당 시수']+english['입니다. 누적 강의시간과 구분해 표기합니다.'],/hours for/);
   assert.match('Run Script'+english['에서'],/Script and/);
+});
+
+test('portfolio headings and status messages have matching translations in the published source', () => {
+  const read = filename => readFileSync(new URL('../' + filename, import.meta.url), 'utf8');
+  const html = read('index.html');
+  const portfolio = html.match(/<dialog[^>]*id="colorzzle-view"[\s\S]*?<\/dialog>/)[0];
+  const copy = [
+    html.match(/<p class="hero-intro">([^<]+)<\/p>/)[1],
+    ...Array.from(portfolio.matchAll(/<h3>([^<]+)<\/h3>/g), match => match[1]),
+    ...['home-interface.js', 'home-music.js', 'home-scene.js'].flatMap(file =>
+      Array.from(read(file).matchAll(/(?:status\.textContent = |showSceneFallback\()'([^']*[가-힣][^']*)'/g), match => match[1]))
+  ];
+  for (const text of copy) {
+    assert.ok(english[text], text);
+    assert.doesNotMatch(text, /(?:했어요|드려요)\.|\?$/);
+  }
 });

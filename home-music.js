@@ -52,7 +52,7 @@ export function setupMusic(audio, button, status, page = document) {
       stopFade();
       audio.pause();
       show('error');
-      status.textContent = '음악을 재생하지 못했어요. 음악 버튼을 다시 눌러 주세요.';
+      status.textContent = '음악을 재생할 수 없습니다. 음악 버튼을 다시 눌러 주세요.';
     }
   }
 
@@ -77,7 +77,7 @@ export function setupMusic(audio, button, status, page = document) {
     stopFade();
     audio.pause();
     show('error');
-    status.textContent = '음악을 불러오지 못했어요. 잠시 후 다시 눌러 주세요.';
+    status.textContent = '음악을 불러오지 못했습니다. 잠시 후 다시 눌러 주세요.';
     audio.removeAttribute('src');
   });
 

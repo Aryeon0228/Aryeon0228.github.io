@@ -184,7 +184,7 @@
     status.hidden=false;
     document.querySelector('.tele').hidden=true;
   }
-  if(typeof THREE === 'undefined'){ showSceneFallback('3D 화면을 불러오지 못했어요. 인터넷 연결을 확인한 뒤 새로고침해 주세요.'); return; }
+  if(typeof THREE === 'undefined'){ showSceneFallback('3D 화면을 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 새로고침해 주세요.'); return; }
 
   var renderer, sceneReady=false;
   try{
@@ -195,7 +195,7 @@
     // 판에 박아 두면 번들을 올릴 때마다 어긋난다. 실제 값을 읽어 쓴다.
     var engLabel = document.getElementById('t-eng');
     if(engLabel) engLabel.textContent = 'THREE r' + THREE.REVISION;
-  }catch(e){ showSceneFallback('3D 화면을 표시할 수 없어 기본 이미지를 보여드려요. 브라우저의 그래픽 가속 설정을 확인해 주세요.'); return; }
+  }catch(e){ showSceneFallback('3D 화면을 불러올 수 없어 기본 이미지로 대체했습니다. 브라우저의 그래픽 가속 설정을 확인해 주세요.'); return; }
   var isDay=document.documentElement.dataset.theme==='day';
   var uDay={value:isDay ? 1 : 0};
   renderer.setClearColor(isDay ? 0xdce5f3 : 0x000000, 1);

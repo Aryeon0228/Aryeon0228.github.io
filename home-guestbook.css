@@ -1,4 +1,21 @@
 /* Lucian UX/UI Prompt #113, #388, #467, #469 · MIT (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/ */
+/* 잉 in 픽셀 드로잉. IBM Plex Sans KR, SIL OFL 1.1 (assets/fonts/guestbook-kr-LICENSE.txt). */
+@font-face {
+  font-family:'IBM Plex Sans KR';
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+  src:url("assets/fonts/guestbook-kr-400.woff2?v=d8d02102dfb0") format("woff2");
+  unicode-range:U+C789;
+}
+@font-face {
+  font-family:'IBM Plex Sans KR';
+  font-style:normal;
+  font-weight:500;
+  font-display:swap;
+  src:url("assets/fonts/guestbook-kr-500.woff2?v=7b854d2533dd") format("woff2");
+  unicode-range:U+C789;
+}
 /* Move space from below the book to above it without lengthening the walk to the meadow. */
 .pn-guestbook {
   --gb-paper: #191919;

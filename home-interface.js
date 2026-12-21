@@ -39,10 +39,10 @@
       try {
         await navigator.clipboard.writeText(email);
         copy.dataset.state = 'copied';
-        status.textContent = '이메일 주소를 복사했어요.';
+        status.textContent = '이메일 주소를 복사했습니다.';
       } catch (_) {
         copy.dataset.state = 'error';
-        status.textContent = '복사 실패 · 주소를 직접 선택해 주세요.';
+        status.textContent = '복사할 수 없습니다. 주소를 직접 선택해 주세요.';
       } finally {
         copy.disabled = false;
         timer = setTimeout(() => {
