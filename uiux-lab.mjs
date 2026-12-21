@@ -1,5 +1,5 @@
 import {mountLayout} from './uiux-layout.mjs?v=c9353ac2a372';
-import {mountCompare} from './uiux-compare.mjs?v=1eebaf9da1c7';
+import {mountCompare} from './uiux-compare.mjs?v=287446472cc6';
 import {perceptionModules} from './uiux-perception.mjs?v=ad0bef6c9a14';
 import {behaviorModules} from './uiux-behavior.mjs?v=97d1a45fffe3';
 import {reviewModules} from './uiux-review.mjs?v=1c62aaa0ad99';

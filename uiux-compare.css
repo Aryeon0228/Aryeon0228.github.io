@@ -2,14 +2,41 @@
   max-width: 920px;
   margin: 0 auto;
   padding: 16px 0 48px;
-  scroll-margin-top: calc(var(--lab-header-height, 52px) + 12px);
   color: var(--k9);
   font: 500 15px/1.55 var(--f-ko);
 }
-.uxc-meter, .uxc-strip, .uxc-label, .uxc-buttons { display: flex; align-items: center; }
-.uxc-meter { gap: 20px; color: var(--k7); font-size: 14px; }
+.uxc-meter, .uxc-strip, .uxc-label, .uxc-buttons, .uxc-bar, .uxc-decks { display: flex; align-items: center; }
+.uxc-bar {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+  scroll-margin-top: calc(var(--lab-header-height, 52px) + 12px);
+}
+.uxc-decks { border-radius: 10px; background: var(--k2); padding: 3px; }
+.uxc-bar button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 15px;
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+  color: var(--k7);
+  font: 600 15px/1.35 var(--f-ko);
+  cursor: pointer;
+}
+.uxc-bar b { font: 500 14px/1 var(--f-mono); }
+.uxc-decks [aria-pressed="true"] { color: var(--k10); background: var(--k3); }
+.uxc-decks [aria-pressed="true"] b { color: var(--ux-mint); }
+.uxc-bar .uxc-view { padding-inline: 6px; color: var(--k8); }
+.uxc-meter { gap: 16px; color: var(--k7); font-size: 14px; }
 .uxc-meter b { margin-left: 4px; color: var(--k10); font: 600 15px/1.4 var(--f-mono); }
-.uxc-strip { flex: 1; gap: 4px; }
+.uxc-stage { color: var(--ux-violet); font-weight: 650; }
+.uxc-strip { flex: 1; gap: 3px; }
+.uxc-strip .uxc-gap { margin-left: 6px; }
 .uxc-strip span { flex: 1; height: 5px; background: var(--k3); border-radius: 5px; }
 .uxc-strip .uxc-now { background: var(--ux-violet); }
 .uxc-strip .uxc-hit { background: var(--ux-mint); }
@@ -24,6 +51,12 @@
   outline: none;
 }
 .uxc-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 420px)); gap: 28px; justify-content: center; }
+.uxc-solo { max-width: 500px; margin-inline: auto; }
+.uxc-solo .uxc-buttons { justify-content: center; margin-top: 14px; }
+.uxc-solo .uxc-buttons button { flex: 1; max-width: 160px; padding-inline: 4px; }
+.uxc-solo .uxc-buttons button[aria-pressed="true"] { background: #b5a5ff1a; }
+.uxc-solo .uxc-buttons button[aria-pressed="true"]::before { content: none; }
+.uxc-solo .uxc-choice { cursor: default; }
 .uxc-choice {
   display: block;
   width: 100%;
@@ -98,6 +131,11 @@
 .uxc-score { margin: 20px 0 8px; font-size: 20px; line-height: 1.2; }
 .uxc-score strong { font-size: clamp(46px, 8vw, 58px); letter-spacing: -.04em; color: var(--ux-mint); }
 #uxc-count { margin: 0; color: var(--k9); }
+.uxc-stages { padding: 0; margin: 26px auto; max-width: 440px; list-style: none; }
+.uxc-stages li { display: flex; align-items: center; gap: 16px; color: var(--k8); margin-block: 8px; }
+.uxc-stages b { font: 500 15px/1 var(--f-mono); }
+.uxc-track, .uxc-track span { display: block; border-radius: 5px; background: var(--k3); height: 6px; flex: 1; }
+.uxc-track span { background: var(--ux-mint); }
 .uxc-topics {
   display: grid;
   grid-template-columns: max-content 1fr;
@@ -110,7 +148,12 @@
 }
 .uxc-topics dt { font-weight: 650; }
 .uxc-topics dd { margin: 0; color: var(--k8); }
+@media (hover: none), (max-width: 680px) {
+  .uxc-keytip { display: none; }
+}
 @media (hover: hover) {
+  .uxc-bar button:hover { color: var(--k10); }
+  .uxc-bar .uxc-view:hover { background: var(--k2); }
   .uxc-choice:enabled:hover { color: var(--ux-violet); }
   .uxc-choice:enabled:hover .uxc-screen { box-shadow: 0 0 0 3px currentColor; }
   .uxc-buttons :is(a,button):hover { border-color: var(--k10); }
@@ -122,13 +165,19 @@
   .uxc-pair { grid-template-columns: minmax(0, 420px); gap: 9px; }
   .uxc-label { margin-top: 2px; }
   #uxc-question { margin: 16px auto 18px; }
-  .uxc-meter { gap: 10px; }
-  .uxc-strip { gap: 2px; }
+  .uxc-bar { margin-bottom: 12px; }
+  .uxc-bar button { font-size: 14px; padding-inline: 10px; gap: 5px; }
+  .uxc-meter { gap: 9px; flex-wrap: wrap; font-size: 13px; justify-content: space-between; }
+  .uxc-meter b { margin-left: 2px; font-size: 14px; }
+  .uxc-strip { gap: 2px; flex-basis: 100%; order: 1; }
+  .uxc-strip .uxc-gap { margin-left: 4px; }
   .uxc-answer, .uxc-tip { margin-top: 8px; }
   .uxc-buttons { gap: 7px; }
   .uxc-buttons :is(a,button) { padding-inline: 10px; font-size: 14px; }
 }
 @media (max-width: 374px) {
+  .uxc-bar button { padding-inline: 7px; }
+  .uxc-bar .uxc-view svg { display: none; }
   .uxc-answer .uxc-buttons > * { flex: 1; }
   .uxc-answer .uxc-primary { flex-basis: 100%; }
 }
