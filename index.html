@@ -329,6 +329,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 .tool-tags{display:flex;flex-wrap:wrap;gap:10px;padding:4px 0 30px}.tool-tags span{font-size:12px;color:#bbb;border:1px solid #333;padding:6px 12px}
 .portfolio-footer{padding:28px 0;border-top:0;color:var(--g2);font:12px/1.6 var(--f-mono)}
 .portfolio-footer>.wrap{display:flex;justify-content:space-between;gap:20px}
+.portfolio-footer p{margin:0}
+.portfolio-footer p span{display:inline-block}
 @media(max-width:1099px){
  .site-nav{height:66px}
  .site-header .nav-shortcuts{display:flex;align-items:center;gap:18px;order:2;margin-left:auto}
@@ -1035,7 +1037,15 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
   </div>
 </section></div></section></main>
 <div class="planet-landing" aria-hidden="true"><div class="planet-landing-fallback"></div></div>
-<footer class="portfolio-footer"><div class="wrap"><span>© 2026 Studio Penumbra · 김소연</span><a href="#home">Back to top ↑</a></div></footer>
+<footer class="portfolio-footer">
+  <div class="wrap">
+    <p>
+      <span>© 2026 Studio Penumbra · 김소연.</span> <span lang="en">All rights reserved.</span><br>
+      <span>사업자등록번호</span> <span>706-34-01155</span>
+    </p>
+    <a href="#home">Back to top ↑</a>
+  </div>
+</footer>
 
 <script defer src="vendor/three/three.home.min.js?v=3a5717da4c80"></script>
 <script defer src="home-scene.js?v=a653fe8f8b3b"></script>
@@ -1051,6 +1061,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 <script type="module" src="home-music.js?v=c8c27863793b"></script>
 <script src="guestbook-config.js?v=7677ca4c65e2" defer></script>
 <script type="module" src="home-guestbook.mjs?v=f26e2483a3db"></script>
-<script type="module" src="home-language.mjs?v=808456d97dd0"></script>
+<script type="module" src="home-language.mjs?v=7531f40fc62d"></script>
 </body>
 </html>
