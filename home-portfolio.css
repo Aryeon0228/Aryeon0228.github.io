@@ -71,10 +71,9 @@ html:has(.work-viewer[open]) { overflow:hidden; }
 .scene-data .tele .lbl { color:var(--copy); }
 
 /* Selected work. Each title is the single primary target, including its image. */
-.selected-grid { display:grid; grid-template-columns:minmax(0,45fr) minmax(0,37fr); gap:clamp(20px,2.4vw,32px); }
+.selected-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(20px,2.4vw,32px); }
 .feature { min-width:0; position:relative; }
 .feature-image { aspect-ratio:16/9; width:100%; position:relative; overflow:hidden; background:var(--k2); border-radius:9px; }
-.feature-game .feature-image { aspect-ratio:960/444; }
 .feature-image img { display:block; width:100%; height:100%; object-fit:cover; transition:filter .3s; }
 .feature p,.viewer-body p { margin:9px 0 0; color:var(--copy); font-size:var(--body-size); line-height:1.75; letter-spacing:-.018em; text-wrap:pretty; }
 .feature .feature-kind { font-size:13px; color:var(--g2); line-height:1.55; letter-spacing:.008em; margin:22px 0 2px; }
@@ -218,11 +217,11 @@ html[data-theme="day"] .career-date { color:var(--copy); }
 }
 .game-entry:last-of-type { border-bottom:1px solid var(--ln); }
 .job-image { aspect-ratio:16/9; overflow:hidden; border-radius:8px; background:var(--k2); }
-.job-image img,.studio-link { display:block; width:100%; height:100%; object-fit:cover; }
-.studio-link { display:flex; justify-content:center; gap:6px; align-items:center; font:400 14px/1.4 var(--f-lat); border:1px solid var(--ln2); border-radius:inherit; color:var(--support); }
-.studio-link svg { width:13px; }
+a.job-image { position:relative; z-index:2; cursor:zoom-in; }
+a.job-image img { object-position:55% center; }
+.job-image img { display:block; width:100%; height:100%; object-fit:cover; }
 .job-title h4 { font:500 clamp(17px,1.45vw,21px)/1.45 var(--f-lat); letter-spacing:-.01em; }
-.job-studio { text-wrap:balance; margin:5px 0 0; color:var(--g2); font-size:14px; }
+.job-project { text-wrap:balance; margin:5px 0 0; color:var(--g2); font-size:14px; }
 .job-action { position:absolute; right:0; top:50%; transform:translateY(-50%); display:flex; align-items:center; gap:10px; color:var(--support); font:400 14px/1.5 var(--f-ko); }
 .job-more { position:relative; z-index:2; width:fit-content; }
 .job-more summary,.course-detail summary { width:fit-content; max-width:100%; padding:0 4px 0 0; color:var(--support); font:400 14px/1.5 var(--f-ko); }
@@ -359,8 +358,6 @@ html[data-theme="day"] .career-date { color:var(--copy); }
   .feature .feature-role { margin-top:5px; }
   .feature-result { font-size:13px; margin-top:11px; padding-top:12px; }
   .feature .feature-kind { margin-top:13px; font-size:12px; }
-  .feature-game .feature-image { aspect-ratio:960/444; }
-  .feature-train .feature-image { aspect-ratio:16/9; }
   .lab-index .view-switch { width:174px; }
   .view-switch button { font-size:13px; padding-inline:8px; }
   #lab .is-list .work-card-face { grid-template-columns:1fr 44px; gap:3px 8px; padding:14px 0; }
@@ -374,7 +371,7 @@ html[data-theme="day"] .career-date { color:var(--copy); }
   .job-title { grid-column:2; }
   .job-action,.job-action span { font-size:0; gap:0; }
   .job-title h4 { font-size:16px; }
-  .job-studio { font-size:13px; margin-top:3px; }
+  .job-project { font-size:13px; margin-top:3px; }
   .game-entry .career-date { grid-column:2; }
   .job-more summary { font-size:13px; }
   .teaching-actions { gap:0 14px; }
@@ -420,7 +417,6 @@ html[data-theme="day"] .career-date { color:var(--copy); }
   .hero-intro { font-size:13.8px; }
   .job-image { aspect-ratio:1.22; }
   .game-entry { grid-template-columns:62px 1fr 17px; gap:5px 11px; }
-  .job-image .studio-link { font-size:12px; gap:2px; }
 }
 
 /* In landscape keep the controls in the first view and leave a clear sweep across the name. */

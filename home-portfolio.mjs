@@ -114,9 +114,10 @@ document.addEventListener('click', event => {
   event.preventDefault();
   if (viewer === art) {
     const row = link.closest('.game-entry');
-    art.querySelector('h2').textContent = link.querySelector('.job-name').textContent.trim();
-    art.querySelector('.viewer-studio').textContent = row.querySelector('.job-studio').textContent;
+    art.querySelector('h2').textContent = row.querySelector('.job-name').textContent.trim();
+    art.querySelector('.viewer-project').textContent = row.querySelector('.job-project').textContent;
     const content = row.querySelector('template').content.cloneNode(true);
+    for (const paragraph of row.querySelectorAll('.job-more p')) content.append(paragraph.cloneNode(true));
     art.style.setProperty('--art-width', content.querySelector('img').getAttribute('width') + 'px');
     art.querySelector('.art-detail').replaceChildren(content);
   }
