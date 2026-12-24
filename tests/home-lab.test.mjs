@@ -15,7 +15,7 @@ const cards = Array.from(grid.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)
 });
 
 test('each Lab launch names the visible action and its destination in both languages', () => {
-  assert.equal(cards.length, 11);
+  assert.equal(cards.length, 12);
   assert.equal(new Set(cards.map(card => card.action)).size, cards.length);
   for (const { title, action, label } of cards) {
     assert.ok(label?.includes(action) && label.includes(title), title);
@@ -34,6 +34,7 @@ test('Lab cards link directly to the experiment shown in the preview', () => {
     ['Shader Lab', 'shader-lab.html#start'],
     ['UV Lab', 'uv-lab.html#start'],
     ['Game Feel Lab', 'impact-lab.html#guide'],
+    ['Animation Lab', 'animation-lab.html'],
   ]) assert.equal(destinations.get(name), new URL(path, base).href, name);
 });
 
@@ -71,7 +72,7 @@ test('the list and previews share one labeled set of Labs in reading order', () 
   }), [
     ['색과 빛', 'Color Lab', 'Light Lab', 'Focus Lab'],
     ['재질과 셰이더', 'Shader Lab', 'PBR Lab', 'UV Lab', 'Interior Lab'],
-    ['인터랙션', 'UI/UX Lab', 'Game Feel Lab'],
+    ['인터랙션', 'UI/UX Lab', 'Game Feel Lab', 'Animation Lab'],
     ['장면 구성', 'Prompt Lab', 'Composition Lab'],
   ]);
   assert.equal(new Set(cards.map(card => card.url.href)).size, cards.length);

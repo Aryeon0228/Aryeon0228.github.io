@@ -235,6 +235,14 @@ body[data-lab] .lab-heading p {
 .lab-connection a:hover{color:#fff;text-decoration-color:currentColor}
 .lab-connection a:focus-visible{outline:2px solid #ddd;outline-offset:5px}
 
+/* Keep the last lab visible when the full wordmark returns at 1361px. */
+@media (min-width: 1200px) and (max-width: 1439px) {
+  body[data-lab] .lab-navigation { gap: 12px; }
+}
+@media (min-width: 1200px) and (max-width: 1279px) {
+  body[data-lab] .lab-navigation { font-size: 12px; }
+}
+
 @media (max-width: 1360px) and (min-width: 1200px) {
   body[data-lab] .site-header .wordmark > span:last-child { display: none; }
 }

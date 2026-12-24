@@ -1,20 +1,20 @@
 // Keep the current lab visible, with a simple picker on narrow screens.
 for (const nav of document.querySelectorAll('.lab-navigation')) {
-  // Add the new experiment before building either the desktop list or mobile picker.
-  if (![...nav.querySelectorAll('a')].some(link => new URL(link.href).pathname.endsWith('/impact-lab.html'))) {
-    const impact = document.createElement('a');
-    impact.href = 'impact-lab.html';
-    impact.textContent = 'Game Feel Lab';
-    if (window.location.pathname.endsWith('/impact-lab.html')) impact.setAttribute('aria-current', 'page');
-    nav.append(impact);
+  // Complete the shared list before building the desktop links and mobile picker.
+  function ensureLab(path, title, before) {
+    let link = [...nav.querySelectorAll('a')].find(item => new URL(item.href).pathname.endsWith('/' + path));
+    if (!link) {
+      link = document.createElement('a');
+      link.href = path;
+      link.textContent = title;
+      nav.insertBefore(link, before || null);
+    }
+    if (window.location.pathname.endsWith('/' + path)) link.setAttribute('aria-current', 'page');
+    return link;
   }
-  if (!nav.querySelector('a[href="shader-lab.html"]')) {
-    const shader = document.createElement('a');
-    shader.href = 'shader-lab.html'; shader.textContent = 'Shader Lab';
-    if (window.location.pathname.endsWith('/shader-lab.html')) shader.setAttribute('aria-current', 'page');
-    const pbr = [...nav.querySelectorAll('a')].find(link => new URL(link.href).pathname.endsWith('/brdf-viewer.html'));
-    if (pbr) pbr.before(shader); else nav.append(shader);
-  }
+  const animation = ensureLab('animation-lab.html', 'Animation Lab');
+  ensureLab('impact-lab.html', 'Game Feel Lab', animation);
+  ensureLab('shader-lab.html', 'Shader Lab', nav.querySelector('a[href$="brdf-viewer.html"]'));
   const links = [...nav.querySelectorAll('a')];
   const current = links.find(link => link.getAttribute('aria-current') === 'page');
 

@@ -81,6 +81,6 @@ test('each portfolio view has one initial choice and every Lab still has a match
     }
   }
   const questions = [...html.matchAll(/class="lab-question">([^<]+)/g)].map(m => m[1]);
-  assert.equal(new Set(questions).size, 11);
+  assert.equal(new Set(questions).size, 12);
   for (const question of questions) assert.ok(english[question], question);
 });

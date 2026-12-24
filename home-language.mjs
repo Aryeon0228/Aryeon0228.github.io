@@ -1,4 +1,4 @@
-import { english } from './home-translations.mjs?v=8c51c0e09e75';
+import { english } from './home-translations.mjs?v=9d80a33dbd1b';
 
 const root = document.documentElement;
 const key = 'penumbra-language';

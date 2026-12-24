@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101112">
+  <title>Animation Lab | Studio Penumbra</title>
+  <meta name="description" content="애니메이션 12원칙과 19가지 속도 연출을 실험합니다. 로봇의 점프와 주행, 도로 위 카메라의 움직임을 한 프레임씩 비교해 보세요.">
+  <link rel="icon" type="image/png" href="assets/penumbra.png">
+  <link rel="stylesheet" href="fonts-kr.css?v=f5f1e4258488">
+  <link rel="stylesheet" href="penumbra-ui.css?v=164270ef4933">
+  <link rel="stylesheet" href="lab-navigation.css?v=f01db1cccc49">
+  <link rel="stylesheet" href="lab-kit.css?v=7156ae9e3ed6">
+  <link rel="stylesheet" href="lab-typography.css?v=20628783388b">
+  <link rel="stylesheet" href="lab-interface.css?v=998a54355e5c">
+  <link rel="stylesheet" href="animation-lab.css?v=2e931975b7ff">
+  <script src="penumbra-ui.js?v=6fe9293ba561" defer></script>
+  <script src="lab-navigation.js?v=d4d1cbdc328e" defer></script>
+  <script type="module" src="animation-lab.mjs?v=bef9d9fb7332"></script>
+</head>
+<body data-lab="animation">
+<a class="skip-link" href="#main-content">실험으로 건너뛰기</a>
+<div class="site-header"><nav class="site-nav nav-wrap" aria-label="주 메뉴">
+  <a class="wordmark" href="index.html#home" aria-label="Studio Penumbra 처음으로"><span class="brand-orbit" aria-hidden="true"><svg viewBox="0 0 36 28" focusable="false"><defs><linearGradient id="brand-limb" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0" stop-color="#ddd"/><stop offset=".52" stop-color="#999" stop-opacity=".3"/><stop offset="1" stop-color="#777" stop-opacity=".12"/></linearGradient><linearGradient id="brand-crescent" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0" stop-color="#eee" stop-opacity=".3"/><stop offset=".3" stop-color="#fff"/><stop offset=".65" stop-color="#ddd" stop-opacity=".8"/><stop offset="1" stop-color="#999" stop-opacity=".08"/></linearGradient><linearGradient id="brand-ring-shadow" gradientUnits="userSpaceOnUse" x1="1" y1="14" x2="35" y2="14"><stop offset="0" stop-color="#999"/><stop offset=".38" stop-color="#bbb"/><stop offset=".53" stop-color="#999" stop-opacity=".65"/><stop offset=".63" stop-color="#777" stop-opacity="0"/><stop offset=".74" stop-color="#777" stop-opacity="0"/><stop offset=".88" stop-color="#999" stop-opacity=".8"/><stop offset="1" stop-color="#aaa"/></linearGradient></defs><ellipse cx="18" cy="14" rx="17" ry="4" fill="none" stroke="#777"/><circle cx="18" cy="14" r="10.5" fill="#000" stroke="url(#brand-limb)"/><path d="M18 3.5A10.5 10.5 0 0 0 18 24.5" fill="none" stroke="url(#brand-crescent)" stroke-width="1.6"/><path d="M1 14A17 4 0 0 0 35 14" fill="none" stroke="url(#brand-ring-shadow)"/></svg></span><span><small>STUDIO</small>PENUMBRA</span></a>
+  <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="site-menu"><span class="menu-toggle-label">메뉴</span><span class="menu-toggle-icon" aria-hidden="true"></span></button>
+  <div class="site-links" id="site-menu"><a href="index.html#career" data-section="career"><span class="nav-number" aria-hidden="true">01</span><span>Career</span><span class="nav-korean">실무 · 강의 경력</span></a><a href="index.html#lab" data-section="lab" aria-current="location"><span class="nav-number" aria-hidden="true">02</span><span>Lab</span><span class="nav-korean">실험 · 제작 도구</span></a><a href="index.html#research" data-section="research"><span class="nav-number" aria-hidden="true">03</span><span>Research</span><span class="nav-korean">논문 · 연구</span></a><a href="index.html#education" data-section="education"><span class="nav-number" aria-hidden="true">04</span><span>Education</span><span class="nav-korean">학력 · 학위</span></a><a href="index.html#awards" data-section="awards"><span class="nav-number" aria-hidden="true">05</span><span>Awards</span><span class="nav-korean">수상 내역</span></a><a href="index.html#about" data-section="about"><span class="nav-number" aria-hidden="true">06</span><span>About / Contact</span><span class="nav-korean">소개 · 연락처</span></a><a class="nav-cv" href="Kim_Soyeon_CV_Public.pdf?v=2d336743152b" download aria-label="이력서 PDF 다운로드">CV <span aria-hidden="true">↓</span></a></div>
+</nav><div class="lab-navigation-bar"><nav class="lab-navigation" aria-label="랩 이동"><a href="https://pixel-pow.com/">Color Lab</a><a href="lighting-lab.html">Light Lab</a><a href="focus-lab.html">Focus Lab</a><a href="shader-lab.html">Shader Lab</a><a href="brdf-viewer.html">PBR Lab</a><a href="uv-lab.html">UV Lab</a><a href="interior-mapping.html">Interior Lab</a><a href="https://pixel-pow.com/composition">Composition Lab</a><a href="uiux-lab.html">UI/UX Lab</a><a href="impact-lab.html">Game Feel Lab</a><a href="animation-lab.html" aria-current="page">Animation Lab</a></nav></div></div>
+
+<main class="study-shell" id="main-content">
+  <header class="lab-heading">
+    <h1>Animation <b>Lab</b></h1>
+    <nav class="chapters" aria-label="실험 주제">
+      <a href="#squash" data-chapter="principles">애니메이션 12원칙</a>
+      <a href="#speed-2d" data-chapter="side">2D 속도감</a>
+      <a href="#speed-3d" data-chapter="road">3D 속도감</a>
+    </nav>
+    <button id="reset" class="text-button">초기화</button>
+  </header>
+  <noscript><p>애니메이션을 보려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+  <div class="workspace" hidden>
+    <div class="sidebar">
+      <nav class="lesson-picker" aria-label="실험 선택">
+        <div class="lk-seg" id="modes">
+          <a id="solo">하나씩 보기</a>
+          <a id="combine">조합하기</a>
+        </div>
+        <select id="choice" aria-label="비교할 항목"></select>
+        <div id="lesson-links"></div>
+      </nav>
+      <section id="mix" aria-label="효과 조합">
+        <div class="mix-title">
+          <h3>효과 <span id="count"></span></h3>
+          <button class="text-button" id="toggle-all"></button>
+        </div>
+        <div id="effects"></div>
+      </section>
+    </div>
+    <section class="player" aria-labelledby="lesson-title">
+      <header class="lesson-heading">
+        <h2 id="lesson-title" aria-live="polite"></h2>
+        <span id="term" lang="en"></span>
+        <label class="check"><input id="guides" type="checkbox">보조선</label>
+      </header>
+      <div class="stages">
+        <figure><canvas id="base" width="720" height="432" role="img"></canvas><figcaption></figcaption><span class="speed" aria-hidden="true"></span></figure>
+        <figure><canvas id="result" width="720" height="432" role="img"></canvas><figcaption></figcaption><span class="speed" aria-hidden="true"></span></figure>
+      </div>
+      <div class="transport">
+        <button class="lk-btn lk-btn-primary" type="button" id="play" title="재생">
+          <svg class="playback-icon" viewBox="0 -960 960 960" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path class="playback-play" d="m400-320 240-160-240-160v320Zm80 240q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-43 9-84.5t26-80.5l62 62q-8 26-12.5 51.5T160-480q0 134 93 227t227 93q134 0 227-93t93-227q0-134-93-227t-227-93q-27 0-52.5 4.5T377-783l-61-61q40-18 80-27t84-9q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80ZM220-680q-25 0-42.5-17.5T160-740q0-25 17.5-42.5T220-800q25 0 42.5 17.5T280-740q0 25-17.5 42.5T220-680Zm260 200Z"/><path class="playback-pause" d="M360-360h80v-240h-80v240Zm160 0h80v-240h-80v240ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-43 9-84.5t26-80.5l62 62q-8 26-12.5 51.5T160-480q0 134 93 227t227 93q134 0 227-93t93-227q0-134-93-227t-227-93q-27 0-52.5 4.5T377-783l-61-61q40-18 80-27t84-9q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80ZM220-680q-25 0-42.5-17.5T160-740q0-25 17.5-42.5T220-800q25 0 42.5 17.5T280-740q0 25-17.5 42.5T220-680Zm260 200Z"/></svg>
+          <span>재생</span>
+        </button>
+        <div class="frame-buttons">
+          <button type="button" id="back" title="한 프레임 이전" aria-label="한 프레임 이전">−1<span>f</span></button>
+          <button type="button" id="forward" title="한 프레임 다음" aria-label="한 프레임 다음">+1<span>f</span></button>
+        </div>
+        <div class="ruler">
+          <input type="range" id="time" min="0" max="239" value="0" step="1" aria-label="재생 위치">
+        </div>
+        <span class="clock"><span id="clock"></span><span class="total"> / 4.00</span> s</span>
+        <select id="rate" aria-label="재생 속도">
+          <option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option>
+        </select>
+      </div>
+      <div class="settings">
+        <div id="gain">
+          <label for="amount"></label>
+          <input type="range" id="amount" min="0" max="100" value="82">
+          <output for="amount" id="percent"></output>
+        </div>
+        <button class="lk-btn" id="freeze">핵심 장면 정지</button>
+      </div>
+      <p id="comparison"></p>
+    </section>
+    <section class="notes" aria-labelledby="question">
+      <h3 id="question"></h3>
+      <p id="explanation"></p>
+      <a id="related"></a>
+    </section>
+  </div>
+  <details class="references">
+    <summary>실험 방법과 참고 자료</summary>
+    <p>두 화면은 4초 동안 같은 시계를 따라 움직입니다. 재생 막대를 끌면 두 장면이 함께 멈춥니다. −1f와 +1f로 1초의 60분의 1씩 앞뒤를 살펴보세요.</p>
+    <p>2D와 3D 주행은 같은 가속·감속 곡선을 사용합니다. 2D의 ‘관성과 미끄러짐’은 제동 시간을 늘려 실제 정지 거리도 바꿉니다. 3D 장면은 도로와 차량의 위치를 원근 투영해 그립니다.</p>
+    <p>12원칙은 프랭크 토머스와 올리 존스턴의 <cite lang="en">The Illusion of Life: Disney Animation</cite>에 수록된 원칙을 바탕으로 구성했습니다. 속도 연출 19가지는 별도의 응용 실험입니다.</p>
+    <a href="https://a.dolimg.com/media/en-US/disneyeducationalproductions/noma/pdf/DE1775_NOMA_TG.pdf#page=12" target="_blank" rel="noopener noreferrer">디즈니 애니메이션 12원칙 교육 자료 (영문 PDF, 새 탭)</a>
+  </details>
+</main>
+<footer class="portfolio-footer"><span>© 2026 Studio Penumbra · 김소연</span><a href="index.html#lab-experiments">Back to Lab ↗</a></footer>
+</body>
+</html>
