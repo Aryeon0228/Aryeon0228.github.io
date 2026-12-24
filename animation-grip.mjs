@@ -1,4 +1,4 @@
-import { beat } from './animation-beats.mjs?v=3092428d0f92';
+import { beat } from './animation-beats.mjs?v=44e0cd4018c4';
 
 const ink = '#0d203c';
 const pale = ['#fffef2', '#fff9e7', '#dce7ec', '#92acc7'];

@@ -13,10 +13,10 @@
   <link rel="stylesheet" href="lab-kit.css?v=7156ae9e3ed6">
   <link rel="stylesheet" href="lab-typography.css?v=20628783388b">
   <link rel="stylesheet" href="lab-interface.css?v=998a54355e5c">
-  <link rel="stylesheet" href="animation-lab.css?v=48d49fc44521">
+  <link rel="stylesheet" href="animation-lab.css?v=53aff77c925b">
   <script src="penumbra-ui.js?v=6fe9293ba561" defer></script>
   <script src="lab-navigation.js?v=d4d1cbdc328e" defer></script>
-  <script type="module" src="animation-lab.mjs?v=d0eb18a58826"></script>
+  <script type="module" src="animation-lab.mjs?v=45ef7ed303f5"></script>
 </head>
 <body data-lab="animation">
 <a class="skip-link" href="#main-content">실험으로 건너뛰기</a>
@@ -55,15 +55,21 @@
         </div>
         <div id="effects"></div>
       </section>
-      <section id="timing-mix" aria-label="동작별 시작 시점" hidden>
+      <section id="timing-mix" aria-label="동작별 시작 시점과 길이" hidden>
         <div class="mix-title">
-          <h3>시작 시점 <span id="beat-label"></span></h3>
+          <h3>동작별 설정 <span id="beat-label"></span></h3>
           <button type="button" class="text-button" id="mix-toggle"></button>
         </div>
         <div id="tracks"></div>
         <template id="track-template">
           <div class="timing-track">
             <label class="check"><input type="checkbox" checked><span></span></label>
+            <span class="track-seconds"></span>
+          </div>
+        </template>
+        <template id="track-control">
+          <div class="track-control">
+            <label></label>
             <div class="offset-track">
               <button type="button" class="text-button" data-step="-1">−</button>
               <input type="range" step="1">
@@ -72,7 +78,10 @@
             <output></output>
           </div>
         </template>
-        <button type="button" class="lk-btn" id="mix-sync">동시에 시작</button>
+        <div class="mix-actions">
+          <button type="button" class="lk-btn" id="mix-sync">동시에 시작</button>
+          <button type="button" class="lk-btn" id="mix-lengths" title="선택한 동작의 길이만 기본값으로 되돌리기">기본 길이로</button>
+        </div>
       </section>
     </div>
     <section class="player" aria-labelledby="lesson-title">
@@ -142,7 +151,9 @@
     <summary>실험 방법과 참고 자료</summary>
     <p>두 화면은 4초 동안 같은 시계를 따라 움직입니다. 재생 막대를 끌면 두 장면이 함께 멈춥니다. −1f와 +1f로 1초의 60분의 1씩 앞뒤를 살펴보세요.</p>
     <p>캐릭터 연기 팁은 초당 60프레임을 기준으로 합니다. 시간차를 조절하면 두 동작을 비교하기 좋은 순간에 멈춥니다. 재생 막대로 직접 멈춘 프레임은 그대로 유지됩니다. 부위 이름을 누르면 해당 부위가 움직이기 시작하는 프레임으로 이동합니다.</p>
-    <p>연기 타이밍 조합에서는 선택한 동작이 기준 화면에서 모두 60프레임에 시작합니다. 조합 화면에서는 각 동작을 최대 24프레임 앞당기거나 늦출 수 있습니다. 체크를 풀면 두 화면에서 해당 동작이 빠집니다. 별에서 다시 시선을 돌릴 때도 같은 시간차가 적용됩니다.</p>
+    <p>연기 타이밍 조합의 기준 화면에서는 모든 동작이 60프레임에 시작합니다. 눈동자는 6프레임, 눈 깜빡임은 16프레임, 고개와 어깨는 각각 24프레임 동안 움직입니다.</p>
+    <p>조합 화면에서는 동작의 시작을 최대 24프레임 앞당기거나 늦추고, 길이를 1~48프레임으로 조절할 수 있습니다. 눈 깜빡임은 눈을 감았다 뜰 때까지 최소 2프레임이 걸립니다. 돌아올 때도 같은 설정을 씁니다.</p>
+    <p>체크를 풀면 두 화면에서 해당 동작이 빠집니다. ‘동시에 시작’은 시작 시점만, ‘기본 길이로’는 동작 길이만 되돌립니다. 막대 양끝의 숫자를 누르면 시작과 끝 프레임으로 이동합니다.</p>
     <p>기본 시간차는 로봇의 연기를 비교하기 위해 정한 예시입니다. 참고 자료는 각 장면 아래에서 볼 수 있습니다.</p>
     <p>2D와 3D 주행은 같은 가속·감속 곡선을 사용합니다. 2D의 ‘관성과 미끄러짐’은 제동 시간을 늘려 실제 정지 거리도 바꿉니다. 3D 장면은 도로와 차량의 위치를 원근 투영해 그립니다.</p>
     <p>12원칙은 프랭크 토머스와 올리 존스턴의 <cite lang="en">The Illusion of Life: Disney Animation</cite>에 수록된 원칙을 바탕으로 구성했습니다. 속도 연출 19가지는 별도의 응용 실험입니다.</p>

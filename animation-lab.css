@@ -3,16 +3,16 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("assets/fonts/animation-kr-400.woff2?v=8392fd9b2f5b") format("woff2");
-  unicode-range: U+2212,U+AC14,U+B18D,U+B4EF,U+B7AD,U+BB47,U+BED7,U+C274,U+C379,U+C950,U+C958,U+CC48,U+D034,U+D301;
+  src: url("assets/fonts/animation-kr-400.woff2?v=3396a4691186") format("woff2");
+  unicode-range: U+2212,U+AC14,U+B18D,U+B4EF,U+B730,U+B7AD,U+BB47,U+BED7,U+C274,U+C379,U+C950,U+C958,U+CC48,U+D034,U+D301;
 }
 @font-face {
   font-family: 'IBM Plex Sans KR';
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url("assets/fonts/animation-kr-500.woff2?v=0316740dfb94") format("woff2");
-  unicode-range: U+2212,U+AC14,U+B18D,U+B4EF,U+B7AD,U+BB47,U+BED7,U+C274,U+C379,U+C950,U+C958,U+CC48,U+D034,U+D301;
+  src: url("assets/fonts/animation-kr-500.woff2?v=03ec059d1d09") format("woff2");
+  unicode-range: U+2212,U+AC14,U+B18D,U+B4EF,U+B730,U+B7AD,U+BB47,U+BED7,U+C274,U+C379,U+C950,U+C958,U+CC48,U+D034,U+D301;
 }
 body[data-lab="animation"] {
   --rail: 224px;
@@ -360,30 +360,79 @@ body[data-lab="animation"] main select { border-radius:8px; }
   .acting .stages figure { width:100%; }
 }
 
-/* Acting mixer. Keep the four timings aligned to the same zero mark. */
+/* The two controls share a scale across actions. Only offsets have a zero tick. */
 #beat-label { margin-left:4px; color:var(--k6); font-weight:400; }
 .timing-track {
   display:grid;
   align-items:center;
   grid-template-columns:1fr auto;
   border-top:1px solid var(--k2);
+  font-variant-numeric:tabular-nums;
+  padding-bottom:8px;
 }
 .timing-track .check { gap:8px; width:fit-content; }
-.timing-track output {
-  grid-area:1/2;
-  padding-right:8px;
-  font-variant-numeric:tabular-nums;
-  text-align:right;
+.track-seconds { padding-right:8px; color:var(--k7); }
+.track-control {
+  grid-column:1/-1;
+  display:grid;
+  align-items:center;
+  grid-template-columns:40px minmax(0,1fr) 48px;
+  column-gap:4px;
 }
-.timing-track .offset-track { grid-column:1/-1; margin-bottom:8px; }
-.timing-track .offset-track button { background:var(--lk-well); }
-.timing-track:has(:disabled[type=range]) :is(output,.offset-track) { opacity:.5; }
-#mix-sync { width:100%; margin-top:8px; background:var(--k2); }
-#mix-sync:enabled:hover { background:var(--k3); }
-#mix-sync:disabled { opacity:.5; cursor:default; }
+.track-control label { color:var(--k7); padding-left:8px; }
+.track-control output { text-align:right; padding-right:4px; }
+.track-control .offset-track { gap:4px; }
+.track-control .offset-track button { background:transparent; }
+.track-control .offset-track button:enabled:hover { background:var(--k2); }
+.track-length input[type=range] { background:none; }
+.timing-track:has(input:disabled) .track-control { opacity:.5; }
+.mix-actions { display:flex; gap:8px; margin-top:8px; }
+.mix-actions button { flex:1; background:var(--k2); padding-inline:4px; }
+.mix-actions button:enabled:hover { background:var(--k3); }
+.mix-actions button:disabled { opacity:.5; cursor:default; }
+
+/* One frame scale for all intervals in the first turn. */
+.acting.mixing #cues { display:grid; flex:1 1 400px; gap:0; }
+.acting.mixing #cues:empty { display:none; }
+.cue-range {
+  display:grid;
+  grid-template-columns:116px minmax(0,1fr) 56px;
+  align-items:center;
+  gap:8px;
+}
+.cue-range button:first-child { text-align:left; }
+.cue-range button:last-child { text-align:right; }
+.cue-range span {
+  display:block;
+  position:relative;
+  overflow:hidden;
+  height:22px;
+  background:linear-gradient(#424549,#424549) no-repeat center / 100% 2px;
+}
+.cue-range span::before, .cue-range span::after {
+  content:"";
+  position:absolute;
+}
+.cue-range span::before {
+  left:var(--start);
+  width:var(--span);
+  min-width:2px;
+  top:6px;
+  height:10px;
+  border-radius:3px;
+  background:#86dcd9;
+}
+.cue-range span::after {
+  left:calc(var(--playhead) - 1px);
+  width:2px;
+  inset-block:0;
+  background:white;
+  box-shadow:0 0 0 1px #101112;
+}
+.cue-range:focus-within span::before, .cue-range:hover span::before { background:#b8f8f6; }
 @media(min-width:1024px) {
-  .acting.mixing { --rail:clamp(260px,21vw,308px); }
-  .acting.mixing + .references { margin-left:calc(clamp(260px,21vw,308px) + var(--gutter)); }
+  .acting.mixing { --rail:clamp(296px,23vw,352px); }
+  .acting.mixing + .references { margin-left:calc(clamp(296px,23vw,352px) + var(--gutter)); }
 }
 @media(max-width:1023px) {
   #timing-mix { order:1; min-width:0; }
@@ -392,21 +441,30 @@ body[data-lab="animation"] main select { border-radius:8px; }
   .acting.mixing #comparison { order:4; }
   .acting.mixing .notes { order:5; }
   #timing-mix .mix-title { padding:0; }
-  .timing-track { grid-template-columns:108px minmax(0,1fr) 56px; column-gap:8px; }
-  .timing-track output { grid-area:auto; padding-right:0; }
-  .timing-track .check { padding:0; gap:8px; }
-  .timing-track .offset-track { grid-column:auto; margin:0; gap:8px; }
-  .timing-track .offset-track button { background:transparent; }
-  #mix-sync { margin:4px 0 0; }
+  .mix-actions { margin:4px 0 0; }
 }
-@media(max-width:424px) {
-  .timing-track { grid-template-columns:96px minmax(0,1fr) 48px; column-gap:0; }
-  .timing-track .offset-track { gap:2px; }
+@media(min-width:360px) and (max-width:1023px) {
+  .timing-track { grid-template-columns:112px minmax(0,1fr); padding-bottom:0; }
+  .timing-track .check { grid-area:1/1; padding:0; }
+  .track-seconds { grid-area:2/1; padding-left:26px; }
+  .track-control { grid-column:2; }
+}
+@media(min-width:360px) and (max-width:479px) {
+  .timing-track { grid-template-columns:96px minmax(0,1fr); }
   .timing-track .check { gap:4px; }
+  .track-seconds { padding-left:22px; }
+  .track-control { grid-template-columns:28px minmax(0,1fr) 44px; gap:0; }
+  .track-control label { padding:0; }
+  .track-control output { padding:0; }
+  .track-control .offset-track { gap:0; }
 }
-@media(max-width:359px) {
-  .timing-track { grid-template-columns:88px minmax(0,1fr) 44px; }
-  .timing-track .offset-track { gap:0; }
-  .acting.mixing #cues { gap:0; }
-  .acting.mixing #cues button { padding:0 2px; }
+@media(max-width:599px) {
+  .acting.mixing #cues { flex-basis:100%; }
+  .cue-range { grid-template-columns:100px minmax(0,1fr) 44px; gap:4px; }
+}
+@media(max-width:599px) and (min-height:541px) {
+  /* Mask the scrolled controls across the full width of the sticky preview. */
+  .acting.mixing .stages figure:last-child { width:100%; }
+  .acting.mixing #result { width:min(100%,43vh); margin-inline:auto; }
+  .acting.mixing .stages figure:last-child figcaption { left:max(8px,calc(50% - 21.5vh + 8px)); }
 }

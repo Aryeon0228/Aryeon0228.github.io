@@ -6,7 +6,7 @@ import { duration, fps, trackLength, topSpeed, drive, withSkid,
 import { pose } from '../animation-principles.mjs';
 import { actingPose, mixedPose } from '../animation-acting.mjs';
 import { tracks, mixTakes, mixFrame } from '../animation-mix.mjs';
-import { firstBeat, maxShift, comparisonFrame, cueList } from '../animation-beats.mjs';
+import { firstBeat, returnBeat, maxShift, defaultLengths, maxLength, comparisonFrame, cueList } from '../animation-beats.mjs';
 
 const close = (actual, expected, tolerance = 1e-8) =>
   assert.ok(Math.abs(actual - expected) <= tolerance, actual + ' ≠ ' + expected);
@@ -71,7 +71,9 @@ test('muting any combination removes those movements from both takes and the sor
     const input = {...defaults};
     tracks.forEach(({key},i)=>{if (mask & 1<<i) input[key] = null});
     const {reference,channels,cues} = mixTakes(input);
-    assert.deepEqual(cues,tracks.filter(t=>input[t.key]!=null).map(t=>({part:t.part,frame:firstBeat+t.shift})));
+    assert.deepEqual(cues,tracks.filter(t=>input[t.key]!=null).map(t=>({
+      part:t.part, frame:firstBeat+t.shift, end:firstBeat+t.shift+defaultLengths[t.key]
+    })));
     for (const [key,field] of Object.entries(fields)) {
       if (input[key] !== null) {
         assert.equal(reference[key],0);
@@ -84,6 +86,57 @@ test('muting any combination removes those movements from both takes and the sor
   }
   const reversed = mixTakes({gaze:24,blink:null,head:-24,shoulders:0});
   assert.deepEqual(reversed.cues.map(c=>c.frame),[36,60,84]);
+});
+
+test('action lengths control their own endpoints and preserve the rest of the pose', () => {
+  assert.deepEqual(defaultLengths,{gaze:6,blink:16,head:24,shoulders:24});
+  assert.ok(firstBeat+maxShift+maxLength < returnBeat-maxShift);
+  assert.ok(returnBeat+maxShift+maxLength < duration*fps);
+  for (const {key,part} of tracks) {
+    const field = fields[key];
+    for (const shift of [-maxShift,0,maxShift]) {
+      const channels = {...defaults,[key]:shift};
+      for (let n=key==='blink'?2:1; n<=maxLength; n++) {
+        const lengths = {...defaultLengths,[key]:n};
+        const pair = mixTakes(channels,lengths);
+        const cue = pair.cues.find(c=>c.part===part);
+        assert.equal(cue.frame,firstBeat+shift);
+        assert.equal(cue.end,cue.frame+n);
+        const sample = f => mixedPose(f,channels,lengths);
+        for (const start of [firstBeat+shift,returnBeat+shift]) {
+          const from = sample(start)[field], to = sample(start+n)[field];
+          close(sample(start-1)[field],from);
+          close(sample(start+n+1)[field],to);
+          assert.notEqual(sample(start+1)[field],from);
+          assert.notEqual(sample(start+n-1)[field],to);
+          if (key === 'blink') {
+            close(from,0);
+            close(to,0);
+            close(sample(start+Math.floor(n/2)).blink,1);
+          } else assert.notEqual(from,to);
+        }
+        for (let f=0; f<duration*fps; f++) {
+          const a = sample(f), b = mixedPose(f,channels);
+          for (const other of Object.values(fields)) if (other!==field) close(a[other],b[other]);
+        }
+        assert.deepEqual(sample(0),sample(duration*fps-1));
+      }
+    }
+  }
+});
+
+test('a duration-only edit is visible at the suggested frame even with synchronized starts', () => {
+  const sync = mixTakes(defaults).reference;
+  for (const [key,field] of Object.entries(fields)) {
+    for (let n=key==='blink'?2:1; n<=maxLength; n++) {
+      const pair = mixTakes(sync,{...defaultLengths,[key]:n});
+      const f = mixFrame(pair,key);
+      const a = mixedPose(f,pair.reference);
+      const b = mixedPose(f,pair.channels,pair.lengths);
+      if (n===defaultLengths[key]) assert.deepEqual(a,b);
+      else assert.notEqual(a[field],b[field]);
+    }
+  }
 });
 
 test('the freeze frame reveals the edited action for every single nonzero offset', () => {

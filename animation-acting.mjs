@@ -1,7 +1,7 @@
 import { ellipse } from './animation-art.mjs?v=2bbb658cd2c5';
-import { beat, blinkAt, breathAt } from './animation-beats.mjs?v=3092428d0f92';
-import { drawGrip } from './animation-grip.mjs?v=10c2126a58a7';
-import { drawBalance } from './animation-balance.mjs?v=8054072e831d';
+import { beat, blinkAt, breathAt, defaultLengths } from './animation-beats.mjs?v=44e0cd4018c4';
+import { drawGrip } from './animation-grip.mjs?v=becf2f69ab84';
+import { drawBalance } from './animation-balance.mjs?v=a0f0a9586b12';
 
 const ink = '#091932';
 const cream = ['#fffff5', '#fff6e3', '#e4ecf0', '#a5bdd3', '#7894b4'];
@@ -129,15 +129,16 @@ export function actingPose(id, frame, offset, mood='curious') {
   };
 }
 
-// In the mixer each track has its own start. A muted track stays in its
-// initial pose, while a zero offset plays it on the reference beat.
-export function mixedPose(frame, {gaze, blink, head, shoulders}) {
-  const move = (shift, span) => shift == null ? 0 : beat(frame,shift,span);
+// Each track uses its own start and duration on both turns.
+// A muted track stays in its initial pose.
+export function mixedPose(frame, channels, lengths = defaultLengths) {
+  const move = key => channels[key] == null ? 0 :
+    beat(frame,channels[key],lengths[key] ?? defaultLengths[key]);
   return {
-    gaze: -.62 + 1.62*move(gaze,6),
-    blink: blink == null ? 0 : blinkAt(frame,blink),
-    turn: move(head,24),
-    torso: move(shoulders,24),
+    gaze: -.62 + 1.62*move('gaze'),
+    blink: channels.blink == null ? 0 : blinkAt(frame,channels.blink,lengths.blink),
+    turn: move('head'),
+    torso: move('shoulders'),
     brows:[0,0], curious:0, wary:0, chest:0, shoulders:0
   };
 }
@@ -260,12 +261,12 @@ function head(c,p,id,guides) {
   panel(c,faceX-25,109,50,7,3,'#607d9e');
 }
 
-export function drawActing(ctx,{frame,id,offset,guides,mood,channels}) {
+export function drawActing(ctx,{frame,id,offset,guides,mood,channels,lengths}) {
   background(ctx);
   if (id==='grip') return drawGrip(ctx,{frame,offset,guides});
   if (id==='balance') return drawBalance(ctx,{frame,offset,guides});
   const mixing=id==='acting-mix';
-  const p=mixing ? mixedPose(frame,channels) : actingPose(id,frame,offset,mood);
+  const p=mixing ? mixedPose(frame,channels,lengths) : actingPose(id,frame,offset,mood);
   const medium=mixing || id==='turn' || id==='breath';
   ctx.save();
   ctx.lineCap='round';

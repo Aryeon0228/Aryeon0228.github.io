@@ -1,4 +1,4 @@
-import { comparisonFrame, firstBeat } from './animation-beats.mjs?v=3092428d0f92';
+import { comparisonFrame, firstBeat } from './animation-beats.mjs?v=44e0cd4018c4';
 import { fps } from './animation-drive.mjs?v=3f08ff2f065d';
 
 const eyes = ['AnimSchool · 시선 이동', 'https://blog.animschool.edu/2022/08/31/animating-the-eye-dart/'];

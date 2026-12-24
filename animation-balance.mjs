@@ -1,5 +1,5 @@
 import { courier, ellipse } from './animation-art.mjs?v=2bbb658cd2c5';
-import { beat } from './animation-beats.mjs?v=3092428d0f92';
+import { beat } from './animation-beats.mjs?v=44e0cd4018c4';
 
 const ink = '#0a1b37';
 const deck = 373;

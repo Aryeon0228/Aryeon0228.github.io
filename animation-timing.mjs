@@ -1,11 +1,13 @@
 import { fps, duration } from './animation-drive.mjs?v=3f08ff2f065d';
-import { cueList, comparisonFrame, firstBeat, maxShift } from './animation-beats.mjs?v=3092428d0f92';
-import { connectMix, currentMix, mixKeyFrame, resetMix } from './animation-mix.mjs?v=8863d4bbfcc7';
+import { cueList, comparisonFrame, firstBeat, maxShift, defaultLengths, maxLength } from './animation-beats.mjs?v=44e0cd4018c4';
+import { connectMix, currentMix, mixKeyFrame, resetMix, tracks } from './animation-mix.mjs?v=d4e770d5189a';
 
 const $ = id => document.getElementById(id);
 const positions = new Map();
 let study, mood = 'curious';
 const offset = () => positions.get(study.id) ?? study.shift;
+const chartSpan = 2 * maxShift + maxLength;
+const chartPosition = frame => (frame - firstBeat + maxShift) / chartSpan * 100 + '%';
 const direction = delta => delta === 0 ? '동시 시작' :
   Math.abs(delta) + '프레임 ' + (delta < 0 ? '먼저' : '나중');
 
@@ -16,22 +18,23 @@ export function actingFrame() {
 export function timingAt(frame,applied) {
   if (applied) $('frame-clock').textContent = frame + ' / ' + (duration*fps - 1) + ' f';
   if (study.combined) {
-    const {channels,reference} = currentMix();
-    return {frame,channels:applied ? channels : reference};
+    const {channels,reference,lengths} = currentMix();
+    if (applied) $('cues').style.setProperty('--playhead',chartPosition(frame));
+    return {frame,channels:applied ? channels : reference,lengths:applied ? lengths : defaultLengths};
   }
   return {frame, mood, offset:applied ? offset() : 0};
 }
 
 function explainMix() {
-  const {cues} = currentMix();
+  const {cues,channels,lengths} = currentMix();
   if (!cues.length) return showTiming('동작 없음', '비교할 동작을 선택해 주세요.', cues);
   const start = cues[0].frame;
-  const gap = cues.at(-1).frame - start;
-  const note = gap ? '첫 동작과 마지막 동작은 ' + gap + '프레임(' +
-    Math.round(gap * 1000 / fps) + 'ms) 차이로 시작합니다.' :
-    start === firstBeat ? '두 장면이 같습니다. 동작별 시작 시점을 바꿔 보세요.' :
-    '선택한 동작을 기준보다 ' + Math.abs(start - firstBeat) + '프레임 ' +
-    (start < firstBeat ? '앞당겼습니다.' : '늦췄습니다.');
+  const span = Math.max(...cues.map(cue=>cue.end)) - start;
+  const same = tracks.every(({key}) => channels[key] == null ||
+    (channels[key] === 0 && lengths[key] === defaultLengths[key]));
+  const note = same ? '두 장면이 같습니다. 시작 시점이나 길이를 바꿔 보세요.' :
+    '첫 움직임부터 모든 동작이 끝날 때까지 ' + span + '프레임(' +
+    Math.round(span * 1000 / fps) + 'ms)이 걸립니다.';
   showTiming('조합 · ' + cues.length + '개 동작', note, cues);
 }
 
@@ -53,6 +56,17 @@ function update() {
   showTiming(label,note,cueList(study.id,study.anchor,study.part,n));
 }
 
+function frameButton(part,frame,end=false) {
+  const cue = document.createElement('button');
+  cue.type = 'button';
+  cue.className = 'text-button';
+  cue.dataset.frame = frame;
+  cue.textContent = (end ? '' : part + ' ') + frame + 'f';
+  cue.title = part + (end ? ' 끝' : ' 시작') + ' 프레임으로 이동 · ' + frame + 'f';
+  cue.setAttribute('aria-label',cue.title);
+  return cue;
+}
+
 function showTiming(label,note,cues) {
   $('comparison').hidden = false;
   $('comparison').textContent = note;
@@ -63,20 +77,26 @@ function showTiming(label,note,cues) {
     canvas.parentElement.querySelector('.speed').hidden = true;
   }
   const list = [];
-  cues.forEach(({frame, part},i) => {
+  $('cues').setAttribute('aria-label',study.combined ? '동작별 시작과 끝 프레임으로 이동' : '부위별 시작 프레임으로 이동');
+  cues.forEach(({frame,part,end},i) => {
+    if (study.combined) {
+      const row = document.createElement('div');
+      row.className = 'cue-range';
+      const bar = document.createElement('span');
+      bar.setAttribute('aria-hidden','true');
+      bar.style.setProperty('--start',chartPosition(frame));
+      bar.style.setProperty('--span',(end-frame) / chartSpan * 100 + '%');
+      row.append(frameButton(part,frame),bar,frameButton(part,end,true));
+      list.push(row);
+      return;
+    }
     if (i) {
       const divider = document.createElement('span');
       divider.textContent = frame === cues[i-1].frame ? '=' : '→';
       divider.setAttribute('aria-hidden','true');
       list.push(divider);
     }
-    const cue = document.createElement('button');
-    cue.type = 'button';
-    cue.className = 'text-button';
-    cue.dataset.frame = frame;
-    cue.textContent = part + ' ' + frame + 'f';
-    cue.title = cue.ariaLabel = part + ' 시작 프레임으로 이동 · ' + frame + 'f';
-    list.push(cue);
+    list.push(frameButton(part,frame));
   });
   $('cues').replaceChildren(...list);
 }

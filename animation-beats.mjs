@@ -3,6 +3,8 @@
 export const firstBeat = 60;
 export const returnBeat = 160;
 export const maxShift = 24;
+export const maxLength = 48;
+export const defaultLengths = Object.freeze({gaze:6, blink:16, head:24, shoulders:24});
 
 export function ease(t) {
   const p = Math.max(0, Math.min(1, t));
@@ -14,8 +16,13 @@ export function beat(frame, shift, duration) {
     ease((frame - returnBeat - shift) / duration);
 }
 
-export function blinkAt(frame, shift) {
-  const blink = n => ease(n / 5) - ease((n - 8) / 8);
+export function blinkAt(frame, shift, length = defaultLengths.blink) {
+  // Scale the 5-frame close, 3-frame hold and 8-frame opening together.
+  // Even the two-frame blink is completely closed on its middle frame.
+  const blink = n => {
+    const t = n * 16 / length;
+    return ease(t / 5) - ease((t - 8) / 8);
+  };
   return blink(frame - firstBeat - shift) + blink(frame - returnBeat - shift);
 }
 
