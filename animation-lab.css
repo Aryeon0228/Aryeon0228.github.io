@@ -3,16 +3,16 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("assets/fonts/animation-kr-400.woff2?v=9a43d1620076") format("woff2");
-  unicode-range: U+AC14,U+B18D,U+B4EF,U+B7AD,U+BED7,U+D034;
+  src: url("assets/fonts/animation-kr-400.woff2?v=8392fd9b2f5b") format("woff2");
+  unicode-range: U+2212,U+AC14,U+B18D,U+B4EF,U+B7AD,U+BB47,U+BED7,U+C274,U+C379,U+C950,U+C958,U+CC48,U+D034,U+D301;
 }
 @font-face {
   font-family: 'IBM Plex Sans KR';
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url("assets/fonts/animation-kr-500.woff2?v=abd9cf9712c8") format("woff2");
-  unicode-range: U+AC14,U+B18D,U+B4EF,U+B7AD,U+BED7,U+D034;
+  src: url("assets/fonts/animation-kr-500.woff2?v=0316740dfb94") format("woff2");
+  unicode-range: U+2212,U+AC14,U+B18D,U+B4EF,U+B7AD,U+BB47,U+BED7,U+C274,U+C379,U+C950,U+C958,U+CC48,U+D034,U+D301;
 }
 body[data-lab="animation"] {
   --rail: 224px;
@@ -282,4 +282,80 @@ body[data-lab="animation"] main select { border-radius:8px; }
   .mixing .player { display:block; }
   .mixing .stages { display:grid; position:static; }
   .mixing .stages figure:last-child { position:relative; top:auto; }
+}
+
+/* Acting studies use a second slider for the offset, separate from playback. */
+#offset-controls {
+  display:grid;
+  grid-template-columns:auto minmax(120px,1fr) 4em auto;
+  align-items:center;
+  column-gap:12px;
+  padding-block:12px 4px;
+}
+#offset-name { font-size:16px; font-weight:500; }
+.offset-track { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; gap:8px; }
+.offset-track button { font-size:20px; color:var(--k9); background:var(--k1); }
+.offset-track button:enabled:hover { background:var(--k2); }
+.offset-track button:disabled { opacity:.48; cursor:default; }
+#offset-value { text-align:center; font-size:16px; font-variant-numeric:tabular-nums; }
+#offset { background:linear-gradient(#ccc,#ccc) no-repeat center / 2px 18px; }
+#offset::-webkit-slider-runnable-track { background:linear-gradient(#898989,#898989) no-repeat center / 100% 2px; }
+#offset::-moz-range-track { background:linear-gradient(#898989,#898989) no-repeat center / 100% 2px; }
+#offset::-webkit-slider-thumb { border-radius:50%; width:16px; height:16px; margin-top:8px; }
+#offset::-moz-range-thumb { border-radius:50%; width:16px; height:16px; }
+#cues { display:flex; flex-wrap:wrap; gap:0 4px; align-items:center; }
+#cues button {
+  font-variant-numeric:tabular-nums;
+  color:var(--k9);
+  text-decoration:underline;
+  text-decoration-color:var(--k6);
+  text-underline-offset:4px;
+}
+#cues span { color:var(--k6); }
+.acting .lesson-heading h2, .acting #comparison { word-break:keep-all; }
+.acting .settings { padding:8px 0; }
+.acting .stages figcaption { text-shadow:0 1px 3px #091936,0 0 6px #091936; }
+#acting-material ul { margin:0; padding:0 0 0 16px; }
+#acting-material a { margin:0; }
+#acting-material summary { width:fit-content; }
+#moods { margin-bottom:12px; }
+#moods button { min-width:100px; }
+@media(max-width:1199px) {
+  .chapters { gap:16px; }
+}
+@media(max-width:920px) {
+  .lab-heading h1 { flex-basis:auto; }
+  .chapters { gap:12px; }
+  .chapters a { font-size:14px; }
+}
+@media(max-width:759px) {
+  .chapters { gap:16px; justify-content:space-between; }
+  #offset-controls { grid-template-columns:auto minmax(120px,1fr) 3.5em auto; gap:8px; }
+  #offset-name { font-size:14px; }
+  .acting .settings { gap:4px; }
+  .acting .stages figcaption { font-size:12px; }
+}
+@media(max-width:599px) {
+  .chapters { gap:4px; }
+  #offset-controls { grid-template-columns:1fr auto auto; padding:4px 0 0; gap:0 8px; }
+  .offset-track { grid-area:2 / 1 / auto / -1; gap:16px; }
+  #offset-value { text-align:right; }
+  #sync { background:transparent; padding:0 8px; color:var(--k8); text-decoration:underline; text-underline-offset:4px; }
+  #sync:hover { background:var(--k2); }
+  .acting .settings { display:grid; grid-template-columns:1fr auto; }
+  #cues { gap:0; }
+  #cues button { padding:0 4px; font-size:14px; }
+  .acting .stages figure { width:min(100%,43vh); }
+  .acting .stages figcaption { top:4px; left:8px; }
+  #moods { display:flex; margin-bottom:8px; }
+  #moods button { flex:1; }
+}
+@media(max-width:424px) {
+  .chapters { display:grid; grid-template-columns:repeat(2,1fr); gap:0 12px; }
+  .chapters a { justify-content:center; font-size:14px; }
+  .acting .settings { display:flex; }
+  #cues { gap:0 4px; }
+}
+@media(max-height:540px) and (min-width:480px) {
+  .acting .stages figure { width:100%; }
 }

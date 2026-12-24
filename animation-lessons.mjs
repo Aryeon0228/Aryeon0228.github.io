@@ -1,3 +1,5 @@
+import { actingChapter } from './animation-acting-lessons.mjs?v=7b516ec24667';
+
 // Each lesson has a suggested freeze frame and a link to a useful comparison.
 // The two combination studies use the very same renderers as the solo studies.
 const content = [
@@ -146,6 +148,7 @@ export const chapters = content.map(chapter => ({
   lessons:chapter.lessons.map(([id,title,term,freeze,question,description,control,related]) =>
     ({id,title,term,freeze,question,description,control,related,group:chapter.id,combined:id.startsWith('speed-')}))
 }));
+chapters.push(actingChapter);
 export const lessons = chapters.flatMap(chapter => chapter.lessons);
 export const findLesson = id => lessons.find(item => item.id === id);
 export const defaultLesson = findLesson('speed-2d');

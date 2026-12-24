@@ -4,12 +4,14 @@ import { chapters, lessons, findLesson } from '../animation-lessons.mjs';
 import { duration, fps, trackLength, topSpeed, drive, withSkid,
   brakeStart, extraTime, extraDistance } from '../animation-drive.mjs';
 import { pose } from '../animation-principles.mjs';
+import { actingPose } from '../animation-acting.mjs';
+import { firstBeat, maxShift, comparisonFrame, cueList } from '../animation-beats.mjs';
 
 const close = (actual, expected, tolerance = 1e-8) =>
   assert.ok(Math.abs(actual - expected) <= tolerance, actual + ' ≠ ' + expected);
 
-test('all 12 principles, 8 side effects and 11 road effects have a comparison and a valid cross-link', () => {
-  assert.deepEqual(chapters.map(c => c.lessons.filter(l => !l.combined).length), [12, 8, 11]);
+test('all principles, speed effects and acting studies have a comparison and a valid cross-link', () => {
+  assert.deepEqual(chapters.map(c => c.lessons.filter(l => !l.combined).length), [12, 8, 11, 8]);
   assert.deepEqual(lessons.filter(l => l.combined).map(l => l.group), ['side','road']);
   assert.equal(new Set(lessons.map(l => l.id)).size, lessons.length);
   for (const lesson of lessons) {
@@ -17,6 +19,52 @@ test('all 12 principles, 8 side effects and 11 road effects have a comparison an
     assert.ok(findLesson(lesson.related) && lesson.id !== lesson.related, lesson.id);
     assert.ok(lesson.freeze > 0 && lesson.freeze < duration, lesson.id);
   }
+});
+
+test('acting cues use signed frame offsets and stay within the shared timeline', () => {
+  const acting = chapters.find(c => c.id === 'acting').lessons;
+  for (const item of acting) {
+    assert.ok(item.sources.length && item.sources.every(([,url]) => new URL(url).protocol === 'https:'));
+    assert.ok(Math.abs(item.shift) <= maxShift && item.shift !== 0);
+    close(item.freeze * fps, comparisonFrame(item,item.shift));
+    for (let n = -maxShift; n <= maxShift; n++) {
+      const cues = cueList(item.id,item.anchor,item.part,n);
+      const at = part => cues.find(c => c.part === part).frame;
+      assert.equal(at(item.anchor),firstBeat);
+      assert.equal(at(item.part),firstBeat + n);
+      assert.ok(cues.every((c,i) => !i || c.frame >= cues[i-1].frame));
+      if (item.id === 'turn') assert.equal(at('고개'), firstBeat + Math.round(n / 2));
+      if (item.id === 'grip') {
+        assert.equal(at('중지'), firstBeat + Math.round(n / 3));
+        assert.equal(at('약지'), firstBeat + Math.round(2*n / 3));
+      }
+      const f = comparisonFrame(item,n);
+      assert.ok(Number.isInteger(f) && f >= 0 && f < duration*fps);
+    }
+  }
+});
+
+test('the comparison frame exposes each facial or upper-body offset and the loop closes', () => {
+  for (const id of ['gaze','blink','brows','turn','breath','reaction']) {
+    for (let n = -maxShift; n <= maxShift; n++) {
+      const f = comparisonFrame(findLesson(id), n);
+      const result = actingPose(id,f,n);
+      if (n) assert.notDeepEqual(result,actingPose(id,f,0),id + ' ' + n);
+      assert.deepEqual(actingPose(id,0,n),actingPose(id,duration*fps-1,n));
+    }
+  }
+});
+
+test('leading the gaze changes only eye timing, and mood changes preserve head timing', () => {
+  const t = firstBeat - 1;
+  const early = actingPose('gaze',t,-8), base = actingPose('gaze',t,0);
+  assert.ok(early.gaze > base.gaze);
+  assert.equal(early.turn,base.turn);
+  const curious = actingPose('reaction',t,-12,'curious');
+  const wary = actingPose('reaction',t,-12,'wary');
+  assert.equal(curious.turn,wary.turn);
+  assert.equal(curious.gaze,wary.gaze);
+  assert.notDeepEqual(curious.brows,wary.brows);
 });
 
 test('distance follows the common speed curve at every sample rate', () => {

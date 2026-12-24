@@ -1,4 +1,6 @@
-import { chapters, findLesson, defaultLesson } from './animation-lessons.mjs?v=9f2e6d7a3fd4';
+import { drawActing } from './animation-acting.mjs?v=cd26fa8416d1';
+import { actingFrame, connectTiming, resetTiming, setTimingStudy, timingAt } from './animation-timing.mjs?v=1e1903c90244';
+import { chapters, findLesson, defaultLesson } from './animation-lessons.mjs?v=521034e6f117';
 import { duration, fps, topSpeed, withSkid, extraTime, extraDistance } from './animation-drive.mjs?v=3f08ff2f065d';
 import { drawPrinciple } from './animation-principles.mjs?v=2454eaeebf0f';
 import { drawSide } from './animation-side.mjs?v=1e15fe4003c7';
@@ -8,20 +10,23 @@ const $ = id => document.getElementById(id);
 const frameCount = duration * fps;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const contexts = ['base','result'].map(id => $(id).getContext('2d', {alpha:false}));
-const draw = {principles:drawPrinciple, side:drawSide, road:drawRoad};
+const draw = {principles:drawPrinciple, side:drawSide, road:drawRoad, acting:drawActing};
 const chapterNav = [...document.querySelectorAll('[data-chapter]')];
 const strengthById = new Map();
 const defaultMix = group => new Set(chapters.find(c => c.id === group).lessons
   .filter(item => !item.combined && !['skid','shake'].includes(item.id)).map(item => item.id));
 const mixes = {side:defaultMix('side'), road:defaultMix('road')};
-const lastSolo = {principles:'squash', side:'stretch', road:'low'};
+const lastSolo = {principles:'squash', acting:'gaze', side:'stretch', road:'low'};
 const empty = new Set();
 let lesson, effects, focusEffect, frame = 0, lastDrawn = -1, playing = !reduced.matches;
-let lastTime, raf, inView = true;
+let lastTime, raf, inView = true, pinnedFrame = false;
+const isActing = () => lesson.group === 'acting';
+const isDrive = () => lesson.group === 'side' || lesson.group === 'road';
 const currentFrame = () => Math.floor(frame);
 const strength = () => $('amount').valueAsNumber / 100;
 
 function focusFrame() {
+  if (isActing()) return actingFrame();
   const item = effects.size === 1 ? findLesson([...effects][0]) :
     (effects.has(focusEffect) ? findLesson(focusEffect) : lesson);
   return Math.round(item.freeze * fps);
@@ -34,11 +39,12 @@ function render() {
     ctx.save();
     ctx.scale(ctx.canvas.width / 720, ctx.canvas.height / 432);
     draw[lesson.group](ctx, {
+      ...(isActing() ? timingAt(f, i === 1) : {}),
       time, id:lesson.id, applied:i === 1, guides:$('guides').checked,
       effects:i === 1 ? effects : empty, strength:strength()
     });
     ctx.restore();
-    if (lesson.group !== 'principles') {
+    if (isDrive()) {
       const skid = i && effects.has('skid') ? strength() : 0;
       const velocity = withSkid(time, skid).speed * topSpeed;
       const meter = ctx.canvas.parentElement.querySelector('.speed');
@@ -83,7 +89,8 @@ function syncPlayback() {
   $('play').querySelector('span').textContent = label;
 }
 
-function seek(f) {
+function seek(f, pin = true) {
+  pinnedFrame = pin;
   playing = false;
   frame = (f + frameCount) % frameCount;
   syncPlayback();
@@ -96,13 +103,12 @@ function markCurrent(target, active) {
 }
 
 function populateNav(chapter) {
-  const principles = lesson.group === 'principles';
   if (!lesson.combined) lastSolo[lesson.group] = lesson.id;
   for (const a of chapterNav) {
     markCurrent(a, a.dataset.chapter === chapter.id);
-    if (a.dataset.chapter === 'principles') a.href = '#' + lastSolo.principles;
+    if (a.dataset.chapter === 'principles' || a.dataset.chapter === 'acting') a.href = '#' + lastSolo[a.dataset.chapter];
   }
-  $('modes').hidden = principles;
+  $('modes').hidden = !isDrive();
   $('solo').href = '#' + lastSolo[chapter.id];
   $('combine').href = '#' + chapter.lessons[0].id;
   markCurrent($('solo'), !lesson.combined);
@@ -146,7 +152,7 @@ function explain(item) {
 
 function updateConditions() {
   const amount = strength();
-  const isSpeed = lesson.group !== 'principles';
+  const isSpeed = isDrive();
   const moving = effects.has('skid') && amount > 0;
   const none = !effects.size || amount === 0;
   const captions = lesson.id === 'workflow' ? ['순차 작화','키 포즈'] :
@@ -186,22 +192,32 @@ function openLesson() {
   $('gain').querySelector('label').textContent = lesson.control || '';
   $('amount').value = strengthById.get(lesson.id) ?? (lesson.group === 'principles' ? 100 : 82);
   $('guides').parentElement.hidden = ['arc','ease'].includes(lesson.id);
-  frame = playing ? 0 : focusFrame();
+  pinnedFrame = false;
+  setTimingStudy(lesson);
+  frame = playing ? (isActing() ? 24 : 0) : focusFrame();
   populateNav(chapter);
   explain(lesson);
-  updateConditions();
+  if (!isActing()) updateConditions();
   document.querySelector('.workspace').classList.toggle('mixing', lesson.combined);
+  document.querySelector('.workspace').classList.toggle('acting',isActing());
   document.querySelector('.workspace').hidden = false;
   resize();
   syncPlayback();
 }
 
-$('play').addEventListener('click', () => { playing = !playing; syncPlayback(); });
+connectTiming({
+  jump:seek,
+  refresh() {
+    if (playing || !pinnedFrame) seek(focusFrame(), false);
+    else render();
+  }
+});
+$('play').addEventListener('click', () => { playing = !playing; pinnedFrame = !playing; syncPlayback(); });
 $('time').max = frameCount - 1;
 $('time').addEventListener('input', () => seek($('time').valueAsNumber));
 $('back').addEventListener('click', () => seek(currentFrame() - 1));
 $('forward').addEventListener('click', () => seek(currentFrame() + 1));
-$('freeze').addEventListener('click', () => seek(focusFrame()));
+$('freeze').addEventListener('click', () => seek(focusFrame(), false));
 $('amount').addEventListener('input', () => {
   strengthById.set(lesson.id, $('amount').value);
   updateConditions();
@@ -239,6 +255,7 @@ $('toggle-all').addEventListener('click', () => {
 $('reset').addEventListener('click', () => {
   $('guides').checked = false;
   $('rate').value = '1';
+  resetTiming();
   strengthById.delete(lesson.id);
   if (lesson.combined) mixes[lesson.group] = defaultMix(lesson.group);
   playing = !reduced.matches;
