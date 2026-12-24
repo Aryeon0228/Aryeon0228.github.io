@@ -1,4 +1,4 @@
-import { actingChapter } from './animation-acting-lessons.mjs?v=05c1e6e0b23a';
+import { actingChapter } from './animation-acting-lessons.mjs?v=5d01b07247c6';
 
 // Each lesson has a suggested freeze frame and a link to a useful comparison.
 // The two combination studies use the very same renderers as the solo studies.

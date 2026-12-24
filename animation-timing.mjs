@@ -1,6 +1,6 @@
 import { fps, duration } from './animation-drive.mjs?v=3f08ff2f065d';
-import { cueList, comparisonFrame, firstBeat, maxShift, defaultLengths, maxLength } from './animation-beats.mjs?v=44e0cd4018c4';
-import { connectMix, currentMix, mixKeyFrame, resetMix, tracks } from './animation-mix.mjs?v=d4e770d5189a';
+import { cueList, comparisonFrame, firstBeat, maxShift, defaultLengths, maxLength } from './animation-beats.mjs?v=9187338ea2bf';
+import { connectMix, currentMix, mixKeyFrame, resetMix, tracks, curves, trackProgress, observeTrack } from './animation-mix.mjs?v=ab65695ec834';
 
 const $ = id => document.getElementById(id);
 const positions = new Map();
@@ -18,21 +18,48 @@ export function actingFrame() {
 export function timingAt(frame,applied) {
   if (applied) $('frame-clock').textContent = frame + ' / ' + (duration*fps - 1) + ' f';
   if (study.combined) {
-    const {channels,reference,lengths} = currentMix();
+    const {channels,reference,lengths,referenceLengths,easings,referenceEasings,matched,track} = currentMix();
     if (applied) $('cues').style.setProperty('--playhead',chartPosition(frame));
-    return {frame,channels:applied ? channels : reference,lengths:applied ? lengths : defaultLengths};
+    const pose = applied ? {frame,channels,lengths,easings} :
+      {frame,channels:reference,lengths:referenceLengths,easings:referenceEasings};
+    if (matched && track) {
+      const meter = $(applied ? 'result' : 'base').parentElement.querySelector('.speed');
+      const prefix = track.key === 'blink' ? '눈 감김' : track.part;
+      const percent = Math.round(trackProgress(frame,track.key,pose)*100);
+      const label = prefix + ' ' + percent + '%';
+      if (meter.textContent !== label) meter.textContent = label;
+    }
+    return pose;
   }
   return {frame, mood, offset:applied ? offset() : 0};
 }
 
 function explainMix() {
-  const {cues,channels,lengths} = currentMix();
+  const {cues,channels,lengths,easings,matched,track,visible} = currentMix();
+  document.querySelector('.workspace').classList.toggle('matching',matched);
+  $('beat-label').textContent = matched ? '기준 등속' : '기준 ' + firstBeat + 'f';
   if (!cues.length) return showTiming('동작 없음', '비교할 동작을 선택해 주세요.', cues);
+  if (matched) {
+    const {key,part} = track;
+    const kind = easings[key];
+    const hint = {
+      in:'처음에는 천천히 움직이다가 끝에 가까워질수록 빨라집니다.',
+      out:'처음에 빠르게 움직이고 끝에 가까워질수록 느려집니다.',
+      smooth:'시작과 끝에서 천천히 움직이고 중간에 빨라집니다.',
+      strong:'시작과 끝에서 더 오래 머물고 중간에 빠르게 움직입니다.'
+    };
+    const note = kind === 'linear' ? '선택한 동작은 양쪽 모두 등속입니다. 다른 이징을 골라 보세요.' :
+      !visible ? (key === 'gaze' && lengths[key] > 2 ?
+        '눈꺼풀에 가려 눈동자 차이가 보이지 않습니다. 눈 깜빡임을 잠시 꺼 보세요.' :
+        '이 길이에서는 프레임별 자세가 같습니다. 동작 길이를 늘려 보세요.') :
+      part + ' · ' + lengths[key] + '프레임 · ' + hint[kind];
+    return showTiming('조합 · ' + curves[kind], note, cues, '기준 · 등속');
+  }
   const start = cues[0].frame;
   const span = Math.max(...cues.map(cue=>cue.end)) - start;
   const same = tracks.every(({key}) => channels[key] == null ||
-    (channels[key] === 0 && lengths[key] === defaultLengths[key]));
-  const note = same ? '두 장면이 같습니다. 시작 시점이나 길이를 바꿔 보세요.' :
+    (channels[key] === 0 && lengths[key] === defaultLengths[key] && easings[key] === 'smooth'));
+  const note = same ? '두 장면이 같습니다. 시작 시점, 길이 또는 이징을 바꿔 보세요.' :
     '첫 움직임부터 모든 동작이 끝날 때까지 ' + span + '프레임(' +
     Math.round(span * 1000 / fps) + 'ms)이 걸립니다.';
   showTiming('조합 · ' + cues.length + '개 동작', note, cues);
@@ -67,14 +94,14 @@ function frameButton(part,frame,end=false) {
   return cue;
 }
 
-function showTiming(label,note,cues) {
+function showTiming(label,note,cues,referenceLabel) {
   $('comparison').hidden = false;
   $('comparison').textContent = note;
-  const base = study.combined ? (cues.length ? '기준 · ' + firstBeat + 'f 시작' : '기준 · 동작 없음') : '기준 · 동시 시작';
+  const base = referenceLabel ?? (study.combined ? (cues.length ? '기준 · ' + firstBeat + 'f 시작' : '기준 · 동작 없음') : '기준 · 동시 시작');
   for(const [canvas, caption] of [[$('base'),base],[$('result'),label]]) {
     canvas.nextElementSibling.textContent = caption;
     canvas.setAttribute('aria-label',study.title + ' · ' + caption);
-    canvas.parentElement.querySelector('.speed').hidden = true;
+    canvas.parentElement.querySelector('.speed').hidden = !referenceLabel;
   }
   const list = [];
   $('cues').setAttribute('aria-label',study.combined ? '동작별 시작과 끝 프레임으로 이동' : '부위별 시작 프레임으로 이동');
@@ -82,6 +109,7 @@ function showTiming(label,note,cues) {
     if (study.combined) {
       const row = document.createElement('div');
       row.className = 'cue-range';
+      row.dataset.track = tracks.find(t=>t.part===part).key;
       const bar = document.createElement('span');
       bar.setAttribute('aria-hidden','true');
       bar.style.setProperty('--start',chartPosition(frame));
@@ -109,10 +137,12 @@ function updateMood() {
 
 export function setTimingStudy(lesson) {
   const acting = lesson.group === 'acting';
+  document.querySelector('.workspace').classList.remove('matching');
   study = acting ? lesson : null;
   $('time-clock').hidden = acting;
   $('moods').hidden = lesson.id !== 'reaction';
   $('timing-mix').hidden = !acting || !lesson.combined;
+  $('comparison-mode').hidden = !acting || !lesson.combined;
   $('offset-controls').hidden = !acting || lesson.combined;
   for(const id of ['cues','frame-clock','acting-material']) $(id).hidden = !acting;
   if (!acting) return;
@@ -157,7 +187,15 @@ export function connectTiming({jump, refresh}) {
   $('later').addEventListener('click',()=>change(offset()+1));
   $('sync').addEventListener('click',()=>change(0));
   $('cues').addEventListener('click',e=>{
-    if (e.target.matches('button')) jump(Number(e.target.dataset.frame));
+    const button = e.target.closest('button');
+    if (!button) return;
+    const key = button.parentElement.dataset.track;
+    const frame = Number(button.dataset.frame);
+    if (key && observeTrack(key)) {
+      update();
+      $('cues').querySelector('[data-track="' + key + '"] [data-frame="' + frame + '"]').focus({preventScroll:true});
+    }
+    jump(frame);
   });
   $('moods').addEventListener('click',e=>{
     if (!e.target.dataset.mood) return;

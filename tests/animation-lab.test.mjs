@@ -5,8 +5,8 @@ import { duration, fps, trackLength, topSpeed, drive, withSkid,
   brakeStart, extraTime, extraDistance } from '../animation-drive.mjs';
 import { pose } from '../animation-principles.mjs';
 import { actingPose, mixedPose } from '../animation-acting.mjs';
-import { tracks, mixTakes, mixFrame } from '../animation-mix.mjs';
-import { firstBeat, returnBeat, maxShift, defaultLengths, maxLength, comparisonFrame, cueList } from '../animation-beats.mjs';
+import { tracks, mixTakes, mixFrame, curves, trackProgress } from '../animation-mix.mjs';
+import { firstBeat, returnBeat, maxShift, defaultLengths, maxLength, comparisonFrame, cueList, sampleEase, blinkAt } from '../animation-beats.mjs';
 
 const close = (actual, expected, tolerance = 1e-8) =>
   assert.ok(Math.abs(actual - expected) <= tolerance, actual + ' ≠ ' + expected);
@@ -48,6 +48,63 @@ test('acting cues use signed frame offsets and stay within the shared timeline',
 
 const defaults = Object.fromEntries(tracks.map(({key,shift})=>[key,shift]));
 const fields = {gaze:'gaze',blink:'blink',head:'turn',shoulders:'torso'};
+
+test('the five easing curves share endpoints and have distinct spacing', () => {
+  const quarter = {linear:.25,in:1/64,out:37/64,smooth:5/32,strong:1/16};
+  assert.deepEqual(Object.keys(curves).sort(),Object.keys(quarter).sort());
+  for (const kind of Object.keys(curves)) {
+    close(sampleEase(.25,kind),quarter[kind]);
+    for (const n of [-2,0,1,3]) close(sampleEase(n,kind),Math.min(1,Math.max(0,n)));
+    for (let i=0;i<120;i++) assert.ok(sampleEase(i/120,kind)<sampleEase((i+1)/120,kind));
+  }
+});
+
+test('easing comparison preserves every offset, duration, endpoint and disabled action', () => {
+  const lengths={gaze:13,blink:27,head:48,shoulders:18};
+  const shifts={gaze:-24,blink:4,head:24,shoulders:0};
+  for (const key of Object.keys(shifts)) {
+    for (const kind of Object.keys(curves)) {
+      const pair=mixTakes(shifts,lengths,{[key]:kind},true);
+      assert.deepEqual(pair.reference,shifts);
+      assert.deepEqual(pair.referenceLengths,lengths);
+      assert.equal(pair.referenceEasings[key],'linear');
+      for (let f=0;f<duration*fps;f++) {
+        const pose=mixedPose(f,shifts,lengths,pair.easings);
+        const base=mixedPose(f,shifts,lengths);
+        const value=trackProgress(f,key,pair);
+        close(pose[fields[key]],key==='gaze'?-.62+1.62*value:value);
+        for (const [other,field] of Object.entries(fields)) {
+          if (other!==key) close(pose[field],base[field]);
+        }
+        if (![firstBeat,returnBeat].some(start=>f>start+shifts[key] && f<start+shifts[key]+lengths[key])) {
+          close(pose[fields[key]],base[fields[key]]);
+        }
+      }
+      const at=mixFrame(pair,key);
+      const a=mixedPose(at,pair.reference,pair.referenceLengths,pair.referenceEasings);
+      const b=mixedPose(at,shifts,lengths,pair.easings);
+      if (kind==='linear') close(a[fields[key]],b[fields[key]]);
+      else assert.notEqual(a[fields[key]],b[fields[key]]);
+    }
+    const muted=mixTakes({...shifts,[key]:null},lengths,{[key]:'out'},true);
+    assert.equal(muted.reference[key],null);
+    assert.equal(trackProgress(68,key,muted),0);
+  }
+});
+
+test('easing a blink preserves the fully closed frames at all lengths', () => {
+  for (let length=2; length<=maxLength; length++) {
+    for (let n=0;n<=length;n++) {
+      const base=blinkAt(firstBeat+n,0,length);
+      for (const kind of Object.keys(curves)) {
+        const eased=blinkAt(firstBeat+n,0,length,kind);
+        assert.equal(eased===1,base===1);
+        assert.equal(eased===0,base===0);
+        close(eased,blinkAt(returnBeat+n,0,length,kind));
+      }
+    }
+  }
+});
 
 test('each combined action moves on its own clock through both turns and wraps cleanly', () => {
   assert.deepEqual(Object.keys(defaults),Object.keys(fields));

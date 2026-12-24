@@ -13,10 +13,10 @@
   <link rel="stylesheet" href="lab-kit.css?v=7156ae9e3ed6">
   <link rel="stylesheet" href="lab-typography.css?v=20628783388b">
   <link rel="stylesheet" href="lab-interface.css?v=998a54355e5c">
-  <link rel="stylesheet" href="animation-lab.css?v=53aff77c925b">
+  <link rel="stylesheet" href="animation-lab.css?v=fb27cce725af">
   <script src="penumbra-ui.js?v=6fe9293ba561" defer></script>
   <script src="lab-navigation.js?v=d4d1cbdc328e" defer></script>
-  <script type="module" src="animation-lab.mjs?v=45ef7ed303f5"></script>
+  <script type="module" src="animation-lab.mjs?v=3f09f66a1b05"></script>
 </head>
 <body data-lab="animation">
 <a class="skip-link" href="#main-content">실험으로 건너뛰기</a>
@@ -55,7 +55,7 @@
         </div>
         <div id="effects"></div>
       </section>
-      <section id="timing-mix" aria-label="동작별 시작 시점과 길이" hidden>
+      <section id="timing-mix" aria-label="동작별 시작 시점, 길이와 이징" hidden>
         <div class="mix-title">
           <h3>동작별 설정 <span id="beat-label"></span></h3>
           <button type="button" class="text-button" id="mix-toggle"></button>
@@ -65,6 +65,13 @@
           <div class="timing-track">
             <label class="check"><input type="checkbox" checked><span></span></label>
             <span class="track-seconds"></span>
+            <div class="track-ease">
+              <svg viewBox="0 0 32 24" aria-hidden="true">
+                <path d="M1 23 L31 1" stroke="#919598" stroke-dasharray="2 3"/>
+                <path class="ease-curve" stroke="#96edeb" stroke-width="2" fill="none"/>
+              </svg>
+              <select></select>
+            </div>
           </div>
         </template>
         <template id="track-control">
@@ -81,6 +88,7 @@
         <div class="mix-actions">
           <button type="button" class="lk-btn" id="mix-sync">동시에 시작</button>
           <button type="button" class="lk-btn" id="mix-lengths" title="선택한 동작의 길이만 기본값으로 되돌리기">기본 길이로</button>
+          <button type="button" class="lk-btn" id="mix-easings" title="선택한 동작의 이징만 가감속으로 되돌리기">기본 이징</button>
         </div>
       </section>
     </div>
@@ -88,6 +96,10 @@
       <header class="lesson-heading">
         <h2 id="lesson-title" aria-live="polite"></h2>
         <span id="term" lang="en"></span>
+        <div class="lk-seg" id="comparison-mode" role="group" aria-label="연기 비교 방식" hidden>
+          <button type="button" data-compare="timing" aria-pressed="true">기본 비교</button>
+          <button type="button" data-compare="easing" aria-pressed="false">이징만 비교</button>
+        </div>
         <label class="check"><input id="guides" type="checkbox">보조선</label>
       </header>
       <div class="lk-seg" id="moods" role="group" aria-label="두 장면의 감정" hidden>
@@ -154,6 +166,8 @@
     <p>연기 타이밍 조합의 기준 화면에서는 모든 동작이 60프레임에 시작합니다. 눈동자는 6프레임, 눈 깜빡임은 16프레임, 고개와 어깨는 각각 24프레임 동안 움직입니다.</p>
     <p>조합 화면에서는 동작의 시작을 최대 24프레임 앞당기거나 늦추고, 길이를 1~48프레임으로 조절할 수 있습니다. 눈 깜빡임은 눈을 감았다 뜰 때까지 최소 2프레임이 걸립니다. 돌아올 때도 같은 설정을 씁니다.</p>
     <p>체크를 풀면 두 화면에서 해당 동작이 빠집니다. ‘동시에 시작’은 시작 시점만, ‘기본 길이로’는 동작 길이만 되돌립니다. 막대 양끝의 숫자를 누르면 시작과 끝 프레임으로 이동합니다.</p>
+    <p>‘이징만 비교’를 선택하면 두 화면의 시작과 끝이 같아집니다. 기준 화면은 일정한 속도로 움직입니다. 동작 이름 옆에서 이징을 바꾸면 곡선의 기울기가 가파른 구간에서 더 빨리 움직이는 모습을 볼 수 있습니다.</p>
+    <p>화면 위 숫자는 마지막으로 조절한 동작의 진행률입니다. 막대 양끝의 숫자를 누르면 그 동작의 진행률로 바뀝니다. 눈 깜빡임은 눈을 감고 뜨는 구간에 각각 이징을 적용하며, 완전히 감았을 때 100%로 표시합니다.</p>
     <p>기본 시간차는 로봇의 연기를 비교하기 위해 정한 예시입니다. 참고 자료는 각 장면 아래에서 볼 수 있습니다.</p>
     <p>2D와 3D 주행은 같은 가속·감속 곡선을 사용합니다. 2D의 ‘관성과 미끄러짐’은 제동 시간을 늘려 실제 정지 거리도 바꿉니다. 3D 장면은 도로와 차량의 위치를 원근 투영해 그립니다.</p>
     <p>12원칙은 프랭크 토머스와 올리 존스턴의 <cite lang="en">The Illusion of Life: Disney Animation</cite>에 수록된 원칙을 바탕으로 구성했습니다. 속도 연출 19가지는 별도의 응용 실험입니다.</p>
