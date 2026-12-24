@@ -1,4 +1,4 @@
-import { comparisonFrame } from './animation-beats.mjs?v=3092428d0f92';
+import { comparisonFrame, firstBeat } from './animation-beats.mjs?v=3092428d0f92';
 import { fps } from './animation-drive.mjs?v=3f08ff2f065d';
 
 const eyes = ['AnimSchool · 시선 이동', 'https://blog.animschool.edu/2022/08/31/animating-the-eye-dart/'];
@@ -63,9 +63,17 @@ const acting = [
   }
 ];
 
+const mix = {
+  id:'acting-mix', title:'연기 타이밍 조합', term:'Acting Timing',
+  group:'acting', combined:true, freeze:firstBeat / fps,
+  question:'별을 먼저 발견한 순간과 몸을 돌리는 순간을 어떻게 나눌까요?',
+  description:'눈동자가 별을 향한 뒤에 눈을 깜빡이고, 고개와 어깨가 차례로 따라오게 해 보세요. 이번에는 어깨부터 돌려 보세요. 어느 쪽이 더 급하게 반응하는 것처럼 보이나요?',
+  related:'turn', sources:[eyes,turn,face]
+};
+
 export const actingChapter = {
   id:'acting', title:'캐릭터 연기 팁',
-  lessons:acting.map(item => ({
+  lessons:[mix, ...acting.map(item => ({
     ...item, group:'acting', combined:false, freeze:comparisonFrame(item,item.shift) / fps
-  }))
+  }))]
 };

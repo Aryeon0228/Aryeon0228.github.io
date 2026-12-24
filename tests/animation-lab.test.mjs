@@ -4,7 +4,8 @@ import { chapters, lessons, findLesson } from '../animation-lessons.mjs';
 import { duration, fps, trackLength, topSpeed, drive, withSkid,
   brakeStart, extraTime, extraDistance } from '../animation-drive.mjs';
 import { pose } from '../animation-principles.mjs';
-import { actingPose } from '../animation-acting.mjs';
+import { actingPose, mixedPose } from '../animation-acting.mjs';
+import { tracks, mixTakes, mixFrame } from '../animation-mix.mjs';
 import { firstBeat, maxShift, comparisonFrame, cueList } from '../animation-beats.mjs';
 
 const close = (actual, expected, tolerance = 1e-8) =>
@@ -12,7 +13,7 @@ const close = (actual, expected, tolerance = 1e-8) =>
 
 test('all principles, speed effects and acting studies have a comparison and a valid cross-link', () => {
   assert.deepEqual(chapters.map(c => c.lessons.filter(l => !l.combined).length), [12, 8, 11, 8]);
-  assert.deepEqual(lessons.filter(l => l.combined).map(l => l.group), ['side','road']);
+  assert.deepEqual(lessons.filter(l => l.combined).map(l => l.group), ['side','road','acting']);
   assert.equal(new Set(lessons.map(l => l.id)).size, lessons.length);
   for (const lesson of lessons) {
     assert.ok(lesson.title && lesson.question && lesson.description && lesson.term, lesson.id);
@@ -25,6 +26,7 @@ test('acting cues use signed frame offsets and stay within the shared timeline',
   const acting = chapters.find(c => c.id === 'acting').lessons;
   for (const item of acting) {
     assert.ok(item.sources.length && item.sources.every(([,url]) => new URL(url).protocol === 'https:'));
+    if (item.combined) continue;
     assert.ok(Math.abs(item.shift) <= maxShift && item.shift !== 0);
     close(item.freeze * fps, comparisonFrame(item,item.shift));
     for (let n = -maxShift; n <= maxShift; n++) {
@@ -40,6 +42,62 @@ test('acting cues use signed frame offsets and stay within the shared timeline',
       }
       const f = comparisonFrame(item,n);
       assert.ok(Number.isInteger(f) && f >= 0 && f < duration*fps);
+    }
+  }
+});
+
+const defaults = Object.fromEntries(tracks.map(({key,shift})=>[key,shift]));
+const fields = {gaze:'gaze',blink:'blink',head:'turn',shoulders:'torso'};
+
+test('each combined action moves on its own clock through both turns and wraps cleanly', () => {
+  assert.deepEqual(Object.keys(defaults),Object.keys(fields));
+  const sync = mixTakes(defaults).reference;
+  for (const [key,field] of Object.entries(fields)) {
+    for (let n=-maxShift; n<=maxShift; n++) {
+      const timings = {...defaults,[key]:n};
+      for (let f=0; f<duration*fps; f++) {
+        const result = mixedPose(f,timings);
+        const normal = mixedPose(f,defaults);
+        close(result[field],mixedPose(f-n,sync)[field]);
+        for (const other of Object.values(fields)) if (other !== field) close(result[other],normal[other]);
+      }
+      assert.deepEqual(mixedPose(0,timings),mixedPose(duration*fps-1,timings));
+    }
+  }
+});
+
+test('muting any combination removes those movements from both takes and the sorted cues', () => {
+  for (let mask=0; mask<16; mask++) {
+    const input = {...defaults};
+    tracks.forEach(({key},i)=>{if (mask & 1<<i) input[key] = null});
+    const {reference,channels,cues} = mixTakes(input);
+    assert.deepEqual(cues,tracks.filter(t=>input[t.key]!=null).map(t=>({part:t.part,frame:firstBeat+t.shift})));
+    for (const [key,field] of Object.entries(fields)) {
+      if (input[key] !== null) {
+        assert.equal(reference[key],0);
+        continue;
+      }
+      for (const take of [reference,channels]) {
+        for (let f=0; f<duration*fps; f++) close(mixedPose(f,take)[field],mixedPose(0,defaults)[field]);
+      }
+    }
+  }
+  const reversed = mixTakes({gaze:24,blink:null,head:-24,shoulders:0});
+  assert.deepEqual(reversed.cues.map(c=>c.frame),[36,60,84]);
+});
+
+test('the freeze frame reveals the edited action for every single nonzero offset', () => {
+  const sync = mixTakes(defaults).reference;
+  for (const [key,field] of Object.entries(fields)) {
+    for (let n=-maxShift; n<=maxShift; n++) {
+      const pair = mixTakes({...sync,[key]:n});
+      const f = mixFrame(pair,key);
+      const a = mixedPose(f,pair.reference), b = mixedPose(f,pair.channels);
+      if (!n) assert.deepEqual(a,b);
+      else {
+        assert.notEqual(a[field],b[field]);
+        if (key === 'gaze') assert.ok(a.blink < 1 && b.blink < 1);
+      }
     }
   }
 });

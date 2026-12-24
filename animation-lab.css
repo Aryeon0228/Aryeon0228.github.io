@@ -298,11 +298,11 @@ body[data-lab="animation"] main select { border-radius:8px; }
 .offset-track button:enabled:hover { background:var(--k2); }
 .offset-track button:disabled { opacity:.48; cursor:default; }
 #offset-value { text-align:center; font-size:16px; font-variant-numeric:tabular-nums; }
-#offset { background:linear-gradient(#ccc,#ccc) no-repeat center / 2px 18px; }
-#offset::-webkit-slider-runnable-track { background:linear-gradient(#898989,#898989) no-repeat center / 100% 2px; }
-#offset::-moz-range-track { background:linear-gradient(#898989,#898989) no-repeat center / 100% 2px; }
-#offset::-webkit-slider-thumb { border-radius:50%; width:16px; height:16px; margin-top:8px; }
-#offset::-moz-range-thumb { border-radius:50%; width:16px; height:16px; }
+.offset-track input { background:linear-gradient(#ccc,#ccc) no-repeat center / 2px 18px; }
+.offset-track input::-webkit-slider-runnable-track { background:linear-gradient(#898989,#898989) no-repeat center / 100% 2px; }
+.offset-track input::-moz-range-track { background:linear-gradient(#898989,#898989) no-repeat center / 100% 2px; }
+.offset-track input::-webkit-slider-thumb { border-radius:50%; width:16px; height:16px; margin-top:8px; }
+.offset-track input::-moz-range-thumb { border-radius:50%; width:16px; height:16px; }
 #cues { display:flex; flex-wrap:wrap; gap:0 4px; align-items:center; }
 #cues button {
   font-variant-numeric:tabular-nums;
@@ -338,7 +338,7 @@ body[data-lab="animation"] main select { border-radius:8px; }
 @media(max-width:599px) {
   .chapters { gap:4px; }
   #offset-controls { grid-template-columns:1fr auto auto; padding:4px 0 0; gap:0 8px; }
-  .offset-track { grid-area:2 / 1 / auto / -1; gap:16px; }
+  #offset-controls .offset-track { grid-area:2 / 1 / auto / -1; gap:16px; }
   #offset-value { text-align:right; }
   #sync { background:transparent; padding:0 8px; color:var(--k8); text-decoration:underline; text-underline-offset:4px; }
   #sync:hover { background:var(--k2); }
@@ -358,4 +358,55 @@ body[data-lab="animation"] main select { border-radius:8px; }
 }
 @media(max-height:540px) and (min-width:480px) {
   .acting .stages figure { width:100%; }
+}
+
+/* Acting mixer. Keep the four timings aligned to the same zero mark. */
+#beat-label { margin-left:4px; color:var(--k6); font-weight:400; }
+.timing-track {
+  display:grid;
+  align-items:center;
+  grid-template-columns:1fr auto;
+  border-top:1px solid var(--k2);
+}
+.timing-track .check { gap:8px; width:fit-content; }
+.timing-track output {
+  grid-area:1/2;
+  padding-right:8px;
+  font-variant-numeric:tabular-nums;
+  text-align:right;
+}
+.timing-track .offset-track { grid-column:1/-1; margin-bottom:8px; }
+.timing-track .offset-track button { background:var(--lk-well); }
+.timing-track:has(:disabled[type=range]) :is(output,.offset-track) { opacity:.5; }
+#mix-sync { width:100%; margin-top:8px; background:var(--k2); }
+#mix-sync:enabled:hover { background:var(--k3); }
+#mix-sync:disabled { opacity:.5; cursor:default; }
+@media(min-width:1024px) {
+  .acting.mixing { --rail:clamp(260px,21vw,308px); }
+  .acting.mixing + .references { margin-left:calc(clamp(260px,21vw,308px) + var(--gutter)); }
+}
+@media(max-width:1023px) {
+  #timing-mix { order:1; min-width:0; }
+  .acting.mixing .transport { order:2; }
+  .acting.mixing .settings { display:flex; order:3; padding:0; }
+  .acting.mixing #comparison { order:4; }
+  .acting.mixing .notes { order:5; }
+  #timing-mix .mix-title { padding:0; }
+  .timing-track { grid-template-columns:108px minmax(0,1fr) 56px; column-gap:8px; }
+  .timing-track output { grid-area:auto; padding-right:0; }
+  .timing-track .check { padding:0; gap:8px; }
+  .timing-track .offset-track { grid-column:auto; margin:0; gap:8px; }
+  .timing-track .offset-track button { background:transparent; }
+  #mix-sync { margin:4px 0 0; }
+}
+@media(max-width:424px) {
+  .timing-track { grid-template-columns:96px minmax(0,1fr) 48px; column-gap:0; }
+  .timing-track .offset-track { gap:2px; }
+  .timing-track .check { gap:4px; }
+}
+@media(max-width:359px) {
+  .timing-track { grid-template-columns:88px minmax(0,1fr) 44px; }
+  .timing-track .offset-track { gap:0; }
+  .acting.mixing #cues { gap:0; }
+  .acting.mixing #cues button { padding:0 2px; }
 }

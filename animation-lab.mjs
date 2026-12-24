@@ -1,6 +1,6 @@
-import { drawActing } from './animation-acting.mjs?v=cd26fa8416d1';
-import { actingFrame, connectTiming, resetTiming, setTimingStudy, timingAt } from './animation-timing.mjs?v=1e1903c90244';
-import { chapters, findLesson, defaultLesson } from './animation-lessons.mjs?v=521034e6f117';
+import { drawActing } from './animation-acting.mjs?v=9d5225ba547a';
+import { actingFrame, connectTiming, resetTiming, setTimingStudy, timingAt } from './animation-timing.mjs?v=57cb21a2c49a';
+import { chapters, findLesson, defaultLesson } from './animation-lessons.mjs?v=19e131c1eb20';
 import { duration, fps, topSpeed, withSkid, extraTime, extraDistance } from './animation-drive.mjs?v=3f08ff2f065d';
 import { drawPrinciple } from './animation-principles.mjs?v=2454eaeebf0f';
 import { drawSide } from './animation-side.mjs?v=1e15fe4003c7';
@@ -106,15 +106,16 @@ function populateNav(chapter) {
   if (!lesson.combined) lastSolo[lesson.group] = lesson.id;
   for (const a of chapterNav) {
     markCurrent(a, a.dataset.chapter === chapter.id);
-    if (a.dataset.chapter === 'principles' || a.dataset.chapter === 'acting') a.href = '#' + lastSolo[a.dataset.chapter];
+    if (a.dataset.chapter === chapter.id && !isDrive()) a.href = '#' + lesson.id;
   }
-  $('modes').hidden = !isDrive();
+  $('modes').hidden = !isDrive() && !isActing();
   $('solo').href = '#' + lastSolo[chapter.id];
   $('combine').href = '#' + chapter.lessons[0].id;
   markCurrent($('solo'), !lesson.combined);
   markCurrent($('combine'), lesson.combined);
   $('choice').hidden = $('lesson-links').hidden = lesson.combined;
-  $('mix').hidden = !lesson.combined;
+  $('mix').hidden = !lesson.combined || !isDrive();
+  if (lesson.combined && isActing()) return;
   const items = chapter.lessons.filter(item => !item.combined);
   if (lesson.combined) {
     $('effects').replaceChildren(...items.map(item => {
@@ -185,8 +186,8 @@ function openLesson() {
   focusEffect = null;
   lesson = findLesson(location.hash.slice(1)) ?? defaultLesson;
   const chapter = chapters.find(c => c.id === lesson.group);
-  effects = lesson.combined ? mixes[lesson.group] : new Set([lesson.id]);
-  $('lesson-title').textContent = lesson.combined ? chapter.title + ' 조합' : lesson.title;
+  effects = isActing() ? empty : lesson.combined ? mixes[lesson.group] : new Set([lesson.id]);
+  $('lesson-title').textContent = lesson.combined && isDrive() ? chapter.title + ' 조합' : lesson.title;
   $('term').textContent = lesson.term;
   $('gain').hidden = !lesson.control;
   $('gain').querySelector('label').textContent = lesson.control || '';
@@ -257,7 +258,7 @@ $('reset').addEventListener('click', () => {
   $('rate').value = '1';
   resetTiming();
   strengthById.delete(lesson.id);
-  if (lesson.combined) mixes[lesson.group] = defaultMix(lesson.group);
+  if (lesson.combined && isDrive()) mixes[lesson.group] = defaultMix(lesson.group);
   playing = !reduced.matches;
   openLesson();
 });

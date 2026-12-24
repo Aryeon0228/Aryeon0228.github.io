@@ -129,6 +129,19 @@ export function actingPose(id, frame, offset, mood='curious') {
   };
 }
 
+// In the mixer each track has its own start. A muted track stays in its
+// initial pose, while a zero offset plays it on the reference beat.
+export function mixedPose(frame, {gaze, blink, head, shoulders}) {
+  const move = (shift, span) => shift == null ? 0 : beat(frame,shift,span);
+  return {
+    gaze: -.62 + 1.62*move(gaze,6),
+    blink: blink == null ? 0 : blinkAt(frame,blink),
+    turn: move(head,24),
+    torso: move(shoulders,24),
+    brows:[0,0], curious:0, wary:0, chest:0, shoulders:0
+  };
+}
+
 function suit(c, p, guides) {
   const spread = 139 - 22*p.torso;
   const sy = 113 - 22*p.shoulders;
@@ -247,12 +260,13 @@ function head(c,p,id,guides) {
   panel(c,faceX-25,109,50,7,3,'#607d9e');
 }
 
-export function drawActing(ctx,{frame,id,offset,guides,mood}) {
+export function drawActing(ctx,{frame,id,offset,guides,mood,channels}) {
   background(ctx);
   if (id==='grip') return drawGrip(ctx,{frame,offset,guides});
   if (id==='balance') return drawBalance(ctx,{frame,offset,guides});
-  const p=actingPose(id,frame,offset,mood);
-  const medium=id==='turn' || id==='breath';
+  const mixing=id==='acting-mix';
+  const p=mixing ? mixedPose(frame,channels) : actingPose(id,frame,offset,mood);
+  const medium=mixing || id==='turn' || id==='breath';
   ctx.save();
   ctx.lineCap='round';
   ctx.lineJoin='round';
@@ -261,7 +275,7 @@ export function drawActing(ctx,{frame,id,offset,guides,mood}) {
     star(ctx,653,148,9);
   }
   ctx.translate(id==='breath' || id==='brows' ? 360 : 318, medium ? 214 : 242);
-  const scale = medium ? .91 : 1.21;
+  const scale = mixing ? 1.04 : medium ? .91 : 1.21;
   ctx.scale(scale,scale);
   suit(ctx,p,guides && medium);
   ctx.translate(p.turn*15, -34 - p.chest*10 + p.turn*(1-p.turn)*22);
