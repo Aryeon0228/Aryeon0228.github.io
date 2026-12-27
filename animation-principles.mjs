@@ -1,4 +1,4 @@
-import { courier, ellipse } from './animation-art.mjs?v=2bbb658cd2c5';
+import { courier, courierSupport, ellipse } from './animation-art.mjs?v=e7e90fe6f670';
 import { duration } from './animation-drive.mjs?v=3f08ff2f065d';
 
 const PI = Math.PI;
@@ -32,10 +32,9 @@ export function pose(time, id, amount) {
   const nod = effect('appeal') * pulse(t, 1.39, 1.55, 1.7);
   const tilt = dir * (.22 * windup - .52 * effect('exaggerate') * Math.sin(u * 2 * PI) - .24 * nod);
   // Support of the rounded silhouette along the floor normal after scale/tilt.
-  const radius = id === 'appeal' ? 13 + amount * 21 : 34;
   const dx = Math.abs(Math.sin(tilt)) / sy;
   const dy = Math.abs(Math.cos(tilt)) * sy;
-  const foot = (50 - radius) * dx + (43 - radius) * dy + radius * Math.hypot(dx,dy);
+  const foot = courierSupport(dx,dy,id === 'appeal' ? 1-amount : 0);
   const x = 360 + dir * (travel * (v - .5) - windup * 36);
   const turn = id === 'solid' ? .94 * Math.sin(PI * time) : dir * .62 * (1 - 2 * smooth((t - 1.7) / .3));
   const age = Math.max(0, t - 1.4);
@@ -162,7 +161,7 @@ function stage(ctx) {
 
 function antenna(ctx, angle) {
   ctx.save();
-  ctx.translate(0,-37);
+  ctx.translate(0,-24);
   ctx.beginPath();
   ctx.moveTo(0,0);
   ctx.quadraticCurveTo(0,-29, Math.sin(angle)*62,-Math.cos(angle)*62);
@@ -245,12 +244,13 @@ export function drawPrinciple(ctx, {time, id, strength, guides, applied}) {
   if (id === 'appeal' && a > 0) {
     ctx.save();
     ctx.globalAlpha = a;
+    ctx.translate(0,16);
     ctx.scale(turn/.62,1);
     path(ctx, [[-10,-36],[-27,-62],[-9,-58],[0,-43],[19,-55],[12,-37]],'#ff8b3f');
     ctx.restore();
   }
   courier(ctx,{
-    turn, volume: id === 'solid' ? a : 1,
+    turn, antennae: id !== 'follow' && id !== 'appeal', volume: id === 'solid' ? a : 1,
     plain: id === 'appeal' ? 1-a : 0,
     smile: nod, gaze: wave*dir, blink: id === 'action' ? wave*pulse(u,.51,.57,.66) : 0
   });

@@ -13,10 +13,10 @@
   <link rel="stylesheet" href="lab-kit.css?v=7156ae9e3ed6">
   <link rel="stylesheet" href="lab-typography.css?v=20628783388b">
   <link rel="stylesheet" href="lab-interface.css?v=998a54355e5c">
-  <link rel="stylesheet" href="animation-lab.css?v=fb27cce725af">
+  <link rel="stylesheet" href="animation-lab.css?v=665e74a8a604">
   <script src="penumbra-ui.js?v=6fe9293ba561" defer></script>
   <script src="lab-navigation.js?v=d4d1cbdc328e" defer></script>
-  <script type="module" src="animation-lab.mjs?v=3f09f66a1b05"></script>
+  <script type="module" src="animation-lab.mjs?v=7a9c6fe810f3"></script>
 </head>
 <body data-lab="animation">
 <a class="skip-link" href="#main-content">실험으로 건너뛰기</a>
@@ -96,9 +96,12 @@
       <header class="lesson-heading">
         <h2 id="lesson-title" aria-live="polite"></h2>
         <span id="term" lang="en"></span>
-        <div class="lk-seg" id="comparison-mode" role="group" aria-label="연기 비교 방식" hidden>
-          <button type="button" data-compare="timing" aria-pressed="true">기본 비교</button>
-          <button type="button" data-compare="easing" aria-pressed="false">이징만 비교</button>
+        <div class="comparison-tools">
+          <div class="lk-seg" id="comparison-mode" role="group" aria-label="연기 비교 방식" hidden>
+            <button type="button" data-compare="timing" aria-pressed="true">기본 비교</button>
+            <button type="button" data-compare="easing" aria-pressed="false">이징만 비교</button>
+          </div>
+          <button type="button" class="text-button" id="ease-help" aria-label="이징이란?" title="이징이란?" aria-haspopup="dialog" aria-controls="ease-dialog"><span aria-hidden="true">?</span></button>
         </div>
         <label class="check"><input id="guides" type="checkbox">보조선</label>
       </header>
@@ -173,6 +176,35 @@
     <p>12원칙은 프랭크 토머스와 올리 존스턴의 <cite lang="en">The Illusion of Life: Disney Animation</cite>에 수록된 원칙을 바탕으로 구성했습니다. 속도 연출 19가지는 별도의 응용 실험입니다.</p>
     <a href="https://a.dolimg.com/media/en-US/disneyeducationalproductions/noma/pdf/DE1775_NOMA_TG.pdf#page=12" target="_blank" rel="noopener noreferrer">디즈니 애니메이션 12원칙 교육 자료 (영문 PDF, 새 탭)</a>
   </details>
+  <dialog id="ease-dialog" aria-labelledby="ease-title" aria-describedby="ease-definition">
+    <div class="ease-content">
+      <header>
+        <h2 id="ease-title">이징이란?</h2>
+        <button type="button" class="text-button" id="ease-close" aria-label="도움말 닫기" title="도움말 닫기" autofocus>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <p id="ease-definition">이징은 동작의 속도 변화를 정하는 방식입니다. 다섯 점은 같은 거리를 같은 시간에 이동합니다.</p>
+      <ul id="ease-examples"></ul>
+      <template id="ease-example">
+        <li>
+          <svg class="ease-plot" viewBox="0 0 48 36" fill="none" aria-hidden="true">
+            <path d="M2 34 46 2" stroke="#919598" stroke-dasharray="2 3"/>
+            <path class="ease-profile" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <div><strong></strong><p></p></div>
+          <svg class="ease-run" aria-hidden="true">
+            <line x2="100%" y1="50%" y2="50%" stroke="#686d72" stroke-width="2"/>
+            <circle class="ease-dot" cy="50%" r="6" fill="currentColor"/>
+          </svg>
+        </li>
+      </template>
+      <div class="ease-actions">
+        <p>곡선이 가파를수록 점이 빠르게 움직입니다.</p>
+        <button type="button" class="lk-btn" id="ease-play">재생</button>
+      </div>
+    </div>
+  </dialog>
 </main>
 <footer class="portfolio-footer"><span>© 2026 Studio Penumbra · 김소연</span><a href="index.html#lab-experiments">Back to Lab ↗</a></footer>
 </body>

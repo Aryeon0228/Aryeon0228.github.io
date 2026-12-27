@@ -1,27 +1,13 @@
-import { ellipse } from './animation-art.mjs?v=2bbb658cd2c5';
+import { badge, ellipse, pearl, robotHead, shell, sky } from './animation-art.mjs?v=e7e90fe6f670';
 import { beat, blinkAt, breathAt, defaultLengths } from './animation-beats.mjs?v=9187338ea2bf';
-import { drawGrip } from './animation-grip.mjs?v=a3c0c29f4c94';
-import { drawBalance } from './animation-balance.mjs?v=bc7323e7b27a';
+import { drawGrip } from './animation-grip.mjs?v=dd952571b7a8';
+import { drawBalance } from './animation-balance.mjs?v=16f35048aaf0';
 
 const ink = '#091932';
-const cream = ['#fffff5', '#fff6e3', '#e4ecf0', '#a5bdd3', '#7894b4'];
-const orange = ['#ffdc83', '#ff9b45', '#ef652b', '#b63429'];
-const slate = ['#6380a0', '#354f71', '#112645'];
 function gradient(c, top, bottom, colors) {
   const g = c.createLinearGradient(0,top,0,bottom);
   colors.forEach((color,i) => g.addColorStop(i/(colors.length-1),color));
   return g;
-}
-function panel(c, x,y,w,h,r,paint,border=0) {
-  c.beginPath();
-  c.roundRect(x,y,w,h,r);
-  c.fillStyle = Array.isArray(paint) ? gradient(c,y,y+h,paint) : paint;
-  c.fill();
-  if (border) {
-    c.lineWidth = border;
-    c.strokeStyle = ink;
-    c.stroke();
-  }
 }
 function stroke(c, color, width, points) {
   c.beginPath();
@@ -143,122 +129,60 @@ export function mixedPose(frame, channels, lengths = defaultLengths, easings = {
   };
 }
 
-function suit(c, p, guides) {
-  const spread = 139 - 22*p.torso;
-  const sy = 113 - 22*p.shoulders;
-  for(const s of [-1,1]) {
-    c.save();
-    c.translate(s*spread-19*p.torso,sy+s*10*p.torso);
-    c.rotate(-s*(.24+.14*p.shoulders));
-    panel(c,-42,3,88,140,38,slate,6);
-    panel(c,-54,-12,108,84,39,cream,6);
-    panel(c,-40,41,80,17,8,orange,4);
-    panel(c,-17,13,34,6,3,ink);
-    c.restore();
-  }
+function arm(c,x,y,s,angle,size) {
   c.save();
-  c.translate(8*p.torso, -15*p.chest);
-  c.scale(1-.11*p.torso+.052*p.chest,1+.04*p.chest);
-  panel(c,-134,70,268,197,78,cream,7);
-  c.translate(44*p.torso,0);
-  panel(c,-52,146,104,46,21,slate,5);
-  panel(c,-32,165,64,8,4,'#85f6ef');
+  c.translate(x,y);
+  c.scale(s*size,size);
+  c.rotate(-angle);
+  shell(c,0,8,28,34,sky,-s);
+  c.save();
+  c.translate(0,8);
+  c.rotate(.39);
+  shell(c,0,45,24,25,sky,-s);
+  shell(c,-17,43,11,14,sky,-s);
+  shell(c,0,19,27,30,pearl,-s);
   c.restore();
-  panel(c,-89,35,178,86,30,slate,7);
-  panel(c,-123,67,246,47,23,orange,6);
-  panel(c,-91,93,130,4,2,'#cc4928');
-  if (guides) {
-    const a = [-spread-19*p.torso,sy-10*p.torso+18];
-    const b = [spread-19*p.torso,sy+10*p.torso+18];
-    guide(c,[a,b]);
-    marker(c,...a);
-    marker(c,...b);
-    marker(c,52*p.torso,168-15*p.chest);
-  }
+  shell(c,0,0,27,27,sky,-s);
+  ellipse(c,10,0,13,18,'#def9ff');
+  ellipse(c,11,0,9,14,'#8dbde2');
+  c.restore();
 }
 
-function eye(c,p,s,guideBrow) {
-  const raised=p.brows[s===-1?0:1];
-  const iris = 16*p.gaze;
-  const open = 1-p.blink;
-  const tilt = s*(.04-.11*raised-.38*p.wary);
+function suit(c,p,guides) {
+  const turn=p.torso;
+  const sy=146-21*p.shoulders;
+  const left=[-92+22*turn,sy-12*turn];
+  const right=[92-12*turn,sy+12*turn];
+  const angle=.29+.35*p.shoulders;
+  arm(c,...right,1,angle+.32*turn,1-.13*turn);
   c.save();
-  c.translate(0,-34-17*raised);
-  c.rotate(tilt);
+  c.translate(6*turn,-14*p.chest);
+  c.scale(1-.07*turn+.068*p.chest,1+.05*p.chest);
+  shell(c,0,158,93,82,pearl);
+  c.fillStyle=gradient(c,106,165,['#0c2246ab','#4066944d','#5e719800']);
   c.beginPath();
-  c.moveTo(-30,0);
-  c.quadraticCurveTo(0,-11-6*raised,30,0);
-  c.lineWidth=8;
-  c.strokeStyle='#9df8f5';
-  c.stroke();
-  if (guideBrow) marker(c,0,-7);
-  c.restore();
-  c.save();
-  c.translate(0,9);
-  c.beginPath();
-  c.moveTo(-37,0);
-  const half = (31+5*p.curious-10*p.wary)*open;
-  c.bezierCurveTo(-35,-1.42*half,31,-1.42*half,37,0);
-  c.bezierCurveTo(35,1.23*half,-32,1.23*half,-37,0);
-  c.fillStyle=gradient(c,-32,32,['#8bbad0','#f3fdfa','#c9f1ee']);
+  c.ellipse(0,158,93,82,0,0,Math.PI*2);
   c.fill();
-  c.save();
-  c.clip();
-  ellipse(c,iris,0,21,26,'#091c3a');
-  ellipse(c,iris,0,18,23,gradient(c,-22,22,['#146184','#4af8eb']));
-  ellipse(c,iris,-3,13,18,'#091936');
-  ellipse(c,iris-5,-12,5.6,5.6,'#ffffff');
-  ellipse(c,iris+7,6,2.4,2.4,'#edffff');
+  c.translate(42*turn,160);
+  c.scale(1-.2*turn,1);
+  badge(c,0,0,34);
   c.restore();
-  if (open<.26) {
-    c.globalAlpha = 1 - open/.26;
-    stroke(c,'#86f2f4',6,[[-34,0],[0,2],[34,0]]);
-  }
-  c.restore();
-}
-
-function head(c,p,id,guides) {
-  const yaw = ['blink','brows','breath'].includes(id) ? 0 : p.turn*.98 - .25;
-  const faceX = yaw*57;
-  for (const s of [-1,1]) {
-    c.save();
-    c.translate(s*148-21*yaw,3);
-    c.scale(1-s*yaw*.35,1);
-    panel(c,-27,-48,54,96,23,slate,6);
-    panel(c,-21,-38,42,76,19,orange,5);
-    panel(c,-6,-20,12,40,6,'#ffe9a7');
-    c.restore();
-  }
-  panel(c,-165,-132,330,264,106,cream,7);
-  panel(c,faceX-18,-118,36,7,3.5,'#8eacc3');
-  c.save();
-  c.translate(faceX,0);
-  c.scale(1-.2*Math.abs(yaw),1);
-  panel(c,-142,-92,284,190,75,'#fffdf0');
-  panel(c,-141,-97,282,190,74,slate,5);
-  panel(c,-136,-91,272,177,69,['#183b59','#0b1c38','#0b1a32','#193558'],4);
-  panel(c,-78,-85,111,5,2.5,'#6dabc485');
+  // The boots stay put as the shoulders turn or lift.
   for(const s of [-1,1]) {
     c.save();
-    c.translate(s*61+9*yaw,0);
-    c.scale(1-s*yaw*.23,1);
-    eye(c,p,s,guides && id==='brows');
+    c.translate(s*54,226);
+    c.rotate(.42*s);
+    shell(c,0,-3,36,39,sky);
+    shell(c,-1,5,33,34,['#f5faff','#d5eafe','#acd6f4','#6a9bc9']);
     c.restore();
   }
-  c.beginPath();
-  c.moveTo(-15+14*yaw,53);
-  c.quadraticCurveTo(14*yaw,60+18*p.curious-17*p.wary,15+14*yaw,53);
-  c.strokeStyle='#80edef';
-  c.lineWidth=5.5;
-  c.stroke();
-  if(guides && !['brows','breath'].includes(id)) {
-    guide(c,[[-115,9],[115,9]]);
-    for(const s of [-1,1])marker(c,s*61+9*yaw+16*p.gaze*(1-s*yaw*.23),9);
-    guide(c,[[0,-99],[0,-77]]);
-    marker(c,0,-97);
+  arm(c,...left,-1,angle-.23*turn,1+.09*turn);
+  if(guides) {
+    guide(c,[left,right]);
+    marker(c,...left);
+    marker(c,...right);
+    marker(c,6*turn+42*turn*(1-.07*turn+.068*p.chest),160-6*p.chest);
   }
-  c.restore();
-  panel(c,faceX-25,109,50,7,3,'#607d9e');
 }
 
 export function drawActing(ctx,{frame,id,offset,guides,mood,channels,lengths,easings}) {
@@ -275,13 +199,21 @@ export function drawActing(ctx,{frame,id,offset,guides,mood,channels,lengths,eas
     star(ctx,619,176,33);
     star(ctx,653,148,9);
   }
-  ctx.translate(id==='breath' || id==='brows' ? 360 : 318, medium ? 214 : 242);
-  const scale = mixing ? 1.04 : medium ? .91 : 1.21;
+  ctx.translate(id==='breath' || id==='brows' ? 360 : 318,medium ? 174 : 222);
+  const scale=medium ? .929 : 1.24;
   ctx.scale(scale,scale);
   suit(ctx,p,guides && medium);
-  ctx.translate(p.turn*15, -34 - p.chest*10 + p.turn*(1-p.turn)*22);
-  ctx.rotate(-.057*p.turn);
-  if (medium) ctx.scale(.83,.83);
-  head(ctx,p,id,guides);
+  const arc=p.turn*(1-p.turn);
+  ctx.translate(p.turn*16, -p.chest*9 + arc*22);
+  ctx.rotate(-.069*p.turn);
+  const yaw = ['blink','brows','breath'].includes(id) ? 0 : p.turn*.98 - .25;
+  // Sample flex from the pose so seeking and playing the same frame agree.
+  // Keep the beacon steady through a blink. In the blink study the pupils
+  // alone should reveal when the gaze changes behind the closed lids.
+  p.signal=id==='blink' ? 0 : Math.max(0,p.gaze);
+  p.sway=arc*(1-2*p.turn)*92;
+  robotHead(ctx,p,yaw,guides && {
+    marker,line:guide,brows:id==='brows',eyes:!['brows','breath'].includes(id)
+  });
   ctx.restore();
 }

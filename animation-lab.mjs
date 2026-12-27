@@ -1,10 +1,11 @@
-import { drawActing } from './animation-acting.mjs?v=97705bd98baf';
-import { actingFrame, connectTiming, resetTiming, setTimingStudy, timingAt } from './animation-timing.mjs?v=863b80c2d105';
+import { drawActing } from './animation-acting.mjs?v=4b6aa068cf99';
+import { actingFrame, connectTiming, resetTiming, setTimingStudy, timingAt } from './animation-timing.mjs?v=c1b30b63364b';
 import { chapters, findLesson, defaultLesson } from './animation-lessons.mjs?v=6841db7d6231';
 import { duration, fps, topSpeed, withSkid, extraTime, extraDistance } from './animation-drive.mjs?v=3f08ff2f065d';
-import { drawPrinciple } from './animation-principles.mjs?v=2454eaeebf0f';
-import { drawSide } from './animation-side.mjs?v=1e15fe4003c7';
+import { drawPrinciple } from './animation-principles.mjs?v=6d174fc1cb6b';
+import { drawSide } from './animation-side.mjs?v=16e3fbb890cb';
 import { drawRoad } from './animation-road.mjs?v=7b3c841215bd';
+import { connectEaseHelp } from './animation-easing-help.mjs?v=1c6088ddf0cd';
 
 const $ = id => document.getElementById(id);
 const frameCount = duration * fps;
@@ -81,7 +82,7 @@ function tick(now) {
 function syncPlayback() {
   cancelAnimationFrame(raf);
   lastTime = null;
-  if (playing && inView && !document.hidden) raf = requestAnimationFrame(tick);
+  if (playing && inView && !document.hidden && !$('ease-dialog').open) raf = requestAnimationFrame(tick);
   const label = playing ? '일시 정지' : '재생';
   $('play').dataset.playing = playing;
   $('play').title = label;
@@ -206,6 +207,7 @@ function openLesson() {
   syncPlayback();
 }
 
+connectEaseHelp(reduced, syncPlayback);
 connectTiming({
   jump:seek,
   refresh() {

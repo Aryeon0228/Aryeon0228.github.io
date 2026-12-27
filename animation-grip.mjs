@@ -1,9 +1,9 @@
 import { beat } from './animation-beats.mjs?v=9187338ea2bf';
 
 const ink = '#0d203c';
-const pale = ['#fffef2', '#fff9e7', '#dce7ec', '#92acc7'];
-const brass = ['#fff1bb', '#ffb34f', '#f46f31', '#b73f2f'];
-const slate = ['#7796ac', '#476284', '#223859', '#12243f'];
+const pale = ['#e4f1fe','#fffefa','#f7fbff','#cadbec','#92aaca','#bbdcf9'];
+const blue = ['#a4d5f2','#d5f7ff','#a2d9f4','#76b7de','#4f86b1','#7ac3e8'];
+const slate = ['#6084ad','#91b7d3','#638ab0','#344e74','#597a99'];
 const axis = 386;
 const rad = Math.PI / 180;
 const rows = [
@@ -27,7 +27,7 @@ function panel(c, x, y, w, h, r, color, stroke = 0) {
   c.fill();
   if (stroke) {
     c.lineWidth = stroke;
-    c.strokeStyle = ink;
+    c.strokeStyle = '#2343656b';
     c.stroke();
   }
 }
@@ -36,18 +36,33 @@ function joint(c, x, y, r, color) {
   panel(c, x-r, y-r, r*2, r*2, r, color);
 }
 
+// Projected length can pass through zero as a finger wraps around the grip.
+// A fixed overhead light avoids a sudden lighting flip at that point.
 function shell(c, a, b, r, colors) {
   c.beginPath();
   c.moveTo(...a);
   c.lineTo(...b);
   const x = (a[0]+b[0])/2;
   const y = (a[1]+b[1])/2;
-  c.strokeStyle = ink;
-  c.lineWidth = 2*r + 6;
+  const height = r + Math.abs(a[1]-b[1])/2;
+  c.strokeStyle = '#25456899';
+  c.lineWidth = 2*r + 2;
   c.stroke();
   c.lineWidth = 2*r;
-  c.strokeStyle = ramp(c, x, y-r, x, y+r, colors);
+  c.strokeStyle = ramp(c,x,y-height,x,y+height,colors);
   c.stroke();
+  const sheen = c.createRadialGradient(x-.45*r,y-.42*height,1,x,y,r*1.9);
+  sheen.addColorStop(0,'#ffffff40');
+  sheen.addColorStop(1,'#ffffff00');
+  c.strokeStyle = sheen;
+  c.stroke();
+}
+
+function hinge(c,x,y,r) {
+  joint(c,x,y,r,ramp(c,x,y-r,x,y+r,['#43648b','#84a2bd','#ffffff']));
+  joint(c,x,y,r*.86,ramp(c,x,y-r,x,y+r,blue));
+  joint(c,x,y,r*.56,'#d7faff');
+  joint(c,x,y,r*.39,'#80b9d7');
 }
 
 // The fingers flex around the vertical axis in depth. Each closed phalanx
@@ -83,15 +98,14 @@ function glove(c) {
   c.save();
   c.translate(157, 267);
   c.rotate(-.18);
-  panel(c, -230,-61,278,127,40,ramp(c,0,-61,0,66,pale),5);
-  panel(c, -240,-40,196,14,7,'#ff8a3f');
-  for (let i=0;i<5;i++) panel(c,-60+i*16,-64,26,129,12,ramp(c,0,-64,0,65,slate),4);
-  panel(c,-61,-79,55,158,17,ramp(c,0,-79,0,79,brass),5);
-  panel(c,-43,-76,17,152,8,'#172c48');
-  panel(c,-39,-50,9,45,4,'#83fffb');
+  panel(c,-230,-61,278,127,40,ramp(c,0,-61,0,66,pale));
+  for (let i=0;i<5;i++) panel(c,-60+i*16,-64,26,129,12,ramp(c,0,-64,0,65,slate),2);
+  panel(c,-65,-78,62,158,27,ramp(c,0,-78,0,80,blue),2);
+  panel(c,-49,-71,23,145,12,ramp(c,0,-71,0,74,slate));
+  panel(c,-44,-57,13,114,7,ramp(c,0,-57,0,57,['#ffffff','#bbfaff','#6cd3ea']));
   c.restore();
 
-  // A dark flexible palm under the individual plates.
+  // A flexible glove under the enamel plates.
   c.beginPath();
   c.moveTo(151,220);c.quadraticCurveTo(173,169,231,154);
   c.lineTo(328,119);c.quadraticCurveTo(397,94,411,150);
@@ -99,47 +113,44 @@ function glove(c) {
   c.lineTo(237,330);c.quadraticCurveTo(126,337,151,220);
   c.fillStyle = ramp(c,184,155,289,340,slate);
   c.fill();
-  c.lineWidth=5;c.strokeStyle=ink;c.stroke();
   for (let i=0;i<4;i++) {
     const [y,r] = rows[i];
-    shell(c, [293, y + (2-i)*10], [392,y-4],r,slate);
+    shell(c, [293, y + (2-i)*10], [392,y-4],r,blue);
   }
   c.save();
   c.translate(151,211);c.rotate(-.22);
-  panel(c,-6,-15,145,146,[38,27,52,44],ramp(c,24,-16,80,142,pale),5);
-  panel(c,26,81,72,26,13,ramp(c,26,81,26,107,slate),4);
-  for (let i=0;i<3;i++) panel(c,37+i*18,89,13,9,3,'#76fff7');
+  panel(c,-7,-17,164,149,[55,39,58,50],ramp(c,24,-16,80,142,pale),2);
+  panel(c,26,80,78,28,14,ramp(c,26,80,26,108,slate));
+  for (let i=0;i<3;i++) panel(c,36+i*21,88,16,11,6,'#bffaff');
   c.restore();
 }
 
 function lever(c) {
-  const shaft = ramp(c,axis-45,0,axis+45,0,['#7f322b','#f67936','#ffb856','#f9893a','#bf462d']);
+  const shaft = ramp(c,axis-45,0,axis+45,0,['#a84730','#ff954b','#ffcb71','#f79141','#b34f38']);
   const cap = ramp(c,axis-58,0,axis+58,0,['#182f52','#4a6b8c','#7186a2','#344c6e','#142744']);
-  panel(c,axis-45,62,90,338,14,shaft,5);
+  panel(c,axis-45,62,90,338,14,shaft,2);
   for(let y=112;y<347;y+=19) {
     panel(c,axis-44,y,88,5,2,'#9d352a8f');
     panel(c,axis-41,y+5,82,2,1,'#fff8c144');
   }
   panel(c,axis-34,73,5,283,3,'#fff7c664');
-  panel(c,axis-41,28,82,35,15,ramp(c,0,28,0,58,['#edffff','#72fff6','#2ac4de']),5);
-  panel(c,axis-56,49,112,44,12,cap,5);
+  panel(c,axis-41,28,82,35,15,ramp(c,0,28,0,58,['#edffff','#72fff6','#2ac4de']),2);
+  panel(c,axis-56,49,112,44,14,cap,2);
   panel(c,axis-55,60,110,10,3,'#80fff6');
-  panel(c,axis-60,356,120,42,10,cap,5);
+  panel(c,axis-60,356,120,42,12,cap,2);
   panel(c,axis-58,370,116,8,2,'#80fff6');
-  panel(c,axis-35,396,70,60,6,cap,5);
+  panel(c,axis-35,396,70,60,6,cap,2);
 }
 
 function thumb(c) {
   shell(c,[208,216],[266,151],38,pale);
-  shell(c,[210,215],[225,198],9,brass);
+  shell(c,[210,215],[225,198],9,blue);
   shell(c,[266,151],[304,120],28,slate);
-  joint(c,266,151,20,ink);
-  joint(c,266,151,15,'#ff9349');
-  joint(c,266,151,7,'#ffe3ac');
+  hinge(c,266,151,19);
   shell(c,[300,121],[342,103],27,pale);
   shell(c,[341,103],[373,100],23,slate);
   shell(c,[358,100],[397,100],23,pale);
-  panel(c,376,92,25,14,7,'#7691ac');
+  panel(c,376,92,25,14,7,ramp(c,376,92,376,106,blue));
 }
 
 export function drawGrip(ctx, {frame, offset, guides}) {
@@ -167,13 +178,11 @@ export function drawGrip(ctx, {frame, offset, guides}) {
   poses.forEach(([,a,b,d],i) => {
     const r = rows[i][1];
     shell(ctx,a,b,r-1,pale);
-    joint(ctx,...a,r*.7,ink);
-    joint(ctx,...a,r*.5,'#ff9f4e');
-    joint(ctx,...a,r*.2,'#ffdfad');
+    hinge(ctx,...a,r*.68);
     shell(ctx,b,d,r-2,pale);
-    joint(ctx,...b,r*.62,ink);
-    joint(ctx,...b,r*.42,'#ff9846');
-    joint(ctx,...d,r*.45,'#708eac');
+    hinge(ctx,...b,r*.57);
+    joint(ctx,...d,r*.51,'#507ba7');
+    joint(ctx,...d,r*.42,ramp(ctx,d[0],d[1]-r*.45,d[0],d[1]+r*.45,blue));
   });
   if (guides) {
     for (const points of poses) {

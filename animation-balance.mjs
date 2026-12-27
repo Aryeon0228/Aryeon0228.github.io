@@ -1,4 +1,4 @@
-import { courier, ellipse } from './animation-art.mjs?v=2bbb658cd2c5';
+import { badge, courier, ellipse, pearl, shell, sky } from './animation-art.mjs?v=e7e90fe6f670';
 import { beat } from './animation-beats.mjs?v=9187338ea2bf';
 
 const ink = '#0a1b37';
@@ -10,18 +10,6 @@ function gradient(c, y0, y1, ...stops) {
   const g = c.createLinearGradient(0, y0, 0, y1);
   stops.forEach((color,i) => g.addColorStop(i / (stops.length - 1), color));
   return g;
-}
-
-function panel(c, x, y, w, h, r, fill, stroke = 0) {
-  c.beginPath();
-  c.roundRect(x,y,w,h,r);
-  c.fillStyle = fill;
-  c.fill();
-  if (stroke) {
-    c.strokeStyle = ink;
-    c.lineWidth = stroke;
-    c.stroke();
-  }
 }
 
 function segment(c, a, b, width, color) {
@@ -63,64 +51,75 @@ function leg(c, side, hip, ankle, lift) {
   const distance = Math.hypot(dx,dy);
   const bend = side * Math.sqrt(Math.max(0, 59**2 - distance**2/4)) * (.27 + .73*lift);
   const knee = [hip[0]+dx/2 + bend*dy/distance, hip[1]+dy/2 - bend*dx/distance];
-  segment(c,hip,knee,34,ink);
-  segment(c,hip,knee,24,'#7893b1');
-  segment(c,hip,knee,12,'#a3bccf');
-  segment(c,knee,ankle,38,ink);
-  segment(c,knee,ankle,29,gradient(c,knee[1],ankle[1],'#a8c0d0','#eef2ea'));
-  ellipse(c,...knee,20,20,ink);
-  ellipse(c,...knee,16,16,'#5f799c');
-  ellipse(c,...knee,11,11,'#243957');
-  ellipse(c,...knee,6,6,'#ff9845');
-  ellipse(c,knee[0]-1,knee[1]-2,3,2,'#ffe9b6');
+  // Keep the falloff along the thigh, even as it passes through horizontal.
+  const thigh = c.createLinearGradient(...hip,...knee);
+  thigh.addColorStop(0,'#577496');
+  thigh.addColorStop(.62,'#cfdfec');
+  thigh.addColorStop(1,'#86a5c6');
+  segment(c,hip,knee,42,thigh);
+  const normal = Math.atan2(ankle[0]-knee[0],ankle[1]-knee[1]);
+  c.save();
+  c.translate(...knee);
+  c.rotate(-normal);
+  const length = Math.hypot(ankle[0]-knee[0],ankle[1]-knee[1]);
+  shell(c,0,length/2,26,length/2+18,pearl);
+  c.restore();
+  shell(c,...knee,20,19,sky);
+  ellipse(c,...knee,13,12,'#5685ac');
+  ellipse(c,...knee,12,11,'#cbfaff');
+  shell(c,...knee,9,8,sky);
 
   c.save();
   c.translate(...ankle);
   c.rotate(.22*lift);
   c.scale(side,1);
-  panel(c,-32,-14,73,34,14,gradient(c,-14,19,'#fffbed','#cddae6','#8ea5c2'),4);
-  panel(c,-33,10,76,13,6,ink);
-  panel(c,-23,13,54,4,2,'#74dbeb');
-  panel(c,16,-7,23,15,[5,11,4,4],'#ff8244');
-  panel(c,-17,-10,18,6,3,'#6b88ad');
+  // Keep the flat of the sole on the deck until the free foot lifts.
+  c.beginPath();
+  c.roundRect(-34,2,74,21,10);
+  c.fillStyle = gradient(c,2,23,'#4974a6','#5088b9','#8cdce9');
+  c.fill();
+  c.beginPath();
+  c.moveTo(-35,3);
+  c.bezierCurveTo(-35,-34,9,-34,32,-14);
+  c.bezierCurveTo(50,3,44,17,25,17);
+  c.lineTo(-19,17);
+  c.quadraticCurveTo(-35,17,-35,3);
+  c.fillStyle = gradient(c,-25,17,'#fafdff','#bde4f8','#8ac3e8','#689ec8');
+  c.fill();
+  ellipse(c,20,-8,10,3,'#fffefa75',.25);
   c.restore();
 }
 
-function arm(c, side, reach, correction = 0) {
+function arm(c, side, reach, lift = 0) {
   c.save();
   c.scale(side,1);
-  c.translate(42,-11);
-  c.rotate(-.46 - 1.23*reach - correction);
-  const elbow = [0,34], wrist = [12 - 15*reach,67];
-  segment(c,[0,0],elbow,29,ink);
-  segment(c,[0,0],elbow,20,'#6c85a6');
-  segment(c,elbow,wrist,32,ink);
-  segment(c,elbow,wrist,24,'#c6d6e0');
-  ellipse(c,...elbow,12,12,'#294363');
-  ellipse(c,...elbow,5,5,'#94ffff');
-  panel(c,-16,-7,32,27,12,gradient(c,-7,20,'#ffcd70','#ff782c'),4);
-  c.translate(...wrist);
-  panel(c,-18,-9,36,32,14,gradient(c,-9,23,'#fffbe5','#c1d1dd'),4);
-  ellipse(c,-13,1,8,8,ink);
-  ellipse(c,-13,1,5,5,'#ffc068');
-  segment(c,[-1,10],[-1,18],2,'#788faa');
-  segment(c,[6,10],[6,16],2,'#788faa');
+  c.translate(55,-1-7*lift);
+  c.rotate(-.46 - 1.23*reach - .22*lift);
+  shell(c,0,9,22,26,sky,-side);
+  c.save();
+  c.translate(0,18);
+  c.rotate(-.32 + .41*reach);
+  shell(c,0,49,18,20,sky,-side);
+  shell(c,-13,47,8,12,sky,-side);
+  shell(c,0,19,21,30,pearl,-side);
+  c.restore();
+  shell(c,0,1,21,21,sky,-side);
+  ellipse(c,8,1,10,14,'#def9ff');
+  ellipse(c,9,1,7,11,'#8dbde2');
   c.restore();
 }
 
 function suit(c, transfer, lift) {
   // The free-side arm also clears the raised knee if the body moves late.
   const reach = transfer + lift*(1-transfer);
-  arm(c,1,reach,.25*lift*(1-transfer));
+  arm(c,1,reach,lift);
   arm(c,-1,transfer);
-  panel(c,-37,22,74,29,14,ink);
-  panel(c,-27,27,54,18,8,'#607c9b');
-  panel(c,-44,-34,88,74,24,gradient(c,-34,40,'#859bbb','#fffdeb','#cbd7e3'),5);
-  panel(c,-26,-9,52,31,11,'#385172',3);
-  panel(c,-19,-3,23,8,3,'#85fdfc');
-  panel(c,9,-3,9,8,3,'#ff8947');
-  panel(c,-18,10,36,4,2,'#152d4f');
-  panel(c,-48,-33,96,18,9,gradient(c,-33,-15,'#ffc87f','#ee5a29'),4);
+  shell(c,0,6,56,55,pearl);
+  const shade = c.createRadialGradient(0,-50,20,0,-50,76);
+  shade.addColorStop(0,'#203c63b5');
+  shade.addColorStop(1,'#34517a00');
+  ellipse(c,0,6,56,55,shade);
+  badge(c,0,4,21);
 }
 
 function supportGuide(c, x, y, lift) {
@@ -158,12 +157,12 @@ export function drawBalance(ctx, {frame,offset,guides}) {
   ctx.translate(x,y);
   ctx.rotate(-.1*transfer);
   suit(ctx,transfer,lift);
-  ctx.translate(0,-91);
+  ctx.translate(0,-115);
   ctx.rotate(.05*transfer);
-  ctx.scale(1.66,1.66);
+  ctx.scale(2.08,2.08);
   courier(ctx,{turn:.26});
   ctx.restore();
   // A marker on the trunk projects onto the current contact area.
-  if (guides) supportGuide(ctx,x-5*transfer,y+24,lift);
+  if (guides) supportGuide(ctx,x-5*transfer,y+40,lift);
   ctx.restore();
 }

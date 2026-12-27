@@ -1,6 +1,6 @@
 import { fps, duration } from './animation-drive.mjs?v=3f08ff2f065d';
 import { cueList, comparisonFrame, firstBeat, maxShift, defaultLengths, maxLength } from './animation-beats.mjs?v=9187338ea2bf';
-import { connectMix, currentMix, mixKeyFrame, resetMix, tracks, curves, trackProgress, observeTrack } from './animation-mix.mjs?v=ab65695ec834';
+import { connectMix, currentMix, mixKeyFrame, resetMix, tracks, curves, trackProgress, observeTrack } from './animation-mix.mjs?v=5bf66bf1b1c5';
 
 const $ = id => document.getElementById(id);
 const positions = new Map();

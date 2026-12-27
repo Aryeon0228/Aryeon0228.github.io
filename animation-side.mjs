@@ -1,6 +1,6 @@
 // Side view. Everything, including the particles, is sampled from the playhead.
 import { drive, trackLength, brakeStart, extraDistance, withSkid } from './animation-drive.mjs?v=3f08ff2f065d';
-import { courier } from './animation-art.mjs?v=2bbb658cd2c5';
+import { courier } from './animation-art.mjs?v=e7e90fe6f670';
 
 const turn = Math.PI * 2;
 const radius = 40;
