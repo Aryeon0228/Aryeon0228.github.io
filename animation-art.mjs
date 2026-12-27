@@ -143,47 +143,34 @@ function ear(c,side) {
   c.restore();
 }
 
+const gazeShift = 14;
+
 function eye(c,p,s,guides) {
   const {blink,gaze,curious,wary,brows,smile=0,plain=0}=p;
   const lift=brows[s<0?0:1];
   const open=(1-blink)*(1-smile);
-  const iris=14*gaze;
-  const height=(36+4*curious-12*wary-10*plain)*open;
+  const iris=gazeShift*gaze;
+  const height=(34+4*curious-12*wary-10*plain)*open;
   c.save();
   c.translate(0,-39-15*lift);
   c.rotate(s*(.07-.15*lift-.45*wary));
   c.beginPath();
-  c.moveTo(-21,0);
-  c.quadraticCurveTo(0,-9-7*lift,21,0);
-  line(c,'#adf7ff',6);
-  if(guides?.brows) guides.marker(c,0,-5);
+  c.moveTo(-12,0);
+  c.quadraticCurveTo(0,-7-5*lift,12,0);
+  line(c,'#c3e6f3',6);
+  if(guides?.brows) guides.marker(c,0,-3.5-2.5*lift);
   c.restore();
 
   c.save();
   c.translate(0,10);
-  halo(c,0,2,57,60*open+2,'#25e8ff80');
   if(open>0) {
-    const w=34-9*plain;
+    const w=31-9*plain;
     c.save();
     c.rotate(-.16*s*wary);
-    ellipse(c,0,0,w,height,wash(c,-36,36,'#5ad8ff','#a1f9ff','#e8ffff'));
+    // The uncovered edge shows the direction of gaze, even at thumbnail size.
+    ellipse(c,0,0,w,height,'#c3deea');
     c.clip();
-    ellipse(c,iris,0,27,31,wash(c,-30,30,'#122842','#061324','#061529','#225075'));
-    ellipse(c,iris,-5,25,23,wash(c,-29,18,'#0e233c','#030e22','#071930'));
-    ellipse(c,iris-8,-12,8.3,9.3,'#fffef6',.5);
-    ellipse(c,iris+6,-18,3.6,3.6,'#ecffff');
-    ellipse(c,iris-8,21,10,3,'#75e9ffab',.24);
-    if(gaze>0) {
-      c.globalAlpha*=gaze*(1-wary);
-      c.translate(iris+6,8);
-      c.beginPath();
-      c.moveTo(0,-9);
-      for(let i=0;i<4;i++) {
-        c.quadraticCurveTo(1,-1,9,0);
-        c.rotate(Math.PI/2);
-      }
-      paint(c,'#fff4b8');
-    }
+    ellipse(c,iris,0,w-4,31,'#000');
     c.restore();
   }
   if(open<.25) {
@@ -191,7 +178,7 @@ function eye(c,p,s,guides) {
     c.beginPath();
     c.moveTo(-29,0);
     c.quadraticCurveTo(0,10-44*smile,29,0);
-    line(c,'#a2f6ff',7);
+    line(c,'#c3deea',7);
   }
   c.restore();
   c.save();
@@ -238,13 +225,18 @@ function visor(c,p,yaw,guides) {
     c.restore();
   }
   c.beginPath();
+  // Two soft lobes meet in the middle. Lift the corners with curiosity
+  // and turn them down as the expression becomes wary.
   const x=14*yaw;
-  c.moveTo(x-13,38);
-  c.bezierCurveTo(x-8,50+curious*9-wary*21,x+8,50+curious*9-wary*21,x+13,38);
+  const corner=36-3*curious+10*wary;
+  const dip=51+4*curious-19*wary;
+  c.moveTo(x-19,corner);
+  c.bezierCurveTo(x-19,dip,x-3,dip,x,37);
+  c.bezierCurveTo(x+3,dip,x+19,dip,x+19,corner);
   line(c,'#dcfcff',5.8);
   if(guides?.eyes) {
     guides.line(c,[[-115,10],[115,10]]);
-    for(const s of [-1,1]) guides.marker(c,s*63+10*yaw+14*p.gaze*(1-s*yaw*.24),10);
+    for(const s of [-1,1]) guides.marker(c,s*63+10*yaw+gazeShift*p.gaze*(1-s*yaw*.24),10);
     guides.line(c,[[0,-96],[0,-72]]);
     guides.marker(c,0,-89);
   }

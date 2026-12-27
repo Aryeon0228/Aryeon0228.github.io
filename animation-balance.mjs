@@ -1,4 +1,4 @@
-import { badge, courier, ellipse, pearl, shell, sky } from './animation-art.mjs?v=e7e90fe6f670';
+import { badge, courier, ellipse, pearl, shell, sky } from './animation-art.mjs?v=42d5dadb9523';
 import { beat } from './animation-beats.mjs?v=9187338ea2bf';
 
 const ink = '#0a1b37';

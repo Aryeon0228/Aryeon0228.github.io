@@ -1,11 +1,11 @@
-import { drawActing } from './animation-acting.mjs?v=4b6aa068cf99';
-import { actingFrame, connectTiming, resetTiming, setTimingStudy, timingAt } from './animation-timing.mjs?v=c1b30b63364b';
+import { drawActing } from './animation-acting.mjs?v=ca2a9254a23c';
+import { actingFrame, connectTiming, resetTiming, setTimingStudy, timingAt } from './animation-timing.mjs?v=c23b4bbc7d43';
 import { chapters, findLesson, defaultLesson } from './animation-lessons.mjs?v=6841db7d6231';
 import { duration, fps, topSpeed, withSkid, extraTime, extraDistance } from './animation-drive.mjs?v=3f08ff2f065d';
-import { drawPrinciple } from './animation-principles.mjs?v=6d174fc1cb6b';
-import { drawSide } from './animation-side.mjs?v=16e3fbb890cb';
+import { drawPrinciple } from './animation-principles.mjs?v=9977ff1eef82';
+import { drawSide } from './animation-side.mjs?v=466e350efc5d';
 import { drawRoad } from './animation-road.mjs?v=7b3c841215bd';
-import { connectEaseHelp } from './animation-easing-help.mjs?v=1c6088ddf0cd';
+import { connectEaseHelp } from './animation-easing-help.mjs?v=3bd4bc6623ad';
 
 const $ = id => document.getElementById(id);
 const frameCount = duration * fps;

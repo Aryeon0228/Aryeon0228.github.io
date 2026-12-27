@@ -1,4 +1,4 @@
-import { courier, courierSupport, ellipse } from './animation-art.mjs?v=e7e90fe6f670';
+import { courier, courierSupport, ellipse } from './animation-art.mjs?v=42d5dadb9523';
 import { duration } from './animation-drive.mjs?v=3f08ff2f065d';
 
 const PI = Math.PI;

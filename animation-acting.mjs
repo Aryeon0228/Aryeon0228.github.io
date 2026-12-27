@@ -1,7 +1,7 @@
-import { badge, ellipse, pearl, robotHead, shell, sky } from './animation-art.mjs?v=e7e90fe6f670';
+import { badge, ellipse, pearl, robotHead, shell, sky } from './animation-art.mjs?v=42d5dadb9523';
 import { beat, blinkAt, breathAt, defaultLengths } from './animation-beats.mjs?v=9187338ea2bf';
 import { drawGrip } from './animation-grip.mjs?v=dd952571b7a8';
-import { drawBalance } from './animation-balance.mjs?v=16f35048aaf0';
+import { drawBalance } from './animation-balance.mjs?v=8e4ff0fe584b';
 
 const ink = '#091932';
 function gradient(c, top, bottom, colors) {

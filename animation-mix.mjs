@@ -1,6 +1,6 @@
 import { fps } from './animation-drive.mjs?v=3f08ff2f065d';
 import { firstBeat, maxShift, defaultLengths, maxLength, sampleEase, beat, blinkAt } from './animation-beats.mjs?v=9187338ea2bf';
-import { mixedPose } from './animation-acting.mjs?v=4b6aa068cf99';
+import { mixedPose } from './animation-acting.mjs?v=ca2a9254a23c';
 
 export const tracks = [
   {key:'gaze', part:'눈동자', shift:-12},
