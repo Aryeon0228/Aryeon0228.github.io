@@ -175,7 +175,7 @@
     "canvas.you": ["플레이어", "YOU"],
     "canvas.hits": ["명중", "HITS"],
     "canvas.destroyed": ["{count}개 표적 격파", "Targets destroyed: {count}"],
-    "canvas.combo": ["{count} 연속 명중", "{count} COMBO"],
+    "canvas.combo": ["{count}combo!", "{count}combo!"],
     "canvas.hint": ["화면을 클릭해 연사 · 가까이 가서 Space 공격", "Hold click to fire · move closer and press Space to melee"],
     "canvas.auto": ["자동 시연 중", "Auto demo"],
     "canvas.paused": ["일시 정지", "Paused"],

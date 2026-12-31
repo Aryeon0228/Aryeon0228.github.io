@@ -4,6 +4,7 @@
   if (!canvas) throw new TypeError('A canvas is required.');
   const tr = (key, values) => window.impactI18n.t(key, values);
   const coarsePointer = window.matchMedia('(pointer: coarse)');
+  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
   const passive = !!options.passive;
   const manual = !!options.manual;
   let muted = options.silent === undefined ? passive : !!options.silent;
@@ -34,7 +35,9 @@
   const effects = Object.fromEntries(Object.entries(defaults).map(([id,value])=>[id,{on:value>0&&id!=='hitstun',value}]));
   const keys = new Set(), pointerKeys = new Map();
   let auto=false, paused=false, reduced=false, reducedCache=null, applyingReduced=false, shooting=false;
-  let player, targets, bullets, motes, rings, texts, hits, shots, destroyed, combo, lastHit;
+  const comboWindow = 1.8;
+  let comboAbove = false;
+  let player, targets, bullets, motes, rings, texts, hits, shots, destroyed, combo, lastHit, lastWave;
   let elapsed=0, realTime=0, freeze=0, shake=0, zoom=0, muzzle=0, shotCooldown=0, slashCooldown=0, slash=0, recoil=0;
   let aim={x:800,y:370}, aimAngle=0, pointerInside=false, lastFrame=0, view={scale:1,x:0,y:0};
   let audio=null, master=null, noiseBuffer=null, soundReady=false, lastStats=0;
@@ -79,7 +82,7 @@
       aim={x:695,y:385};aimAngle=0;
       shooting=false;pointerInside=false;keys.clear();pointerKeys.clear();
     }
-    bullets=[];motes=[];rings=[];texts=[];hits=0;shots=0;destroyed=0;combo=0;lastHit=-20;
+    bullets=[];motes=[];rings=[];texts=[];hits=0;shots=0;destroyed=0;combo=0;lastHit=lastWave=-Infinity;comboAbove=false;
     marks=[];wrecks=[];lights=[];screenFlash=0;flashGate=0;kickX=0;kickY=0;slowTime=0;slowAmount=0;
     elapsed=0;freeze=0;shake=0;zoom=0;muzzle=0;shotCooldown=0;slashCooldown=0;slash=0;recoil=0;
     if(cssW>1)resize();
@@ -237,7 +240,9 @@
   }
   function hit(t,damage,a,x,y){
     if(t.respawn>0||t.hp<=0)return;
-    t.hp=Math.max(0,t.hp-damage);hits++;combo=realTime-lastHit<1.8?combo+1:1;lastHit=realTime;
+    t.hp=Math.max(0,t.hp-damage);hits++;combo=realTime-lastHit<comboWindow?combo+1:1;lastHit=realTime;
+    if(combo===1)comboAbove=false;
+    if(combo%10===0)lastWave=realTime;
     if(enabled('hitstop'))freeze=Math.max(freeze,value('hitstop')/1000);
     shake=Math.max(shake,value('shake')*(damage>10?1.3:1));
     zoom=Math.max(zoom,value('zoom')/100);
@@ -296,7 +301,7 @@
     for(const l of lights)l.life-=dt;lights=lights.filter(l=>l.life>0);
     const timeScale=slowTime>0?1-slowAmount:1;slowTime=Math.max(0,slowTime-dt);
     shake=Math.max(0,shake-dt*35);zoom=Math.max(0,zoom-dt*.16);
-    if(realTime-lastHit>1.8)combo=0;
+    if(realTime-lastHit>comboWindow)combo=0;
     if(experience)shotCooldown=Math.max(0,shotCooldown-dt);
     if(freeze>0){freeze=Math.max(0,freeze-dt);return;}
     dt*=timeScale;
@@ -345,8 +350,9 @@
   function line(x1,y1,x2,y2,color,width=1){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
   function circle(x,y,r,fill,stroke,width=1){ctx.beginPath();ctx.arc(x,y,r,0,TAU);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();}}
   const worldText=size=>Math.max(size,11/view.scale);
+  const uiFamily='"IBM Plex Sans KR", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
   function label(text,x,y,size,color,align='left',weight=400,mono=false){
-    const family=mono?'"IBM Plex Mono", "IBM Plex Sans KR", ui-monospace, monospace':'"IBM Plex Sans KR", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+    const family=mono?'"IBM Plex Mono", "IBM Plex Sans KR", ui-monospace, monospace':uiFamily;
     ctx.font=`${weight} ${size}px ${family}`;ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(text,x,y);
   }
   function polygon(points,fill,stroke,width=1){ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();}}
@@ -485,9 +491,55 @@
     }
     if(!shots&&!auto&&!comparisonScene){label(tr('canvas.you'),x,y+(coarsePointer.matches&&cssH<275?-72:61),worldText(13),'#c6c6c6','center',500);}
   }
+  const textWidth=(text,size)=>ctx.measureText?.(text)?.width??text.length*size*.6;
+  function hudBadge(top){
+    if(!auto && (shots||paused||coarsePointer.matches||cssW<600))return null;
+    const text=tr(auto?'canvas.auto':'canvas.hint');
+    const compact=cssH<190, size=compact?12:13, h=compact?22:32;
+    ctx.font='400 '+size+'px '+uiFamily;
+    const w=textWidth(text,size)+(compact?16:32);
+    return {text,size,w,h,x:(cssW-w)/2,y:top+(compact?14:20)};
+  }
+  function drawCombo(scoreTop,badge){
+    const age=realTime-lastHit;
+    const text=tr('canvas.combo',{count:combo});
+    let scale=clamp(Math.min(cssW/590,cssH/320),.52,1.15);
+    let y=cssH-46*scale-4, x=cssW/2;
+    // Leave the bottom target and its caption clear on short screens.
+    const bottom=targets[2];
+    if(bottom && view.y+(bottom.y+67)*view.scale>y-52*scale){
+      const right=view.x+bottom.x*view.scale-34;
+      x=Math.min(x,Math.max(right/2,right-150*scale));
+    }
+    // Keep the HUD still while aiming. Only change lanes when the player enters
+    // its footprint, with a wider return threshold to avoid toggling at the edge.
+    const px=view.x+player.x*view.scale, py=view.y+player.y*view.scale;
+    const top=scoreTop+36;
+    const clearance=Math.min((y-top)/2-4,42*scale+50*view.scale);
+    if(py<y-clearance-12*scale)comboAbove=false;
+    else if(py>y-clearance && Math.abs(px-x)<106*scale+50*view.scale)comboAbove=true;
+
+    ctx.save();
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    if(comboAbove){
+      y=top;
+      if(badge){
+        const space=badge.x;
+        x=Math.min(x,Math.max(space/2,space-154*scale));
+        scale=Math.min(scale,Math.max(.36,(space-6)/204));
+      }
+    }
+    if(window.drawImpactCombo){
+      window.drawImpactCombo(ctx,{count:combo,text,age,waveAge:realTime-lastWave,
+        remaining:comboWindow-age,reduced:reduced||motionPreference.matches,x,y,scale});
+    }else label(text,x,y,16,'#ffad63','center',600);
+    ctx.restore();
+  }
   function draw(){
     if(disposed)return;
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#070707';ctx.fillRect(0,0,cssW,cssH);
+    const pad=cssW<600?12:20, top=cssH<245?14:pad+12;
+    const badge=comparisonScene?null:hudBadge(top);
     ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.scale,view.scale);
     if(zoom>0&&enabled('zoom')){const cy=comparisonScene?385:H/2;ctx.translate(W/2,cy);ctx.scale(1+zoom,1+zoom);ctx.translate(-W/2,-cy);}
     if(shake>0&&enabled('shake'))ctx.translate(Math.sin(realTime*139)*shake,Math.cos(realTime*113)*shake*.7);
@@ -504,6 +556,8 @@
       round(-19,-10,35,22,5,'#785044','#b37a57');round(-13,-6,20,10,3,'#211e24');
       round(-36,7,10,7,2,'#94715c');round(25,-4,12,8,2,'#94715c');circle(23,17,4,'#8c929b');ctx.restore();
     }
+    // Draw beneath the actors, projectiles and reticle so aiming stays clear.
+    if(!comparisonScene && combo>1)drawCombo(top,badge);
     [...targets.map(t=>({y:t.y+t.oy,draw:()=>drawTarget(t)})),{y:player.y,draw:drawPlayer}].sort((a,b)=>a.y-b.y).forEach(o=>o.draw());
     for(const b of bullets){
       ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.a);
@@ -548,19 +602,15 @@
     if(comparisonScene)return;
     // HUD is drawn in screen pixels, outside the shaken and zoomed scene, so it stays readable at every size.
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    const pad=cssW<600?12:20, top=cssH<245?14:pad+12, count=String(hits).padStart(3,'0');
-    const textWidth=(text,size)=>ctx.measureText?.(text)?.width??text.length*size*.6;
+    const count=String(hits).padStart(3,'0');
     label(count,pad,top,cssW<600?20:24,'#ffffff','left',500,true);
     label(tr('canvas.hits'),pad+textWidth(count,cssW<600?20:24)+8,top+1,13,'#a4a4a4');
     label(tr('canvas.destroyed', {count:destroyed}),cssW-pad,top+1,cssH<245?12:13,'#a4a4a4','right');
-    if(combo>1)label(tr('canvas.combo', {count:combo}),cssW/2,cssH-pad-12,16,'#ffad63','center',500);
-    const badge=(text,color)=>{
-      label(text,-9999,-9999,13,color);const w=textWidth(text,13)+32;
-      round(cssW/2-w/2,top+20,w,32,6,'#101010','rgba(255,255,255,.22)');label(text,cssW/2,top+36,13,color,'center');
-    };
-    // Narrow screens show the same guidance below the canvas instead.
-    if(!shots&&!auto&&!paused&&!coarsePointer.matches&&cssW>=600)badge(tr('canvas.hint'),'#b9b9b9');
-    if(auto&&!paused)badge(tr('canvas.auto'),'#b9b9b9');
+    if(badge&&!paused){
+      const {x,y,w,h,text,size}=badge;
+      round(x,y,w,h,6,'#101010','rgba(255,255,255,.22)');
+      label(text,cssW/2,y+h/2,size,'#b9b9b9','center');
+    }
     if(paused){
       ctx.fillStyle='rgba(0,0,0,.76)';ctx.fillRect(0,0,cssW,cssH);
       label(tr('canvas.paused'),cssW/2,cssH/2-13,20,'#ffffff','center',500);
@@ -625,7 +675,7 @@
   listen(document,'visibilitychange',()=>{if(document.hidden)setPaused(true);});
   }
   reset();
-  if(!passive&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)setReduced(true);
+  if(!passive&&motionPreference.matches)setReduced(true);
   const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
   function step(dt) {
     if(disposed||paused)return;

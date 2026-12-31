@@ -4,16 +4,17 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 function setup({audioContext,silent=true}={}){
   const gradient={addColorStop(){}};
-  const ctx=new Proxy({}, {get:(o,k)=>o[k]??(()=>k.startsWith('create')?gradient:undefined),set:(o,k,v)=>(o[k]=v,true)});
+  const ctx=new Proxy({measureText:text=>({width:String(text).length*10})}, {get:(o,k)=>o[k]??(()=>k.startsWith('create')?gradient:undefined)});
   const canvas={getContext:()=>ctx,getBoundingClientRect:()=>({width:800,height:600}),addEventListener(){},removeEventListener(){}};
   const noop=()=>{};
   const scope={structuredClone,console,Math,ResizeObserver:class{observe(){} disconnect(){}},CustomEvent:class{},requestAnimationFrame:()=>1,cancelAnimationFrame:noop,
-    document:{getElementById:id=>id==='arena'?canvas:null,querySelectorAll:()=>[],addEventListener:noop,removeEventListener:noop},
-    window:{AudioContext:audioContext,impactI18n:{t:k=>k},dispatchEvent:noop,addEventListener:noop,removeEventListener:noop,matchMedia:()=>({matches:false})}};
+    document:{documentElement:{},querySelector:()=>null,getElementById:id=>id==='arena'?canvas:null,querySelectorAll:()=>[],addEventListener:noop,removeEventListener:noop},
+    window:{AudioContext:audioContext,dispatchEvent:noop,addEventListener:noop,removeEventListener:noop,matchMedia:()=>({matches:false})}};
   vm.createContext(scope);
-  vm.runInContext(readFileSync(new URL('../impact-presets.js',import.meta.url),'utf8'),scope);
-  vm.runInContext(readFileSync(new URL('../impact-lab.js',import.meta.url),'utf8'),scope);
-  return {game:scope.window.createImpactGame(canvas,{manual:true,passive:true,silent,seed:42}),presets:scope.impactPresets};
+  for(const file of ['impact-lab-i18n.js','impact-presets.js','impact-combo.js','impact-lab.js']){
+    vm.runInContext(readFileSync(new URL('../'+file,import.meta.url),'utf8'),scope);
+  }
+  return {game:scope.window.createImpactGame(canvas,{manual:true,passive:true,silent,seed:42}),presets:scope.impactPresets,ui:scope.window};
 }
 function strike(game,preset){
   for(const [id,e] of Object.entries(preset)) game.setEffect(id,e.on,e.value);
@@ -196,5 +197,77 @@ test('the guide respects pause, reset and reduced motion and restores free-play 
   assert.equal(free.auto,true);
   assert.equal(free.reduced,true);
   assert.equal(free.experience,false);
+  game.destroy();
+});
+
+function comboFrames(ui){
+  const frames=[];
+  const render=ui.drawImpactCombo;
+  ui.drawImpactCombo=(ctx,info)=>{
+    const frame={text:'',rings:0,glows:0,stars:0};
+    const observed=Object.create(ctx);
+    observed.fillText=text=>frame.text+=text;
+    observed.ellipse=()=>frame.rings++;
+    observed.quadraticCurveTo=()=>frame.stars++;
+    observed.createRadialGradient=(...args)=>{frame.glows++;return ctx.createRadialGradient(...args);};
+    render(observed,info);
+    frames.push(frame);
+  };
+  return frames;
+}
+
+test('free play builds up combo effects and keeps the milestone wave across hits',()=>{
+  const {game,ui}=setup(), frames=comboFrames(ui);
+  game.setAll(false);
+  game.setAuto(true);
+  // The first target breaks at 10. The ring fades before 11, while 20 and 21 arrive close together.
+  for(const [count,rings] of [[1,0],[2,0],[3,0],[5,0],[10,1],[11,0],[20,2],[21,2]]){
+    for(let i=0;i<160 && game.getState().combo<count;i++)game.step(.02);
+    assert.equal(game.getState().combo,count);
+    if(count===20)for(let i=0;i<5;i++)game.step(.02);
+    if(count===11)ui.impactI18n.setLanguage('en');
+    game.draw();
+    if(count===1){assert.equal(frames.length,0);continue;}
+    const frame=frames.at(-1);
+    assert.equal(frame.text,count+'combo!');
+    assert.equal(frame.glows>0,count>=3);
+    assert.equal(frame.stars>0,count>=5);
+    assert.equal(frame.rings,rings,frame.text);
+  }
+  game.setReduced(true);
+  game.draw();
+  assert.deepEqual(frames.at(-1),{text:'21combo!',rings:0,glows:0,stars:0});
+  game.destroy();
+});
+
+test('the combo window lasts 1.8 seconds of unpaused play and stays out of the guided comparison',()=>{
+  const {game,ui}=setup(), frames=comboFrames(ui);
+  game.setAll(false);
+  const hit=()=>{
+    const before=game.getState().hits;
+    assert.ok(game.attack());
+    for(let i=0;i<100 && game.getState().hits===before;i++)game.step(.01);
+    assert.equal(game.getState().hits,before+1);
+  };
+  hit();hit();
+  game.draw();
+  assert.equal(frames.at(-1).text,'2combo!');
+  game.setPaused(true);
+  for(let i=0;i<60;i++)game.step(.05);
+  game.setPaused(false);
+  for(let i=0;i<179;i++)game.step(.01);
+  assert.equal(game.getState().combo,2);
+  game.step(.02);
+  assert.equal(game.getState().combo,0);
+  hit();
+  assert.equal(game.getState().combo,1);
+  game.draw();
+  game.setExperience(true);
+  hit();
+  for(let i=0;i<60;i++)game.step(.01);
+  hit();
+  assert.equal(game.getState().combo,2);
+  game.draw();
+  assert.equal(frames.length,1);
   game.destroy();
 });
