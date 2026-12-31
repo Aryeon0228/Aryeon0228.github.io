@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#101112">
   <meta name="description" content="동작·카메라·빛·소리, 27가지 효과를 켜고 끄며 타격감을 실험하는 게임 데모.">
   <title>Game Feel Lab | Studio Penumbra</title>
   <link rel="canonical" href="https://studio-penumbra.com/impact-lab.html">
@@ -12,33 +12,42 @@
   <meta property="og:url" content="https://studio-penumbra.com/impact-lab.html">
   <meta property="og:type" content="website">
   <link rel="icon" href="favicon-32.png" sizes="32x32">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap"><link rel="stylesheet" href="fonts-kr.css?v=f5f1e4258488">
-  <link rel="stylesheet" href="impact-lab.css?v=ffabe1b56428">
-  <script defer src="impact-lab-i18n.js?v=69b2847fc5d2"></script>
+  <link rel="stylesheet" href="fonts-kr.css?v=f5f1e4258488">
+  <link rel="stylesheet" href="penumbra-ui.css?v=164270ef4933">
+  <link rel="stylesheet" href="lab-navigation.css?v=f01db1cccc49">
+  <link rel="stylesheet" href="lab-typography.css?v=20628783388b">
+  <link rel="stylesheet" href="lab-interface.css?v=998a54355e5c">
+  <link rel="stylesheet" href="impact-lab.css?v=e666edd69be4">
+  <script src="penumbra-ui.js?v=6fe9293ba561" defer></script>
+  <script src="lab-navigation.js?v=d4d1cbdc328e" defer></script>
+  <script defer src="impact-lab-i18n.js?v=3e370d72c8ba"></script>
   <script defer src="impact-presets.js?v=7fbef70262a7"></script>
   <script defer src="impact-decks.js?v=4be58f992e96"></script>
   <script defer src="impact-card-art.js?v=62cd0d036fcf"></script>
-  <script defer src="impact-lab.js?v=8b257a724cdd"></script>
+  <script defer src="impact-lab.js?v=5e708f4193ad"></script>
   <script defer src="impact-study.js?v=2e7021a92b18"></script>
   <script defer src="impact-experience.js?v=e106f297d33b"></script>
-  <script defer src="impact-lab-controls.js?v=e327866025a5"></script>
-<link rel="stylesheet" href="lab-typography.css?v=20628783388b">
-<link rel="stylesheet" href="lab-interface.css?v=998a54355e5c">
+  <script defer src="impact-lab-controls.js?v=1137df82c85a"></script>
 </head>
 <body data-lab="game-feel">
-  <div class="app" id="app">
-    <header class="topbar">
-      <div class="brand">
-        <svg class="brand-symbol" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2v8M20 30v8M2 20h8M30 20h8"/><path d="M10 10h20v20H10z"/><path class="symbol-center" d="M17 17h6v6h-6z"/></svg>
-        <h1 data-i18n="app.name">Game Feel Lab</h1>
-        <a class="lab-home" href="index.html#lab-experiments" aria-label="Studio Penumbra의 Lab 목록으로" data-i18n-aria-label="home"><span aria-hidden="true">←</span> <span data-i18n="home.short">모든 Lab</span></a>
+<a class="skip-link" href="#arena" data-i18n="nav.skip">연습장으로 건너뛰기</a>
+<div class="site-header"><nav class="site-nav nav-wrap" aria-label="주 메뉴" data-i18n-aria-label="nav.menu">
+  <a class="wordmark" href="index.html#home" aria-label="Studio Penumbra 처음으로" data-i18n-aria-label="nav.home"><span class="brand-orbit" aria-hidden="true"><svg viewBox="0 0 36 28" focusable="false"><defs><linearGradient id="brand-limb" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0" stop-color="#ddd"/><stop offset=".52" stop-color="#999" stop-opacity=".3"/><stop offset="1" stop-color="#777" stop-opacity=".12"/></linearGradient><linearGradient id="brand-crescent" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0" stop-color="#eee" stop-opacity=".3"/><stop offset=".3" stop-color="#fff"/><stop offset=".65" stop-color="#ddd" stop-opacity=".8"/><stop offset="1" stop-color="#999" stop-opacity=".08"/></linearGradient><linearGradient id="brand-ring-shadow" gradientUnits="userSpaceOnUse" x1="1" y1="14" x2="35" y2="14"><stop offset="0" stop-color="#999"/><stop offset=".38" stop-color="#bbb"/><stop offset=".53" stop-color="#999" stop-opacity=".65"/><stop offset=".63" stop-color="#777" stop-opacity="0"/><stop offset=".74" stop-color="#777" stop-opacity="0"/><stop offset=".88" stop-color="#999" stop-opacity=".8"/><stop offset="1" stop-color="#aaa"/></linearGradient></defs><ellipse cx="18" cy="14" rx="17" ry="4" fill="none" stroke="#777"/><circle cx="18" cy="14" r="10.5" fill="#000" stroke="url(#brand-limb)"/><path d="M18 3.5A10.5 10.5 0 0 0 18 24.5" fill="none" stroke="url(#brand-crescent)" stroke-width="1.6"/><path d="M1 14A17 4 0 0 0 35 14" fill="none" stroke="url(#brand-ring-shadow)"/></svg></span><span><small>STUDIO</small>PENUMBRA</span></a>
+  <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="site-menu"><span class="menu-toggle-label">메뉴</span><span class="menu-en" lang="en">Menu</span><span class="close-en" lang="en">Close</span><span class="menu-toggle-icon" aria-hidden="true"></span></button>
+  <div class="site-links" id="site-menu"><a href="index.html#career" data-section="career"><span class="nav-number" aria-hidden="true">01</span><span>Career</span><span class="nav-korean">실무 · 강의 경력</span></a><a href="index.html#lab" data-section="lab" aria-current="location"><span class="nav-number" aria-hidden="true">02</span><span>Lab</span><span class="nav-korean">실험 · 제작 도구</span></a><a href="index.html#research" data-section="research"><span class="nav-number" aria-hidden="true">03</span><span>Research</span><span class="nav-korean">논문 · 연구</span></a><a href="index.html#education" data-section="education"><span class="nav-number" aria-hidden="true">04</span><span>Education</span><span class="nav-korean">학력 · 학위</span></a><a href="index.html#awards" data-section="awards"><span class="nav-number" aria-hidden="true">05</span><span>Awards</span><span class="nav-korean">수상 내역</span></a><a href="index.html#about" data-section="about"><span class="nav-number" aria-hidden="true">06</span><span>About / Contact</span><span class="nav-korean">소개 · 연락처</span></a><a class="nav-cv" href="Kim_Soyeon_CV_Public.pdf?v=2d336743152b" download aria-label="이력서 PDF 다운로드" data-i18n-aria-label="nav.cv">CV <span aria-hidden="true">↓</span></a></div>
+</nav><div class="lab-navigation-bar"><nav class="lab-navigation" aria-label="랩 이동" data-i18n-aria-label="nav.labs"><a href="https://pixel-pow.com/">Color Lab</a><a href="lighting-lab.html">Light Lab</a><a href="focus-lab.html">Focus Lab</a><a href="shader-lab.html">Shader Lab</a><a href="brdf-viewer.html">PBR Lab</a><a href="uv-lab.html">UV Lab</a><a href="interior-mapping.html">Interior Lab</a><a href="https://pixel-pow.com/composition">Composition Lab</a><a href="uiux-lab.html">UI/UX Lab</a><a href="impact-lab.html" aria-current="page">Game Feel Lab</a><a href="animation-lab.html">Animation Lab</a></nav></div></div>
+
+  <div class="app study-shell" id="app">
+    <header class="lab-heading">
+      <h1>Game Feel <b>Lab</b></h1>
+      <div class="lab-modes" role="group" data-i18n-aria-label="guide.mode">
+        <button type="button" data-mode="guide" aria-controls="experience" aria-pressed="true" data-i18n="guide.title">타격감 체험</button>
+        <button type="button" data-mode="free" aria-controls="free-lab" aria-pressed="false" data-i18n="guide.free">자유 실험</button>
       </div>
       <nav class="toolbar" aria-label="화면 설정" data-i18n-aria-label="toolbar">
         <div class="language-control" role="group" aria-label="언어 선택" data-i18n-aria-label="language"><button type="button" data-language="ko" lang="ko" aria-label="한국어" aria-pressed="true">한글</button><button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="false">EN</button></div>
-        <button id="pause-button" class="quiet-button" type="button" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12M14 4v12"/></svg><span>일시정지</span></button>
-        <button id="reset-button" class="quiet-button" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7a7 7 0 1 1-1 5M3 3v5h5"/></svg><span>처음부터</span></button>
+        <button id="pause-button" class="quiet-button" type="button" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12M14 4v12"/></svg><span>일시 정지</span></button>
+        <button id="reset-button" class="quiet-button" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7a7 7 0 1 1-1 5M3 3v5h5"/></svg><span>표적·기록 초기화</span></button>
         <button id="fullscreen-button" class="quiet-button" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3H3v4M13 3h4v4M3 13v4h4M17 13v4h-4"/></svg><span>전체 화면</span></button>
         <button id="panel-button" class="quiet-button panel-button" type="button" aria-expanded="true" aria-controls="effect-panel"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M12 3v14"/></svg><span>설정 숨기기</span></button>
       </nav>
@@ -48,28 +57,24 @@
       <section class="play-area" aria-label="타격감 연습장" data-i18n-aria-label="game">
         <div class="stage" id="stage">
           <canvas id="arena" tabindex="0" aria-label="타격감 연습장. 방향키나 WASD로 이동하고 마우스로 조준합니다. 클릭하면 발사하고 Space 키로 근접 공격합니다." data-i18n-aria-label="game.aria" aria-describedby="game-instructions"></canvas>
-          <div id="touch-controls" class="touch-controls" aria-label="터치 조작" data-i18n-aria-label="touch">
-            <div class="dpad" aria-label="이동" data-i18n-aria-label="move">
+        </div>
+        <footer class="play-footer">
+          <p id="experience-hint" data-i18n="guide.hint"></p>
+          <p id="game-instructions" class="desktop-instructions"><span><kbd>WASD</kbd><kbd data-i18n="arrows">방향키</kbd> <span data-i18n="move">이동</span></span><span><kbd data-i18n="mouse">마우스</kbd> <span data-i18n="aim">조준 · 클릭 연사</span></span><span><kbd>Space</kbd> <span data-i18n="melee.instruction">근접 공격</span></span></p>
+          <div id="touch-controls" class="touch-controls" role="group" aria-label="터치 조작" data-i18n-aria-label="touch">
+            <div class="dpad" role="group" aria-label="이동" data-i18n-aria-label="move">
               <button type="button" data-move="up" aria-label="위로 이동" data-i18n-aria-label="move.up"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 12 5-5 5 5"/></svg></button>
               <button type="button" data-move="left" aria-label="왼쪽으로 이동" data-i18n-aria-label="move.left"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg></button>
               <button type="button" data-move="down" aria-label="아래로 이동" data-i18n-aria-label="move.down"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></button>
               <button type="button" data-move="right" aria-label="오른쪽으로 이동" data-i18n-aria-label="move.right"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg></button>
             </div>
           </div>
-        </div>
-        <footer class="play-footer">
-          <p id="experience-hint" data-i18n="guide.hint"></p>
-          <p id="game-instructions" class="desktop-instructions"><span><kbd>WASD</kbd><kbd data-i18n="arrows">방향키</kbd> <span data-i18n="move">이동</span></span><span><kbd data-i18n="mouse">마우스</kbd> <span data-i18n="aim">조준 · 클릭 연사</span></span><span><kbd>Space</kbd> <span data-i18n="melee.instruction">근접 공격</span></span></p>
-          <p class="mobile-instructions" data-i18n="touch.instruction">화면을 눌러 조준 · 발사는 가까운 표적 자동 조준</p>
+          <p class="mobile-instructions" data-i18n="touch.instruction">터치로 조준 · 발사 버튼은 가까운 표적을 자동 조준</p>
           <div class="touch-attacks"><button id="touch-melee" type="button" data-i18n="melee">근접</button><button id="touch-fire" type="button" data-i18n="fire">발사</button></div>
         </footer>
       </section>
 
       <aside id="effect-panel" class="effect-panel" aria-label="타격 효과 설정" data-i18n-aria-label="effects.aria">
-        <div class="lab-modes" role="group" data-i18n-aria-label="guide.mode">
-          <button type="button" data-mode="guide" aria-controls="experience" aria-pressed="true" data-i18n="guide.title">타격감 체험</button>
-          <button type="button" data-mode="free" aria-controls="free-lab" aria-pressed="false" data-i18n="guide.free">자유 실험</button>
-        </div>
         <section id="experience" aria-labelledby="guide-heading">
           <h2 id="guide-heading" data-i18n="guide.heading">같은 공격, 다른 타격감</h2>
           <p class="guide-intro" data-i18n="guide.intro">단계를 바꿔 가며 같은 표적을 맞혀 보세요.</p>

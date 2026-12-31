@@ -47,7 +47,7 @@
     "study.both": ["겹쳐 듣기", "Both layers"],
     "study.audio.note": ["겹치면 더 크게 들릴 수 있습니다. 질감을 비교해 보세요.", "Combined layers can sound louder. Compare their texture."],
     "study.played": ["{name} 재생", "Playing: {name}"],
-    "study.audio.paused": ["연습장 일시정지를 해제한 뒤 눌러 주세요.", "Resume the playground, then try again."],
+    "study.audio.paused": ["연습장 일시 정지를 해제한 뒤 눌러 주세요.", "Resume the playground, then try again."],
     "study.audio.failed": ["소리를 시작하지 못했습니다. 다시 눌러 주세요.", "Audio could not start. Press the button again."],
     "study.compare.copy": ["같은 표적을 맞히며 카드를 하나씩 빼 보세요.", "Hit the same target and remove one card at a time."],
     "effect.screenflash": ["화면 섬광", "Screen flash"],
@@ -121,13 +121,16 @@
     "effects.description": ["효과 설명", "Effect description"],
     "page.title": ["Game Feel Lab | Studio Penumbra", "Game Feel Lab | Studio Penumbra"],
     "page.description": ["동작·카메라·빛·소리, 27가지 효과를 켜고 끄며 타격감을 실험하는 게임 데모.", "Toggle 27 effects across motion, camera, target feedback, visuals, and sound to explore game feel."],
-    "app.name": ["Game Feel Lab", "Game Feel Lab"],
-    "home": ["Studio Penumbra의 Lab 목록으로", "Back to Studio Penumbra Labs"],
+    "nav.skip": ["연습장으로 건너뛰기", "Skip to the arena"],
+    "nav.menu": ["주 메뉴", "Main menu"],
+    "nav.home": ["Studio Penumbra 처음으로", "Studio Penumbra home"],
+    "nav.cv": ["이력서 PDF 다운로드", "Download CV (PDF)"],
+    "nav.labs": ["랩 이동", "Switch labs"],
     "toolbar": ["화면 설정", "Display controls"],
     "language": ["언어 선택", "Choose language"],
-    "pause": ["일시정지", "Pause"],
+    "pause": ["일시 정지", "Pause"],
     "resume": ["계속하기", "Resume"],
-    "pause.hint": ["일시정지 / 계속하기 (P)", "Pause / resume (P)"],
+    "pause.hint": ["일시 정지 / 계속하기 (P)", "Pause / resume (P)"],
     "reset": ["표적·기록 초기화", "Reset targets"],
     "reset.hint": ["표적·기록 초기화 (R) · 효과 설정은 유지", "Reset targets and scores (R) · Keep effect settings"],
     "fullscreen": ["전체 화면", "Fullscreen"],
@@ -150,7 +153,7 @@
     "mouse": ["마우스", "Mouse"],
     "aim": ["조준 · 클릭 연사", "Aim · hold to fire"],
     "melee.instruction": ["근접 공격", "Melee attack"],
-    "touch.instruction": ["화면을 눌러 조준 · 발사는 가까운 표적 자동 조준", "Tap to aim · Fire locks onto the nearest target"],
+    "touch.instruction": ["터치로 조준 · 발사 버튼은 가까운 표적을 자동 조준", "Tap to aim · Fire locks onto the nearest target"],
     "auto": ["자동 시연", "Auto demo"],
     "effects.aria": ["타격 효과 설정", "Impact effect controls"],
     "effects.eyebrow": ["같은 공격, 다른 느낌", "Same attack, different feel"],
@@ -175,7 +178,7 @@
     "canvas.combo": ["{count} 연속 명중", "{count} COMBO"],
     "canvas.hint": ["화면을 클릭해 연사 · 가까이 가서 Space 공격", "Hold click to fire · move closer and press Space to melee"],
     "canvas.auto": ["자동 시연 중", "Auto demo"],
-    "canvas.paused": ["일시정지", "Paused"],
+    "canvas.paused": ["일시 정지", "Paused"],
     "canvas.resume": ["P 키 또는 계속하기 버튼", "Press P or choose Resume"],
     "group.motion": ["동작·카메라", "Action & camera"],
     "group.target": ["피격 반응", "Target response"],
@@ -273,6 +276,12 @@
   function apply() {
     document.documentElement.lang = language;
     document.title = t('page.title');
+    const picker = document.querySelector('.lab-picker');
+    if (picker) {
+      picker.querySelector('span').textContent = t('nav.labs');
+      picker.querySelector('select').setAttribute('aria-label', t('nav.labs'));
+      picker.querySelector('option').textContent = t('home.short');
+    }
     document.querySelector('meta[name="description"]')?.setAttribute('content', t('page.description'));
     document.querySelectorAll('[data-i18n]').forEach(element => { element.textContent = t(element.dataset.i18n); });
     ['aria-label', 'title'].forEach(attribute => {

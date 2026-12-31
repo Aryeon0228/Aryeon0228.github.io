@@ -38,6 +38,22 @@ test('Lab cards link directly to the experiment shown in the preview', () => {
   ]) assert.equal(destinations.get(name), new URL(path, base).href, name);
 });
 
+test('Animation and Game Feel keep the same Lab links and mark only the current page', () => {
+  function navigation(file) {
+    const page = readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+    assert.ok(/<link\b[^>]*href="lab-navigation\.css[?"]/.test(page), file + ' needs the shared Lab styles');
+    assert.ok(/<script\b[^>]*src="lab-navigation\.js[?"]/.test(page), file + ' needs the mobile Lab picker');
+    const nav = page.match(/<nav\b[^>]*class="lab-navigation"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+    assert.ok(nav, file);
+    const links = Array.from(nav.matchAll(/(<a\b[^>]*>)([^<]+)<\/a>/g), ([, tag, text]) => ({
+      name: text.trim(), href: attribute(tag, 'href'), current: attribute(tag, 'aria-current')
+    }));
+    assert.deepEqual(links.filter(link => link.current).map(link => [link.href, link.current]), [[file, 'page']]);
+    return links.map(({ name, href }) => [name, href]);
+  }
+  assert.deepEqual(navigation('impact-lab.html'), navigation('animation-lab.html'));
+});
+
 test('the Shader Lab card introduces the same planet as the first experiment in both languages', () => {
   const card = grid.split('id="shader-lab"')[1].split('</article>')[0];
   const image = card.match(/<img[^>]+>/)?.[0];

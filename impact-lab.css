@@ -1,9 +1,9 @@
 /* Studio Penumbra: match the homepage's night palette and IBM Plex typography. */
 :root {
   color-scheme: dark;
-  --bg: #000000;
-  --panel: #070707;
-  --raised: #101010;
+  --bg: #101112;
+  --panel: #1a1b1d;
+  --raised: #282a2d;
   --ink: #ffffff;
   --copy: #b9b9b9;
   --muted: #a4a4a4;
@@ -25,38 +25,96 @@ button, canvas, input { -webkit-tap-highlight-color: transparent; }
 button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-visible, a:focus-visible { outline: 2px solid #eee; outline-offset: 4px; }
 button:disabled { cursor: default; opacity: .5; }
 button { transition: color .16s, background-color .16s, border-color .16s; }
-svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+:where(.app, .drag-ghost, .card-flight) svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 button svg { width: 18px; height: 18px; flex: none; }
-.app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
-.topbar { min-height: 88px; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 16px 32px; border-bottom: 1px solid var(--line); background: var(--bg); z-index: 2; }
-.brand { display: flex; gap: 16px; align-items: center; flex-shrink: 0; }
-.brand-symbol { width: 32px; height: 32px; color: var(--accent); stroke-width: 1.2; }
-.symbol-center { fill: var(--accent); stroke: 0; }
-.eyebrow { margin: 0 0 4px; font-size: 12px; line-height: 1.6; color: var(--muted); font-weight: 400; }
-.brand .eyebrow { font-family: var(--font-mono); letter-spacing: .02em; }
-.brand h1 { font-size: 26px; line-height: 1.3; margin: 0; font-weight: 400; letter-spacing: -.02em; }
-.brand-sub { display: inline-block; margin-left: 16px; font: 400 12px/1.4 var(--font-latin); color: var(--muted); vertical-align: middle; letter-spacing: 0; }
-.lab-home { color: inherit; text-decoration: none; }
-.lab-home:hover { color: var(--ink); }
-.toolbar { display: flex; align-items: center; gap: 4px; }
-.quiet-button { background: transparent; border: 1px solid transparent; min-height: 44px; padding: 10px 12px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; font-weight: 400; line-height: 1.4; color: var(--copy); white-space: nowrap; }
-.quiet-button:hover { border-color: var(--line-strong); background: var(--raised); color: var(--ink); }
-.quiet-button[aria-pressed=true] { color: var(--ink); background: var(--raised); border-color: var(--line-strong); }
-.panel-button { border-color: var(--line-strong); margin-left: 4px; }
-.language-control { display: flex; flex: none; border: 1px solid var(--line-strong); padding: 2px; gap: 2px; margin-right: 12px; }
-.language-control button { min-width: 44px; min-height: 40px; padding: 6px 8px; background: transparent; color: var(--muted); font-size: 13px; font-weight: 400; }
-.language-control button:hover { background: var(--raised); color: var(--ink); }
-.language-control button[aria-pressed=true] { background: var(--ink); color: var(--bg); }
-.workspace { display: grid; grid-template-columns: minmax(0,1fr) 420px; min-height: 0; flex: 1; }
+
+/* The shared site header stays visible. Lab modes stay available even with settings closed. */
+.menu-en, .close-en, html[lang=en] .menu-toggle-label,
+html[lang=en] body[data-lab] .site-header .nav-korean { display: none; }
+html[lang=en] .menu-toggle[aria-expanded=false] .menu-en,
+html[lang=en] .menu-toggle[aria-expanded=true] .close-en { display: inline; }
+
+.app {
+  --gutter: 24px;
+  --available: calc(100dvh - var(--lab-header-height));
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--lab-header-height));
+  height: var(--available);
+  min-height: 300px;
+  padding-bottom: var(--gutter);
+}
+body[data-lab="game-feel"] .lab-heading {
+  flex: none;
+  align-items: center;
+  gap: 24px;
+  padding: 24px 0;
+}
+.lab-heading h1 { flex: 0 0 224px; white-space: nowrap; }
+body[data-lab] .lab-heading > .lab-modes[role] {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 24px;
+}
+.lab-modes button {
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-size: 16px;
+}
+.lab-modes button:hover, .lab-modes button[aria-pressed=true] { color: var(--ink); }
+.lab-modes button[aria-pressed=true] { border-color: currentColor; font-weight: 500; }
+
+.toolbar { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.quiet-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--copy);
+  background: transparent;
+  white-space: nowrap;
+}
+.quiet-button:hover, .quiet-button[aria-pressed=true] { color: var(--ink); background: #333; }
+.panel-button { background: var(--raised); }
+.language-control { display: flex; margin-right: 12px; background: var(--panel); border-radius: 8px; }
+.language-control button { min-width: 44px; min-height: 44px; padding: 0 8px; background: transparent; color: var(--copy); border-radius: 8px; }
+.language-control button:hover { background: #333; color: var(--ink); }
+.language-control button[aria-pressed=true] { background: #e2e4e7; color: var(--bg); font-weight: 500; }
+
+.workspace {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(392px, 1fr);
+  gap: var(--gutter);
+  min-height: 0;
+}
+.effect-panel {
+  min-width: 0;
+  --panel-pad: 24px;
+  padding: var(--panel-pad);
+  overflow-y: auto;
+  scrollbar-color: #555 transparent;
+  scrollbar-width: thin;
+  border-radius: 10px;
+  background: var(--panel);
+}
 .play-area { display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; }
-.stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--bg); }
+.stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #070707; }
 .stage canvas { display: block; width: 100%; height: 100%; touch-action: none; outline-offset: -4px; cursor: crosshair; }
-.play-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 64px; padding: 12px 24px; border-top: 1px solid var(--line); background: var(--bg); }
+.play-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; margin-top: 8px; padding: 8px 16px; border-radius: 10px; background: var(--panel); }
 .desktop-instructions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 0; font-size: 13px; color: var(--muted); line-height: 1.7; }
 .desktop-instructions>span { white-space: nowrap; }
 kbd { display: inline-block; font: 400 11px/1.7 var(--font-mono); padding: 0 4px; margin-right: 4px; border: 1px solid var(--line-strong); color: var(--copy); background: var(--panel); }
 /* Compact effect console: one action per tile, all groups stay expanded. */
-.effect-panel { background: var(--panel); border-left: 1px solid var(--line); padding: 20px; overflow-y: auto; scrollbar-color: #555 transparent; scrollbar-width: thin; }
 .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .panel-heading h2 { font-size: 24px; font-weight: 400; margin: 0; line-height: 1.3; }
 .active-count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -86,10 +144,9 @@ kbd { display: inline-block; font: 400 11px/1.7 var(--font-mono); padding: 0 4px
 #effect-detail-term { color: var(--muted); font-size: 12px; }
 .effect-info p { margin: 4px 0 0; color: var(--copy); font-size: 13px; line-height: 20px; word-break: keep-all; }
 .panel-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 12px; font-size: 12px; color: var(--muted); }
-.reduced-control { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+.reduced-control { min-height: 44px; display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 @media (min-width:901px) and (max-height:820px) {
-  .effect-panel { padding: 16px 20px; }
   .panel-heading { margin-bottom: 12px; }
   .preset-controls { margin-bottom: 12px; }
   .effects { gap: 12px; }
@@ -98,53 +155,30 @@ kbd { display: inline-block; font: 400 11px/1.7 var(--font-mono); padding: 0 4px
   .panel-foot { margin-top: 8px; }
 }
 @media (max-width:900px) {
-  .effect-panel { border-left: 0; border-top: 1px solid var(--line); overflow: visible; padding: 24px; }
   .effects { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; align-items: start; }
   .effect-group--audio .effect-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .preset-controls { max-width: 520px; }
 }
 @media (max-width:600px) {
-  .effect-panel { padding: 20px 16px; }
   .effects { grid-template-columns: minmax(0,1fr); gap: 16px; }
   .effect-group--audio .effect-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
 
 .controls-hidden .workspace { grid-template-columns: minmax(0,1fr); }
 .controls-hidden .effect-panel { display: none; }
-.status-message { position: fixed; bottom: 80px; left: 50%; transform: translate(-50%,8px); padding: 12px 20px; border: 1px solid var(--line-strong); background: var(--raised); color: var(--ink); max-width: calc(100vw - 40px); font-size: 14px; text-align: center; opacity: 0; transition: opacity .16s,transform .16s; pointer-events: none; z-index: 9; }
+.status-message { width: max-content; border-radius: 8px; position: fixed; bottom: 80px; left: 50%; transform: translate(-50%,8px); padding: 12px 20px; border: 1px solid var(--line-strong); background: var(--raised); color: var(--ink); max-width: calc(100vw - 40px); font-size: 14px; text-align: center; opacity: 0; transition: opacity .16s,transform .16s; pointer-events: none; z-index: 9; }
 .status-message.show { opacity: 1; transform: translate(-50%,0); }
 .touch-controls,.touch-attacks,.mobile-instructions { display: none; }
 html[lang=en] { --font: var(--font-latin); }
-html[lang=en] .brand-sub { display: none; }
-@media (min-width:901px) and (max-height:850px) {
-  .topbar { min-height: 80px; padding-block: 12px; }
-}
 @media (max-width:1180px) {
-  .brand-sub { display: none; }
-  .topbar { padding-inline: 24px; gap: 16px; }
-  .quiet-button { padding: 10px 8px; }
-  .workspace { grid-template-columns: minmax(0,1fr) 380px; }
   .desktop-instructions { gap: 8px 12px; }
-  .play-footer { padding-inline: 20px; }
 }
 @media (max-width:900px) {
-  .app { height: auto; min-height: 100dvh; overflow: visible; }
-  .topbar { min-height: 80px; padding: 16px 20px; gap: 12px; }
-  .brand { gap: 12px; }
-  .brand-symbol { width: 28px; height: 28px; }
-  .brand h1 { font-size: 24px; }
-  .quiet-button { width: 40px; padding: 8px; }
-  .quiet-button span { display: none; }
-  .workspace { display: flex; flex-direction: column; min-height: 0; }
-  .play-area { height: 65vh; height: 65dvh; min-height: 420px; max-height: 720px; flex: none; }
-  .stage { min-height: 320px; }
-  .play-footer { min-height: 56px; padding: 12px 20px; gap: 12px; }
-  .controls-hidden .play-area { height: calc(100dvh - 80px); max-height: none; }
-  .status-message { bottom: 24px; }
+  .status-message { bottom: 24px; padding: 8px 16px; }
 }
 @media (pointer:coarse) {
-  .touch-controls { display: flex; position: absolute; bottom: 20px; left: 20px; right: 20px; justify-content: space-between; align-items: flex-end; pointer-events: none; }
-  .touch-controls button { pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; background: #101010e8; color: var(--ink); border: 1px solid #777; }
+  .touch-controls { display: flex; }
+  .touch-controls button { border-radius: 8px; touch-action: none; user-select: none; -webkit-user-select: none; background: #101010e8; color: var(--ink); border: 1px solid #777; }
   .touch-controls button:active { background: #444; }
   .dpad { width: 140px; height: 92px; display: grid; grid-template-columns: repeat(3,44px); grid-template-rows: 44px 44px; gap: 4px; }
   .dpad button { display: grid; place-items: center; }
@@ -153,41 +187,12 @@ html[lang=en] .brand-sub { display: none; }
   .dpad [data-move=down] { grid-column: 2; grid-row: 2; }
   .dpad [data-move=right] { grid-column: 3; grid-row: 2; }
   .dpad svg { width: 20px; height: 20px; }
-  .touch-attacks { display: flex; gap: 8px; align-items: flex-end; }
-  .touch-attacks button { border-radius: 50%; width: 56px; height: 56px; font-size: 13px; font-weight: 500; }
-  .touch-attacks #touch-fire { width: 68px; height: 68px; background: #eeeeee; color: var(--bg); border-color: var(--ink); }
-  .touch-attacks #touch-fire:active { background: #aaa; }
   .desktop-instructions { display: none; }
   .mobile-instructions { display: block; font-size: 13px; line-height: 1.6; color: var(--muted); margin: 0; }
 }
-@media (max-width:600px) {
-  .topbar { flex-wrap: wrap; gap: 12px; }
-  .brand { flex: 1; }
-  .toolbar { justify-content: flex-end; }
-  .brand .eyebrow { font-size: 11px; }
-  .language-control { margin-right: 4px; }
-  .language-control button { min-width: 36px; }
-  .controls-hidden .play-area { height: calc(100dvh - 132px); min-height: 400px; }
-}
-@media (max-width:520px) {
-  .topbar { padding: 12px 16px; }
-  .topbar .brand { flex-basis: 100%; }
-  .topbar .toolbar { width: 100%; justify-content: flex-start; }
-  .language-control { margin-right: auto; }
-  .brand h1 { font-size: 24px; }
-  .brand-symbol { width: 28px; height: 28px; }
-  .toolbar { gap: 0; }
-  .quiet-button { width: 40px; }
-  .play-area { height: 61dvh; min-height: 400px; }
-  .play-footer { padding: 12px 16px; }
-  .touch-controls { bottom: 16px; left: 16px; right: 16px; }
-}
 @media (prefers-reduced-motion:reduce) { *,*:before,*:after { transition: none!important; } }
 
-@media(max-width:900px){.quiet-button,.language-control button{min-width:44px;min-height:44px}.toolbar{flex-wrap:wrap;gap:4px}}
-
 /* Quarter-area effect cards, with readable controls instead of scaling the whole UI. */
-@media(min-width:901px){.workspace{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .attack-presets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
 .attack-presets button{min-height:44px;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;background:transparent;font-size:15px}
 .attack-presets button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -235,8 +240,7 @@ html[lang=en] .effect-name{overflow-wrap:anywhere}
 .is-dragging{opacity:.25}
 .drag-ghost{position:fixed;z-index:1000;left:0;top:0;width:104px;pointer-events:none;opacity:.92;box-shadow:0 8px 24px #0008;will-change:transform}
 .drag-ghost .effect-adjust,.drag-ghost .card-details{display:none}
-@media(max-width:900px){.effect-panel{padding:20px}.play-area{position:sticky;top:0;z-index:5;height:34dvh;min-height:240px;max-height:340px;background:var(--bg)}.stage{min-height:180px}.play-footer{min-height:44px;padding:6px 12px}.touch-controls{bottom:8px}.dpad{transform:scale(.85);transform-origin:bottom left}.touch-attacks{transform:scale(.85);transform-origin:bottom right}}
-@media(max-width:520px){.effect-panel{padding:16px}.deck-cards{grid-template-columns:repeat(auto-fill,104px);gap:8px}}
+@media(max-width:520px){.deck-cards{grid-template-columns:repeat(auto-fill,104px);gap:8px}}
 
 /* Three equal choices inspired by Lucian UX/UI Prompt 047 (https://lucianlabs.dev/uxui-prompt/); original implementation. */
 .effect-adjust.effect-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:2px 4px 4px;padding:0;min-height:32px;border-radius:8px;background:#242933}
@@ -252,7 +256,6 @@ html[lang=en] .effect-name{overflow-wrap:anywhere}
 .card-flight .card-details{display:none}
 
 @media(prefers-reduced-motion:reduce){.card-flight{display:none}}
-
 
 /* The collection is a browsing hand; the equipped deck remains a flat control grid. */
 .fan-help{font-size:13px;line-height:1.65;color:var(--muted);margin:0 0 8px}
@@ -271,7 +274,6 @@ html[lang=en] .effect-name{overflow-wrap:anywhere}
 .fan-navigation button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5}
 .fan-navigation span{min-width:56px;text-align:center;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .fan-reduced .card-fan>.effect-tile{transition:none}
-
 
 /* Optional explanation follows the same deck values, without replacing the controls. */
 .impact-study{margin:0 0 16px;border-block:1px solid var(--line)}
@@ -347,24 +349,20 @@ html[lang=en] .effect-name{overflow-wrap:anywhere}
 }
 
 /* The first visit compares a single attack before exposing the full deck editor. */
-.lab-modes { display:flex; gap:24px; border-bottom:1px solid var(--line); margin-bottom:20px; }
-.lab-modes button { position:relative; min-height:44px; padding:0 2px 8px; font-size:15px; color:var(--muted); background:transparent; }
-.lab-modes button[aria-pressed=true] { color:var(--ink); font-weight:500; }
-.lab-modes button[aria-pressed=true]::after { content:""; position:absolute; inset:auto 0 -1px; height:2px; background:currentColor; }
 #experience-hint { display:none; color:var(--copy); font-size:14px; margin:0; }
 .is-guided #experience-hint { display:block; }
 .is-guided :is(.desktop-instructions,.mobile-instructions,.touch-controls,.touch-attacks,.panel-foot>span) { display:none; }
-#experience { padding-block:8px 16px; word-break:keep-all; overflow-wrap:anywhere; }
-#guide-heading { margin:0; font-size:clamp(22px,2vw,30px); letter-spacing:-.03em; font-weight:500; }
-.guide-intro,#guide-feedback { margin:8px 0 20px; color:var(--copy); font-size:15px; line-height:1.7; }
+#experience { padding-bottom:16px; word-break:keep-all; overflow-wrap:anywhere; }
+#guide-heading { margin:0; font-size:20px; font-weight:500; }
+.guide-intro,#guide-feedback { margin:8px 0 16px; color:var(--copy); font-size:14px; line-height:1.7; }
 .guide-steps { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
 .guide-steps button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:74px; padding:8px 2px; border-radius:8px; color:var(--copy); border:1px solid var(--line-strong); background:transparent; }
 .guide-steps button span { font:12px var(--font-mono); color:var(--muted); }
-.guide-steps strong { font-size:15px; font-weight:500; }
+.guide-steps strong { font-size:14px; font-weight:500; }
 .guide-steps button:hover { border-color:#7792b7; }
-.guide-steps button[aria-pressed=true] { color:#14243c; background:#aec9ee; border-color:#aec9ee; }
-.guide-steps button[aria-pressed=true] span { color:#314b70; }
-#guide-feedback { margin:16px 0; min-height:3.4em; color:var(--ink); }
+.guide-steps button[aria-pressed=true] { color:#121416; background:#e2e4e7; border-color:#e2e4e7; }
+.guide-steps button[aria-pressed=true] span { color:#42474c; }
+#guide-feedback { margin:16px 0; min-height:3.4em; color:var(--ink); text-wrap:balance; }
 .guide-caption { display:flex; align-items:center; justify-content:space-between; border-top:1px solid var(--line); padding-top:16px; }
 .guide-caption h3 { margin:0; font-weight:500; font-size:14px; }
 #guide-count { color:var(--muted); font:12px var(--font-mono); }
@@ -382,7 +380,6 @@ html[lang=en] .effect-name{overflow-wrap:anywhere}
 #guide-import:hover { color:var(--ink); text-decoration:underline; text-underline-offset:4px; }
 .is-guided .panel-foot { margin-top:0; border-top:1px solid var(--line); min-height:48px; }
 @media(max-width:900px) {
-  .lab-modes { margin-bottom:12px; scroll-margin-top:clamp(240px,34dvh,340px); }
   #experience { padding-top:0; }
   .guide-intro,#guide-feedback { font-size:14px; margin:6px 0 12px; }
   .guide-steps button { min-height:60px; gap:2px; }
@@ -413,18 +410,27 @@ html[lang=en] .effect-name{overflow-wrap:anywhere}
 .deck-cards>.effect-tile .card-grip { height:44px; }
 .drag-ghost { width:136px; }
 @media(max-width:520px) { .deck-tools>button { flex:1 1 auto; } }
-/* Pinned mobile canvas: tall enough that touch controls leave the targets visible while cards scroll below. */
-@media(max-width:900px) { .play-area { height:44dvh; min-height:280px; max-height:420px; } }
-/* Touch attacks sit in the strip under the canvas so they never cover targets; only the arrow pad overlays the empty start corner. */
+/* Keep movement and attack controls clear of the player and targets. */
 @media (pointer:coarse) {
-  .play-footer:has(.touch-attacks) { gap:12px; }
+  .play-footer { gap: 12px; }
   .play-footer .touch-attacks { display:flex; flex:none; gap:8px; align-items:center; transform:none; }
   .play-footer .touch-attacks button { width:auto; min-width:64px; height:44px; padding:0 16px; border-radius:10px; border:1px solid #777; background:#101010; color:var(--ink); font-size:14px; font-weight:500; touch-action:none; user-select:none; -webkit-user-select:none; }
   .play-footer .touch-attacks #touch-fire { width:auto; height:44px; min-width:72px; background:#eeeeee; color:var(--bg); border-color:var(--ink); }
   .play-footer .touch-attacks button:active { background:#444; }
   .play-footer .touch-attacks #touch-fire:active { background:#aaa; }
-  .play-footer .mobile-instructions { flex:1; min-width:0; word-break:keep-all; }
-  .touch-controls { justify-content:flex-start; }
+  .play-footer .mobile-instructions { flex:1; min-width:0; word-break:keep-all; text-align:center; }
+}
+@media (pointer:coarse) and (max-width:540px), (pointer:coarse) and (min-width:901px) and (max-width:1080px), (pointer:coarse) and (max-width:900px) and (max-height:500px) {
+  .app:not(.is-guided) .play-footer {
+    display: grid;
+    grid-template-columns: auto minmax(0,1fr);
+    gap: 4px 8px;
+    padding: 8px;
+    justify-items: end;
+  }
+  .touch-controls { grid-row: span 2; }
+  .play-footer .mobile-instructions { text-align: right; font-size: 12px; line-height: 1.4; text-wrap: balance; }
+  .play-footer .touch-attacks button, .play-footer .touch-attacks #touch-fire { padding-inline: 8px; min-width: 56px; }
 }
 /* Card info popups: break Korean between words only. Fan cards are narrow, so their popup widens past the card. */
 html[lang=en] .card-details .effect-description { word-break:normal; }
@@ -473,24 +479,18 @@ html[lang=en] .card-details .effect-description { word-break:normal; }
 @media (pointer:coarse) { .deck-cards>.effect-tile .effect-adjust:empty { min-height:50px; } }
 
 /* Keep the running arena visible while moving between the deck, hand and study. */
-.topbar { min-height: 72px; padding-block: 12px; }
-.brand h1 { white-space: nowrap; }
-.brand .lab-home {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px;
-  padding: 0 8px; color: var(--copy); font-size: 14px; border-radius: 8px; white-space: nowrap;
-}
-.brand .lab-home:hover { color: var(--ink); background: var(--raised); }
-.topbar :is(.language-control,.quiet-button) { border-radius: 8px; }
-.topbar .language-control button { min-height: 44px; border-radius: 6px; }
 .deck-nav {
   position: sticky; z-index: 4; top: 0; display: grid;
   grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; padding: 4px;
-  background: var(--raised); border-radius: 10px; box-shadow: 0 0 0 6px var(--panel);
+  background: var(--bg); border-radius: 10px;
+  /* Cover the panel padding as the cards scroll behind the shortcuts. */
+  box-shadow: 0 0 0 6px var(--panel), 0 calc(-1 * var(--panel-pad)) 0 6px var(--panel);
 }
 .deck-nav button { min-height: 44px; padding: 6px; background: transparent; border-radius: 8px; color: var(--copy); font-size: 14px; line-height: 1.3; word-break: keep-all; }
 .deck-nav button:hover { color: var(--ink); background: #272a30; }
-.deck-nav button[aria-current] { color: var(--ink); background: #303b4c; font-weight: 500; }
+.deck-nav button[aria-current] { color: #121416; background: #e2e4e7; font-weight: 500; }
 .deck-nav button:focus-visible { outline-offset: -3px; }
+.deck-nav button[aria-current]:focus-visible { outline-color: var(--bg); }
 .deck-zone h3:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
 #deck-editor { margin: 8px 0 12px; }
 #deck-editor [data-jump] { min-height: 44px; padding: 0 4px; display: inline-flex; align-items: center; gap: 6px; background: transparent; color: var(--copy); font-size: 14px; }
@@ -501,8 +501,6 @@ html[lang=en] .card-details .effect-description { word-break:normal; }
 #free-lab .deck-nav button { scroll-margin-top: 4px; }
 #free-lab .fan-navigation { gap: 12px; }
 #free-lab .deck-zone[data-dropzone=library] { padding-top: 12px; margin-top: 12px; }
-.app .effect-panel { min-width: 0; padding-top: 0; }
-.lab-modes { padding-top: 12px; margin-bottom: 14px; }
 .hand-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
 .hand-heading h3 { margin: 0; }
 .hand-category { display: none; }
@@ -519,85 +517,126 @@ html[lang=en] .card-details .effect-description { word-break:normal; }
   .hand-heading h3 { font-size: 15px; }
 }
 
-@media (min-width: 901px) and (max-width: 1080px) {
-  .topbar { gap: 10px; padding-inline: 20px; }
-  .topbar .brand { gap: 8px; }
-  body[data-lab] .topbar .brand h1 { font-size: 22px; }
-  .toolbar { gap: 0; }
+/* In the stacked layout the arena pins below the Lab picker. Only the page scrolls. */
+@media (max-width:1199px) {
+  .app { --gutter: 16px; }
+  .lab-heading h1 { flex-basis: 216px; }
+  body[data-lab] .lab-heading > .lab-modes[role] { gap: 16px; }
+  body[data-lab="game-feel"] .lab-heading { gap: 16px; }
+  .quiet-button { padding-inline: 8px; }
+  .effect-panel { --panel-pad: 16px; }
 }
-@media (max-width: 900px) {
-  .app { --play-height: clamp(280px, 44dvh, 420px); }
-  .play-area { height: var(--play-height); }
-  .deck-nav { top: var(--play-height); }
-  .effect-panel :is(button,input,summary,.lab-modes) { scroll-margin-top: calc(var(--play-height) + 8px); }
-  #free-lab :is(button,input,summary) { scroll-margin-top: calc(var(--play-height) + 64px); }
-  #free-lab .deck-nav button { scroll-margin-top: calc(var(--play-height) + 4px); }
-  .app .effect-panel { padding-bottom: 20px; }
-  .lab-modes { padding-top: 8px; margin-bottom: 12px; }
-  .lab-modes button { padding-bottom: 2px; }
-  .topbar { gap: 8px; padding: 8px 16px; }
-  .brand { gap: 8px; }
-  .brand .lab-home { padding-inline: 6px; }
-  .quiet-button { width: 44px; }
-  .topbar .toolbar { gap: 2px; }
+@media (max-width:1100px) {
+  .quiet-button { padding: 0; }
+  .quiet-button span { display: none; }
+}
+@media (max-width:1023px), (max-height:760px) {
+  body[data-lab="game-feel"] .lab-heading { padding-block: 16px; }
+}
+@media (max-width:920px) {
+  .lab-heading h1 { flex-basis: auto; }
+  .lab-modes button { font-size: 14px; }
   .language-control { margin-right: 4px; }
 }
-@media (max-width: 660px) {
-  .topbar { flex-wrap: wrap; padding: 6px 16px 8px; gap: 4px; }
-  .topbar .brand { flex: 1 1 100%; }
-  .brand .lab-home, .brand .lab-home:hover { margin-left: auto; }
-  .brand h1 { font-size: 22px; }
-  .topbar .toolbar { width: 100%; }
-  .language-control { margin-right: auto; }
-  .topbar .language-control button { min-width: 44px; }
-  .lab-modes button { font-size: 14px; }
-  .deck-nav button { padding-inline: 4px; }
-  .controls-hidden .play-area { height: calc(100dvh - 114px); min-height: 240px; }
+@media (max-width:900px) {
+  .app { --play-height: clamp(240px, 40dvh, 420px); }
+  .app:not(.is-guided) { --play-height: clamp(288px, 42dvh, 420px); }
+  .app:not(.controls-hidden) { height: auto; min-height: var(--available); }
+  .workspace { display: flex; flex-direction: column; gap: 8px; }
+  .play-area { position: sticky; top: var(--lab-header-height); z-index: 5; background: var(--bg); }
+  .app:not(.controls-hidden) .play-area { height: var(--play-height); flex: none; box-shadow: 0 8px var(--bg); }
+  .controls-hidden .play-area { flex: 1; }
+  .play-footer { min-height: 48px; padding: 8px 12px; gap: 8px; }
+
+  .effect-panel { overflow: visible; }
+  .deck-nav { top: calc(var(--lab-header-height) + var(--play-height) + 8px); }
+  .effect-panel :is(button,input,summary) { scroll-margin-top: var(--play-height); }
+  #free-lab :is(button,input,summary) { scroll-margin-top: calc(var(--play-height) + 56px); }
+  #free-lab .deck-nav button { scroll-margin-top: var(--play-height); }
 }
-@media (max-width: 365px) {
-  .topbar { padding-inline: 12px; }
-  .app { --play-height: clamp(240px,42dvh,280px); }
-  .play-area { min-height: 240px; }
-  .brand h1 { font-size: 20px; }
-  .brand .lab-home { font-size: 13px; }
+@media (max-width:759px) {
+  body[data-lab="game-feel"] .lab-heading { justify-content: space-between; gap: 4px 8px; padding: 8px 0 12px; }
+  .toolbar { width: 100%; }
+  .language-control { margin-right: auto; }
+}
+@media (max-width:599px) {
+  body[data-lab="game-feel"] .study-shell { padding-inline: 16px; }
+  .deck-nav button { padding-inline: 4px; }
+}
+@media (max-width:365px) {
+  body[data-lab="game-feel"] .study-shell { padding-inline: 12px; }
+  body[data-lab="game-feel"] .lab-heading h1 { font-size: 20px; }
+  body[data-lab] .lab-heading > .lab-modes[role] { gap: 8px; }
+  .toolbar { gap: 0; }
   .effect-panel { padding-inline: 12px; }
   .guide-steps { gap: 4px; }
   .guide-steps button { min-height: 52px; }
   .guide-steps strong,.deck-nav button { font-size: 13px; }
   .guide-intro { margin-bottom: 8px; }
-  #guide-heading { font-size: 19px; }
   .attack-presets button { font-size: 14px; padding-inline: 8px; }
-  .play-footer:has(.touch-attacks) { gap: 6px; }
+
   .play-footer .touch-attacks { gap: 4px; }
   .play-footer .touch-attacks button, .play-footer .touch-attacks #touch-fire { min-width: 52px; padding: 0 8px; }
 }
 /* Short, wide windows can scroll the editor without covering the play area. */
 @media (min-width: 540px) and (max-width: 900px) and (max-height: 500px) {
-  .app { height: 100dvh; min-height: 0; overflow: hidden; }
-  .topbar { min-height: 54px; padding: 4px 12px; flex-wrap: nowrap; gap: 8px; }
-  .topbar .brand { flex: 0 0 auto; gap: 6px; }
-  body[data-lab] .topbar .brand h1 { font-size: 18px; }
-  .topbar .brand-symbol { display: none; }
-  .topbar .brand .lab-home { font-size: 13px; }
-  .topbar .toolbar { width: auto; gap: 0; }
-  .workspace { display: grid; grid-template-columns: minmax(0, 1fr) clamp(258px, 45vw, 370px); }
-  .app .play-area { position: relative; height: auto; min-height: 0; max-height: none; }
-  .app .stage { min-height: 0; }
-  .app .effect-panel { padding: 0 12px 18px; overflow-y: auto; }
+  body[data-lab="game-feel"] .study-shell { height: var(--available); min-height: 240px; padding: 0 12px 8px; }
+  body[data-lab="game-feel"] .lab-heading { gap: 12px; padding: 4px 0; }
+  body[data-lab="game-feel"] .lab-heading h1 { font-size: 20px; }
+  .toolbar { width: auto; gap: 0; }
+  .language-control { margin-right: 8px; }
+  .workspace { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr) clamp(258px, 45vw, 370px); }
+  .app:not(.controls-hidden) .play-area { height: auto; box-shadow: none; }
+  .play-area { position: relative; top: auto; }
+  .effect-panel { --panel-pad: 12px; overflow-y: auto; }
   .deck-nav { top: 0; }
-  .effect-panel :is(button,input,summary,.lab-modes) { scroll-margin-top: 8px; }
+  .effect-panel :is(button,input,summary) { scroll-margin-top: 8px; }
   #free-lab :is(button,input,summary) { scroll-margin-top: 60px; }
   #free-lab .deck-nav button { scroll-margin-top: 4px; }
-  .lab-modes { margin-bottom: 8px; }
-  #guide-heading { font-size: 18px; }
   .guide-intro { margin-bottom: 8px; }
   .guide-steps { gap: 4px; }
   .guide-steps button { min-height: 50px; }
+  .guide-steps strong { font-size: 12px; }
   .play-footer { min-height: 44px; padding: 6px; }
   .play-footer .touch-attacks { gap: 4px; }
-  .play-footer .touch-attacks button, .play-footer .touch-attacks #touch-fire { min-width: 54px; padding-inline: 8px; }
-  .play-footer:has(.touch-attacks) { gap: 4px; }
+  .play-footer .touch-attacks button, .play-footer .touch-attacks #touch-fire { min-width: 44px; padding-inline: 4px; }
+  .app:not(.is-guided) .play-footer { padding: 4px; }
+  .dpad { gap: 0; width: 132px; height: 88px; }
+
+  .mix-choices { grid-template-columns: repeat(3,minmax(0,1fr)); }
   .deck-nav button, .attack-presets button { padding-inline: 3px; font-size: 13px; }
+  .attack-presets button { gap: 4px; }
+  .attack-presets .deck-icon { width: 16px; }
   .deck-zone .deck-cards:not(.card-fan) { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .controls-hidden .workspace { grid-template-columns: minmax(0,1fr); }
+}
+@media (min-width:540px) and (max-width:639px) and (max-height:500px) {
+  /* The picker already names the lab on short phones. */
+  .lab-heading h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (min-width:901px) and (max-height:500px) {
+  .app { padding-bottom: 8px; }
+  body[data-lab="game-feel"] .lab-heading { padding-block: 4px; }
+}
+
+/* Very short landscape screens use a single row of touch controls to preserve the arena. */
+@media (pointer:coarse) and (min-width:540px) and (max-height:380px) {
+  body[data-lab="game-feel"] .study-shell { padding-inline: 8px; }
+  .workspace { grid-template-columns: minmax(272px,1fr) minmax(0,0.88fr); }
+  .controls-hidden .workspace { grid-template-columns: minmax(0,1fr); }
+  .app:not(.is-guided) .play-footer { display: flex; padding-inline: 0; gap: 4px; }
+  .play-footer .mobile-instructions { display: none; }
+  .dpad { width: 176px; height: 44px; grid-template-columns: repeat(4,44px); grid-template-rows: 44px; gap: 0; }
+  .dpad [data-move] { grid-row: 1; }
+  .dpad [data-move=down] { grid-column: 3; }
+  .dpad [data-move=right] { grid-column: 4; }
+  .play-footer .touch-attacks { gap: 0; }
+  .play-footer .touch-attacks button, .play-footer .touch-attacks #touch-fire { min-width: 44px; padding: 0 2px; }
+}
+@media (max-width:539px) and (max-height:500px) {
+  /* Let short split-screen windows scroll past the arena to reach every control. */
+  .play-area { position: relative; top: 0; }
+  .deck-nav { top: var(--lab-header-height); }
+  .effect-panel :is(button,input,summary), #free-lab .deck-nav button { scroll-margin-top: 8px; }
+  #free-lab :is(button,input,summary) { scroll-margin-top: 64px; }
 }

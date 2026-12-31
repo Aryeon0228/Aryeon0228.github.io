@@ -572,9 +572,11 @@
     const r=canvas.getBoundingClientRect();cssW=r.width;cssH=r.height;dpr=Math.min(window.devicePixelRatio||1,2);
     canvas.width=Math.max(1,Math.round(cssW*dpr));canvas.height=Math.max(1,Math.round(cssH*dpr));
     const frame=experience?{x:285,y:220,w:530,h:330}:comparisonScene?{x:250,y:205,w:600,h:360}:{x:24,y:90,w:W-48,h:H-140};
-    view.scale=Math.min(cssW/frame.w,cssH/frame.h);
+    // Leave room for the score above the first target in compact touch layouts.
+    const inset=!experience&&!comparisonScene ? clamp(190-cssH,0,Math.min(16,cssH/4)) : 0;
+    view.scale=Math.min(cssW/frame.w,(cssH-inset)/frame.h);
     view.x=(cssW-frame.w*view.scale)/2-frame.x*view.scale;
-    view.y=(cssH-frame.h*view.scale)/2-frame.y*view.scale;draw();
+    view.y=(cssH+inset-frame.h*view.scale)/2-frame.y*view.scale;draw();
   }
   function aimFrom(e){
     const r=canvas.getBoundingClientRect();
@@ -590,7 +592,7 @@
   listen(document,'keydown',e=>{
     if(!inputEnabled||editing(e)||e.metaKey||e.ctrlKey||e.altKey)return;
     const k=e.key.toLowerCase();
-    if(e.target.closest('button,summary'))return;
+    if(e.target.closest('button,summary,a,.site-header'))return;
     if(experience && (k===' '||k==='enter') && e.target===canvas){
       e.preventDefault();
       if(!e.repeat){unlockAudio();attack();}

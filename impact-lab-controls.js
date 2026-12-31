@@ -46,12 +46,16 @@
   function jumpToSection(name){
     const editor=name==='editor';
     if(name==='study')study.open=true;
-    const target=editor?$('.lab-modes'):name==='study'?study:zones[name].zone;
+    const target=editor?$('#free-lab'):name==='study'?study:zones[name].zone;
     const nested=innerScroll();
-    const top=nested?panel.getBoundingClientRect().top:$('.play-area').getBoundingClientRect().height;
-    const offset=target.getBoundingClientRect().top-top-(editor?8:jumpBar.offsetHeight+6);
-    const scroller=nested?panel:window;
-    scroller.scrollBy({top:offset,behavior:'instant'});
+    if(nested && editor) panel.scrollTop=0;
+    else {
+      // Sticky offsets include the Lab header and, on phones, the pinned arena.
+      const top=nested ? panel.getBoundingClientRect().top+parseFloat(getComputedStyle(panel).paddingTop)
+                       : parseFloat(getComputedStyle(jumpBar).top);
+      const offset=target.getBoundingClientRect().top-top-(editor?8:jumpBar.offsetHeight+6);
+      (nested?panel:window).scrollBy({top:offset,behavior:'instant'});
+    }
     const focus=editor?$('[data-preset][aria-selected="true"]'):name==='study'?study.querySelector('summary'):$('#zone-'+name);
     focus.focus({preventScroll:true});
     updateJumpBar();
@@ -578,11 +582,15 @@
   $('#reduced-toggle').addEventListener('change', event => {clearFlights();game().setReduced(event.target.checked);});
   $('#pause-button').addEventListener('click', () => { game().unlockAudio(); game().setPaused(!game().getState().paused); });
   $('#reset-button').addEventListener('click', () => { game().reset(); notify(t('message.reset')); });
-  $('#panel-button').addEventListener('click', () => {
-    const hidden = $('#app').classList.toggle('controls-hidden');
+  function setPanelHidden(hidden) {
+    $('#app').classList.toggle('controls-hidden', hidden);
     $('#panel-button').setAttribute('aria-expanded', String(!hidden));
     paintPanel();
     window.dispatchEvent(new Event('resize'));
+  }
+  $('#panel-button').addEventListener('click', () => setPanelHidden(!$('#app').classList.contains('controls-hidden')));
+  $('.lab-modes').addEventListener('click', event => {
+    if (event.target.closest('[data-mode]') && $('#app').classList.contains('controls-hidden')) setPanelHidden(false);
   });
   $('#fullscreen-button').addEventListener('click', async () => {
     try {
@@ -595,12 +603,14 @@
     const full = !!document.fullscreenElement;
     $('#fullscreen-button').setAttribute('aria-pressed', String(full));
     $('#fullscreen-button span').textContent = t(full ? 'fullscreen.exit' : 'fullscreen');
-    $('#fullscreen-button').setAttribute('aria-label', t(full ? 'fullscreen.exit' : 'fullscreen'));
+    $('#fullscreen-button').title = t(full ? 'fullscreen.exit' : 'fullscreen');
+    $('#fullscreen-button').setAttribute('aria-label', $('#fullscreen-button').title);
   }
   function paintPanel() {
     const hidden = $('#app').classList.contains('controls-hidden');
     $('#panel-button span').textContent = t(hidden ? 'panel.show' : 'panel.hide');
-    $('#panel-button').setAttribute('aria-label', t(hidden ? 'panel.show.aria' : 'panel.hide.aria'));
+    $('#panel-button').title = t(hidden ? 'panel.show.aria' : 'panel.hide.aria');
+    $('#panel-button').setAttribute('aria-label', $('#panel-button').title);
   }
   function paintLanguage() {
     clearTimeout(messageTimer);
